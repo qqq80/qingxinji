@@ -1,0 +1,61 @@
+# 清心记
+
+无广告、完全离线、数据只留在本机的自我记录与修心工具。
+
+- **网页版**：直接用浏览器打开 `app/src/main/assets/index.html`，零外链、零依赖，也可「添加到主屏幕」当 App 用。
+- **安卓版**：原生 WebView 壳打包，不申请网络权限，安装即用。
+
+## 主要功能
+
+| 模块 | 内容 |
+|---|---|
+| 首页 | 清心值水球、连续天数、目标进度、每日提醒、隐私遮挡、冲动急救 |
+| 记录 | 月/年热力日历、只记「一天几次」的次数步进器、诱因、心情、日记、时间线 |
+| 统计 | 周/月/年趋势、连续纪录演变曲线、项目分布、高危时段热力图、Top 诱因 |
+| 修心 | 修心短文、名言、实时合成白噪音与定时停止 |
+| 我的 | 目标、提醒、自定义记录项与分值、事前预案 If-Then、4 套图标风格、深浅色、手势密码、JSON/CSV 导入导出、自动快照 |
+
+设计上只记录**一天几次**，不记录具体时间点；「欲望来袭」不重置连续天数，破戒项重置。所有数据保存在浏览器/应用的 `localStorage`（键名 `zhengqi_pure_v1`，兼容旧版备份导入）。
+
+## 隐私
+
+- AndroidManifest **不声明 `INTERNET` 权限**，应用无法联网。
+- HTML 内**零外链**，无统计、无广告、无 CDN。
+- `android:allowBackup="false"`，数据不参与系统云备份。
+- 导出文件默认保存到「下载/清心记」，导入通过系统文件选择器，不经过第三方服务。
+
+## 编译 APK
+
+环境：JDK 17+、Android SDK Platform 35 + Build-Tools 35.0.0、Gradle 8.11.1。
+
+```bash
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew assembleRelease
+```
+
+产物：`app/build/outputs/apk/release/app-release.apk`（配置签名密钥时为正式签名包，否则为 debug 签名包）。
+
+使用自有签名密钥：
+
+```bash
+export QXJ_KEYSTORE=/absolute/path/to/release.jks
+export QXJ_STORE_PASS='...'
+export QXJ_KEY_ALIAS='...'
+export QXJ_KEY_PASS='...'
+./gradlew assembleRelease
+```
+
+签名密钥库不纳入版本控制，请自行保管；更换签名密钥会导致无法覆盖安装旧版本。
+
+## 目录结构
+
+```
+app/src/main/assets/index.html       # 完整单文件应用（网页版即此文件）
+app/src/main/java/.../MainActivity.java  # 原生壳：文件导入、导出、状态栏、返回键
+app/src/main/AndroidManifest.xml
+app/src/main/res/                    # 应用名、自适应图标、主题
+```
+
+## 许可
+
+[MIT](LICENSE)

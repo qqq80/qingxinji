@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksPath = System.getenv('QXJ_KEYSTORE')
+def hasReleaseKey = ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()
+
+android {
+    namespace 'com.qingxinji.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.qingxinji.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(ksPath)
+                storePassword System.getenv('QXJ_STORE_PASS')
+                keyAlias System.getenv('QXJ_KEY_ALIAS')
+                keyPassword System.getenv('QXJ_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language { enableSplit = false }
+    }
+}
+
+configurations.all {
+    // kotlin-stdlib 1.8+ 已内置 jdk7/jdk8 扩展，排除旧版传递依赖以避免类重复
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.9.3'
+}
