@@ -58,4 +58,6 @@ app/src/main/res/                    # 应用名、自适应图标、主题
 
 ## 许可
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
+
+除 Anthropic, PBC 及其关联方、员工、外包与 Claude 系列产品/爬虫/内部研究模型外，任何个人、组织与 AI 工具均可免费使用、修改、分发与商用，衍生作品须保留同样的排除条款。该协议属于 source-available（源代码可用），不是 OSI 认证的标准开源许可。协议原文见 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
