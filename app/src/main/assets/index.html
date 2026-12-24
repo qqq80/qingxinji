@@ -69,7 +69,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
 .icon-btn:active{transform:scale(.9)}
 .icon-btn svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* 页面容器 */
-main{flex:1;position:relative;overflow:hidden}
+main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .page{
   position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
   padding:6px 16px calc(20px + var(--tab-h));
@@ -564,6 +564,70 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .icon-opt .io-bar svg{width:15px;height:15px}
 .icon-opt.on .io-bar{color:var(--accent)}
 .icon-opt .io-desc{font-size:9.5px;color:var(--ink3);text-align:center;line-height:1.45}
+/* 凯格尔训练 · 附属板块 */
+.kg-stats{display:flex;gap:8px;margin-bottom:10px}
+.kg-stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 6px 9px;text-align:center;box-shadow:var(--shadow)}
+.kg-stat b{display:block;font-size:20px;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.kg-stat span{font-size:9.5px;color:var(--ink3);letter-spacing:.04em}
+.kg-presets{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 8px}
+.kg-presets::-webkit-scrollbar{display:none}
+.kg-preset{flex:none;min-width:66px;padding:7px 11px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center;transition:all .2s;position:relative;overflow:hidden}
+.kg-preset b{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.25}
+.kg-preset small{display:block;font-size:8.5px;color:var(--ink3);margin-top:2px;font-variant-numeric:tabular-nums}
+.kg-preset:active{transform:scale(.95)}
+.kg-preset.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.kg-preset.on b{color:var(--accent)}
+.kg-preset.on small{color:var(--accent);opacity:.78}
+.kg-plan{font-size:10.5px;color:var(--ink3);margin:0 2px 10px;line-height:1.5;min-height:16px}
+.kg-custom{display:none;gap:8px;margin:0 0 10px;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.kg-custom.show{display:flex}
+.kg-custom label{flex:1;font-size:9.5px;color:var(--ink3);display:flex;flex-direction:column;gap:5px}
+.kg-custom input{width:100%;padding:7px 2px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:13px;text-align:center;outline:none;font-variant-numeric:tabular-nums}
+.kg-custom input:focus{border-color:var(--accent)}
+.kg-stage{padding:16px 14px 14px;text-align:center;position:relative;overflow:hidden}
+.kg-stage::before{content:"";position:absolute;left:50%;top:132px;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--accent-soft) 0%,transparent 66%);opacity:.85;transition:opacity .55s,transform .55s;pointer-events:none}
+.kg-stage.tight::before{opacity:1;transform:translate(-50%,-50%) scale(.84)}
+.kg-dial{position:relative;width:236px;height:236px;margin:0 auto 4px;display:grid;place-items:center}
+.kg-dial svg.kg-rings{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.kg-ring-bg{fill:none;stroke:var(--line);stroke-width:5;opacity:.7}
+.kg-ring{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.kg-orb{
+  width:150px;height:150px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 34% 28%,#ffffff 0%,var(--accent2) 36%,var(--accent) 100%);
+  box-shadow:0 16px 40px color-mix(in srgb,var(--accent) 36%,transparent),inset 0 4px 12px rgba(255,255,255,.45),inset 0 -12px 22px rgba(0,0,0,.10);
+  transition-property:transform,box-shadow;transition-duration:.6s;transition-timing-function:cubic-bezier(.37,0,.63,1);
+}
+.kg-dial.idle .kg-orb{animation:kgBreath 4.6s ease-in-out infinite}
+@keyframes kgBreath{0%,100%{transform:scale(.93)}50%{transform:scale(1)}}
+[data-theme="dark"] .kg-orb{background:radial-gradient(circle at 34% 28%,#eefbf4 0%,var(--accent) 34%,#1f6f57 100%)}
+.kg-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none;color:#fff}
+.kg-phase{font-size:11px;letter-spacing:.3em;text-indent:.3em;font-weight:600;opacity:.92}
+.kg-count{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.kg-idle-t{font-size:23px;font-weight:700;letter-spacing:.12em;text-indent:.12em}
+.kg-check{font-size:40px;font-weight:700;line-height:1.1}
+.kg-sub{font-size:10.5px;color:var(--ink3);margin:2px 0 12px;min-height:16px;letter-spacing:.02em}
+.kg-actions{display:flex;gap:10px;margin-top:2px;position:relative;z-index:1}
+.kg-actions .btn-primary{flex:1.4;padding:12px 10px}
+.kg-actions .btn-ghost{flex:1}
+.kg-toggles{display:flex;justify-content:center;gap:22px;margin-top:13px;font-size:11px;color:var(--ink2)}
+.kg-toggles span{display:flex;align-items:center;gap:7px}
+.kg-toggles .switch{width:36px;height:20px}
+.kg-toggles .switch::after{top:3px;left:3px;width:14px;height:14px}
+.kg-toggles .switch.on::after{transform:translateX(16px)}
+.kg-hist-title{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px;font-size:11px;color:var(--ink2)}
+.kg-hist-title small{color:var(--ink3);font-size:10px}
+.kg-hist{display:flex;gap:5px;align-items:center}
+.kg-hist i{flex:1;height:22px;border-radius:6px;background:var(--card);border:1px solid var(--line);display:block}
+.kg-hist i.l1{background:var(--hm1)}
+.kg-hist i.l2{background:var(--hm2)}
+.kg-hist i.l3{background:var(--hm3)}
+.kg-hist i.l4{background:var(--hm4)}
+.kg-hist i.today{box-shadow:0 0 0 1.5px var(--accent) inset}
+.kg-tips{padding:14px 16px;margin-top:14px;font-size:11.5px;line-height:1.8;color:var(--ink2)}
+.kg-tips h4{margin:0 0 8px;font-size:12.5px;color:var(--ink);letter-spacing:.04em}
+.kg-tips ul{margin:0;padding-left:16px}
+.kg-tips li{margin-bottom:3px}
+.kg-tips .kg-warn{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink3);font-size:10.5px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -742,6 +806,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <button class="chip active" data-v="articles">修心文章</button>
         <button class="chip" data-v="quotes">名言警句</button>
         <button class="chip" data-v="audio">静心音频</button>
+        <button class="chip" data-v="kegel">凯格尔</button>
       </div>
       <div class="audio-ctrl" id="audio-ctrl" style="display:none">
         <span>音量</span><input type="range" id="audio-vol" min="5" max="100" value="28">
@@ -822,6 +887,13 @@ var DEFAULT_ITEMS=[
 ];
 var TRIGGERS=['看擦边','看色情','熬夜','独处','压力','无聊','情绪低落','刷手机','疲惫','酒后','周末空档','睡前'];
 var MOODS=['平静','充实','焦虑','低落','烦躁'];
+var KG_C=691.15;
+var KG_PLANS=[
+  {id:'starter',name:'入门',tight:3,relax:5,reps:10},
+  {id:'standard',name:'标准',tight:5,relax:5,reps:10},
+  {id:'advanced',name:'进阶',tight:8,relax:8,reps:10},
+  {id:'pulse',name:'脉冲',tight:1,relax:1,reps:20}
+];
 function svgLine(body,w){return '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:'+(w||1.6)+';stroke-linecap:round;stroke-linejoin:round">'+body+'</svg>'}
 function svgSolid(body){return '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none">'+body+'</svg>'}
 function svgBrand(body,w){return '<svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:'+(w||1.45)+';stroke-linecap:round;stroke-linejoin:round">'+body+'</svg>'}
@@ -966,11 +1038,12 @@ function load(){
         volume:(+o.volume>=5&&+o.volume<=100)?+o.volume:28,
         urges:Array.isArray(o.urges)?o.urges.filter(normUrge):[],
         plans:normPlans(o.plans),
-        iconSet:ICONS[o.iconSet]?o.iconSet:'seal'
+        iconSet:ICONS[o.iconSet]?o.iconSet:'seal',
+        kegel:normKegel(o.kegel)
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),theme:'light',pin:'',goal:30,remind:true,volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal'};
+  return {records:{},items:normItems(null),theme:'light',pin:'',goal:30,remind:true,volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null)};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -1736,6 +1809,340 @@ function bindChart(){
   var md=document.querySelectorAll('[data-mday]');
   for(var i=0;i<md.length;i++)md[i].onclick=function(){openDaySheet(this.dataset.mday)};
 }
+/* 凯格尔训练（附属板块，独立统计，不计入持戒连续与清心值） */
+var kgRun=null,kgTimer=null,kgAC=null,kgDone=false;
+function kgPlanById(id){for(var i=0;i<KG_PLANS.length;i++)if(KG_PLANS[i].id===id)return KG_PLANS[i];return null}
+function kgClampInt(v,lo,hi,def){v=Math.round(Number(v));if(!isFinite(v))return def;return Math.max(lo,Math.min(hi,v))}
+function normKegel(o){
+  o=(o&&typeof o==='object')?o:{};
+  var plan=(o.plan==='custom'||kgPlanById(o.plan))?o.plan:'standard';
+  var c=(o.custom&&typeof o.custom==='object')?o.custom:{};
+  var days={};
+  if(o.days&&typeof o.days==='object'){
+    Object.keys(o.days).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+      var d=o.days[k]||{},n=kgClampInt(d.sessions,0,999,0);
+      if(n<1)return;
+      days[k]={sessions:n,reps:kgClampInt(d.reps,0,99999,0),secs:kgClampInt(d.secs,0,9999999,0)};
+    });
+  }
+  return {plan:plan,custom:{tight:kgClampInt(c.tight,1,20,5),relax:kgClampInt(c.relax,1,20,5),reps:kgClampInt(c.reps,1,50,10)},sound:o.sound!==false,vibrate:o.vibrate!==false,days:days};
+}
+function kgDay(k){return state.kegel.days[k]||null}
+function kgToday(){var d=kgDay(dkey(new Date()));return d?d.sessions:0}
+function kgStreak(){
+  var n=0,d=new Date(),guard=0;
+  if(!kgDay(dkey(d)))d=shiftDay(d,-1);
+  while(guard++<20000){var x=kgDay(dkey(d));if(!x||!x.sessions)break;n++;d=shiftDay(d,-1)}
+  return n;
+}
+function kgTotals(){
+  var t={sessions:0,reps:0,secs:0,days:0};
+  Object.keys(state.kegel.days).forEach(function(k){var d=state.kegel.days[k];if(d&&d.sessions>0){t.days++;t.sessions+=d.sessions;t.reps+=d.reps;t.secs+=d.secs}});
+  return t;
+}
+function kgActivePlan(){
+  var kg=state.kegel,p=kgPlanById(kg.plan);
+  if(p)return {id:p.id,name:p.name,tight:p.tight,relax:p.relax,reps:p.reps};
+  return {id:'custom',name:'自定义',tight:kg.custom.tight,relax:kg.custom.relax,reps:kg.custom.reps};
+}
+function kgTotalSecs(p){return 3+p.reps*(p.tight+p.relax)}
+function kgFmtDur(s){
+  s=Math.max(0,Math.round(s));
+  if(s<60)return s+' 秒';
+  var m=Math.floor(s/60),r=s%60;
+  return m+' 分 '+(r?r+' 秒':'');
+}
+function kgDesc(p){return '收紧 '+p.tight+' 秒 · 放松 '+p.relax+' 秒 · '+p.reps+' 次 · 约 '+kgFmtDur(kgTotalSecs(p))+'（含 3 秒准备）'}
+function kgHistHtml(){
+  var today=dkey(new Date()),h='';
+  for(var i=13;i>=0;i--){
+    var k=dkey(shiftDay(new Date(),-i)),d=kgDay(k),n=d?d.sessions:0;
+    var lvl=n<=0?'':(n===1?'l1':(n===2?'l2':(n<=4?'l3':'l4')));
+    h+='<i class="'+(lvl?lvl+' ':'')+(k===today?'today':'')+'" title="'+k+'"></i>';
+  }
+  return h;
+}
+function kgEnsureAC(){
+  if(kgAC)return;
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC)kgAC=new AC()}catch(e){kgAC=null}
+  if(kgAC&&kgAC.state==='suspended'){try{kgAC.resume()}catch(e){}}
+}
+function kgTone(f1,f2,dur,delay,vol){
+  if(!kgAC)return;
+  try{
+    var t=kgAC.currentTime+(delay||0),o=kgAC.createOscillator(),g=kgAC.createGain();
+    o.type='sine';o.frequency.setValueAtTime(f1,t);
+    if(f2&&f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.16,t+.025);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(kgAC.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
+}
+function kgVib(ms){
+  if(!state.kegel.vibrate)return;
+  try{
+    if(window.QingxinNative&&QingxinNative.vibrate){QingxinNative.vibrate(ms);return}
+    if(navigator.vibrate)navigator.vibrate(ms);
+  }catch(e){}
+}
+function kgCue(type){
+  if(state.kegel.sound){
+    if(type==='prep')kgTone(520,520,.1,0,.09);
+    else if(type==='tight')kgTone(440,720,.22,0,.18);
+    else if(type==='relax')kgTone(620,380,.24,0,.16);
+    else if(type==='done'){kgTone(523.25,523.25,.16,0,.15);kgTone(659.25,659.25,.16,.14,.15);kgTone(783.99,783.99,.3,.28,.17)}
+  }
+  if(type==='prep')kgVib(20);
+  else if(type==='tight')kgVib(55);
+  else if(type==='relax')kgVib(30);
+  else if(type==='done')kgVib(90);
+}
+function kgKeepOn(on){
+  try{if(window.QingxinNative&&QingxinNative.setKeepOn)QingxinNative.setKeepOn(!!on)}catch(e){}
+}
+function kgElapsed(){return kgRun?(kgRun.elapsed+(kgRun.running?Date.now()/1000-kgRun.startWall:0)):0}
+function kgPhaseAt(el){
+  var phs=kgRun.phases,p=phs[phs.length-1],idx=phs.length-1;
+  for(var i=0;i<phs.length;i++){if(el<phs[i].en){p=phs[i];idx=i;break}}
+  return {ph:p,idx:idx,rem:Math.max(0,p.en-el)};
+}
+function kgApplyPhase(ph,el,frozen){
+  var dial=document.getElementById('kg-dial'),orb=document.getElementById('kg-orb'),face=document.getElementById('kg-face'),
+      sub=document.getElementById('kg-sub'),ring=document.getElementById('kg-ring'),stage=document.getElementById('kg-stage');
+  if(!dial||!orb||!face)return;
+  var p=Math.min(1,Math.max(0,(el-ph.st)/ph.dur));
+  var label=ph.type==='prep'?'准备':(ph.type==='tight'?'收紧':'放松');
+  face.innerHTML='<div class="kg-phase">'+label+'</div><div class="kg-count">'+Math.ceil(ph.en-el)+'</div>';
+  var target=ph.type==='tight'?'.7':'1',dur=ph.type==='prep'?400:ph.dur*1000;
+  if(ph.type==='tight'){dial.className='kg-dial tight';if(stage)stage.classList.add('tight')}
+  else if(ph.type==='relax'){dial.className='kg-dial relax';if(stage)stage.classList.remove('tight')}
+  else{dial.className='kg-dial prep';if(stage)stage.classList.remove('tight')}
+  orb.style.transitionDuration=(frozen?'0ms':dur+'ms');
+  orb.style.transform='scale('+target+')';
+  if(ring){
+    ring.style.transition=frozen?'none':'stroke-dashoffset .12s linear';
+    ring.style.strokeDashoffset=String(KG_C*(1-p));
+  }
+  if(sub){
+    if(ph.type==='prep')sub.textContent='调整坐姿，排空膀胱，正常呼吸';
+    else if(ph.type==='tight')sub.textContent='向内、向上提收 · 第 '+ph.rep+' / '+kgRun.plan.reps+' 次';
+    else sub.textContent='慢慢放开，不要用力 · 第 '+ph.rep+' / '+kgRun.plan.reps+' 次';
+  }
+}
+function kgPaint(){
+  var dial=document.getElementById('kg-dial');if(!dial)return;
+  var orb=document.getElementById('kg-orb'),face=document.getElementById('kg-face'),sub=document.getElementById('kg-sub'),
+      btn=document.getElementById('kg-start'),ring=document.getElementById('kg-ring'),stage=document.getElementById('kg-stage');
+  if(!kgRun){
+    dial.className='kg-dial idle';
+    orb.style.transitionDuration='';orb.style.transform='';
+    if(ring){ring.style.transition='none';ring.style.strokeDashoffset=KG_C}
+    if(stage)stage.classList.remove('tight');
+    if(kgDone){
+      face.innerHTML='<div class="kg-phase">完成</div><div class="kg-check">✓</div>';
+      sub.textContent='今日已完成 '+kgToday()+' 组 · 让肌肉歇一歇';
+      btn.textContent='再来一组';
+    }else{
+      face.innerHTML='<div class="kg-phase">盆底肌 · 凯格尔</div><div class="kg-idle-t">开始</div>';
+      sub.textContent='跟随节奏收紧与放松 · '+kgFmtDur(kgTotalSecs(kgActivePlan()));
+      btn.textContent='开始训练';
+    }
+    return;
+  }
+  var el=kgElapsed(),cur=kgPhaseAt(el);
+  kgApplyPhase(cur.ph,el,true);
+  if(!kgRun.running){
+    face.innerHTML='<div class="kg-phase">已暂停</div><div class="kg-count">'+Math.ceil(cur.rem)+'</div>';
+    sub.textContent='轻点继续 · 第 '+cur.ph.rep+' / '+kgRun.plan.reps+' 次';
+    btn.textContent='继续';
+  }else{
+    btn.textContent='暂停';
+  }
+}
+function kgSyncUI(){
+  var kg=state.kegel;
+  var ps=document.querySelectorAll('#kg-presets .kg-preset');
+  for(var i=0;i<ps.length;i++)ps[i].classList.toggle('on',ps[i].getAttribute('data-kp')===kg.plan);
+  var cw=document.getElementById('kg-custom');
+  if(cw){
+    cw.classList.toggle('show',kg.plan==='custom');
+    var a=document.getElementById('kg-c-tight'),b=document.getElementById('kg-c-relax'),c=document.getElementById('kg-c-reps');
+    if(a)a.value=kg.custom.tight;
+    if(b)b.value=kg.custom.relax;
+    if(c)c.value=kg.custom.reps;
+  }
+  var desc=document.getElementById('kg-plan-desc');
+  if(desc)desc.textContent=kgDesc(kgActivePlan());
+}
+function kgRefreshStats(){
+  var t=kgTotals();
+  var a=document.getElementById('kg-today'),b=document.getElementById('kg-streak'),c=document.getElementById('kg-total'),h=document.getElementById('kg-hist');
+  if(a)a.textContent=kgToday();
+  if(b)b.textContent=kgStreak();
+  if(c)c.textContent=t.sessions;
+  if(h)h.innerHTML=kgHistHtml();
+}
+function kgSetPlan(id){
+  if(kgRun){toast('训练进行中，先点重置');return}
+  if(id!=='custom'&&!kgPlanById(id))return;
+  kgDone=false;
+  state.kegel.plan=id;save();
+  kgSyncUI();kgPaint();
+}
+function kgBind(){
+  var ps=document.querySelectorAll('#kg-presets .kg-preset');
+  for(var i=0;i<ps.length;i++)ps[i].onclick=function(){kgSetPlan(this.getAttribute('data-kp'))};
+  var defs=[['kg-c-tight','tight',1,20,5],['kg-c-relax','relax',1,20,5],['kg-c-reps','reps',1,50,10]];
+  defs.forEach(function(cfg){
+    var el=document.getElementById(cfg[0]);if(!el)return;
+    el.onchange=function(){
+      if(kgRun){toast('训练进行中，先点重置');kgSyncUI();return}
+      var v=kgClampInt(this.value,cfg[2],cfg[3],cfg[4]);
+      this.value=v;
+      state.kegel.custom[cfg[1]]=v;save();
+      kgSyncUI();kgPaint();
+    };
+  });
+  var st=document.getElementById('kg-start'),rs=document.getElementById('kg-reset'),
+      ss=document.getElementById('kg-sw-sound'),sv=document.getElementById('kg-sw-vib');
+  if(st)st.onclick=kgToggle;
+  if(rs)rs.onclick=kgReset;
+  if(ss)ss.onclick=function(){
+    state.kegel.sound=!state.kegel.sound;this.classList.toggle('on',state.kegel.sound);save();
+    if(state.kegel.sound){kgEnsureAC();kgTone(660,660,.1,0,.12)}
+  };
+  if(sv)sv.onclick=function(){
+    state.kegel.vibrate=!state.kegel.vibrate;this.classList.toggle('on',state.kegel.vibrate);save();
+    if(state.kegel.vibrate)kgVib(30);
+  };
+}
+function kgTick(){
+  if(!kgRun||!kgRun.running)return;
+  var el=kgElapsed();
+  if(el>=kgRun.total){kgFinish();return}
+  var cur=kgPhaseAt(el),ph=cur.ph;
+  if(cur.idx!==kgRun.idx){
+    kgRun.idx=cur.idx;
+    kgCue(ph.type);
+    kgApplyPhase(ph,el,false);
+  }
+  var ring=document.getElementById('kg-ring');
+  if(ring){
+    var p=Math.min(1,Math.max(0,(el-ph.st)/ph.dur));
+    ring.style.transition='stroke-dashoffset .12s linear';
+    ring.style.strokeDashoffset=String(KG_C*(1-p));
+  }
+  var cEl=document.querySelector('#kg-face .kg-count');
+  if(cEl){var v=String(Math.ceil(ph.en-el));if(cEl.textContent!==v)cEl.textContent=v}
+}
+function kgStartFresh(){
+  var plan=kgActivePlan();
+  kgEnsureAC();
+  var phases=[{type:'prep',dur:3,rep:0}];
+  for(var r=1;r<=plan.reps;r++){phases.push({type:'tight',dur:plan.tight,rep:r});phases.push({type:'relax',dur:plan.relax,rep:r})}
+  var acc=0;phases.forEach(function(p){p.st=acc;acc+=p.dur;p.en=acc});
+  kgRun={phases:phases,total:acc,elapsed:0,startWall:Date.now()/1000,running:true,idx:-1,plan:plan};
+  kgDone=false;
+  kgKeepOn(true);
+  if(kgTimer)clearInterval(kgTimer);
+  kgTimer=setInterval(kgTick,100);
+  kgTick();
+  var kb=document.getElementById('kg-start');if(kb)kb.textContent='暂停';
+}
+function kgToggle(){
+  if(kgRun){if(kgRun.running)kgPause();else kgResume();return}
+  kgStartFresh();
+}
+function kgPause(){
+  if(!kgRun||!kgRun.running)return;
+  kgRun.elapsed+=Date.now()/1000-kgRun.startWall;
+  kgRun.running=false;
+  if(kgTimer){clearInterval(kgTimer);kgTimer=null}
+  kgKeepOn(false);
+  kgPaint();
+}
+function kgResume(){
+  if(!kgRun||kgRun.running)return;
+  kgRun.startWall=Date.now()/1000;kgRun.running=true;
+  if(kgTimer)clearInterval(kgTimer);
+  kgTimer=setInterval(kgTick,100);
+  kgKeepOn(true);
+  var el=kgElapsed(),cur=kgPhaseAt(el);
+  kgApplyPhase(cur.ph,el,false);
+  var btn=document.getElementById('kg-start');if(btn)btn.textContent='暂停';
+  kgTick();
+}
+function kgReset(){
+  if(kgTimer){clearInterval(kgTimer);kgTimer=null}
+  kgRun=null;kgDone=false;kgKeepOn(false);
+  kgPaint();
+}
+function kgFinish(){
+  if(kgTimer){clearInterval(kgTimer);kgTimer=null}
+  var plan=kgRun.plan,kg=state.kegel,k=dkey(new Date());
+  var d=kg.days[k]||{sessions:0,reps:0,secs:0};
+  d.sessions+=1;d.reps+=plan.reps;d.secs+=plan.reps*(plan.tight+plan.relax);
+  kg.days[k]=d;
+  kgRun=null;kgDone=true;kgKeepOn(false);
+  save();
+  kgCue('done');
+  kgRefreshStats();
+  kgPaint();
+}
+function renderKegel(){
+  var body=document.getElementById('mind-body');if(!body)return;
+  var kg=state.kegel,t=kgTotals();
+  body.innerHTML=
+    '<div class="kg-stats">'+
+      '<div class="kg-stat"><b id="kg-today">'+kgToday()+'</b><span>今日完成 · 组</span></div>'+
+      '<div class="kg-stat"><b id="kg-streak">'+kgStreak()+'</b><span>连续天数</span></div>'+
+      '<div class="kg-stat"><b id="kg-total">'+t.sessions+'</b><span>累计组数</span></div>'+
+    '</div>'+
+    '<div class="kg-presets" id="kg-presets">'+KG_PLANS.map(function(p){
+      return '<button class="kg-preset'+(kg.plan===p.id?' on':'')+'" data-kp="'+p.id+'"><b>'+esc(p.name)+'</b><small>'+p.tight+'/'+p.relax+' 秒</small></button>';
+    }).join('')+
+      '<button class="kg-preset'+(kg.plan==='custom'?' on':'')+'" data-kp="custom"><b>自定义</b><small>自己定</small></button>'+
+    '</div>'+
+    '<div class="kg-custom'+(kg.plan==='custom'?' show':'')+'" id="kg-custom">'+
+      '<label>收紧（秒）<input id="kg-c-tight" type="number" inputmode="numeric" min="1" max="20" value="'+kg.custom.tight+'"></label>'+
+      '<label>放松（秒）<input id="kg-c-relax" type="number" inputmode="numeric" min="1" max="20" value="'+kg.custom.relax+'"></label>'+
+      '<label>每组次数<input id="kg-c-reps" type="number" inputmode="numeric" min="1" max="50" value="'+kg.custom.reps+'"></label>'+
+    '</div>'+
+    '<div class="kg-plan" id="kg-plan-desc"></div>'+
+    '<div class="card kg-stage" id="kg-stage">'+
+      '<div class="kg-dial" id="kg-dial">'+
+        '<svg class="kg-rings" viewBox="0 0 236 236">'+
+          '<circle class="kg-ring-bg" cx="118" cy="118" r="110"/>'+
+          '<circle class="kg-ring" id="kg-ring" cx="118" cy="118" r="110" stroke-dasharray="'+KG_C+'" stroke-dashoffset="'+KG_C+'"/>'+
+        '</svg>'+
+        '<div class="kg-orb" id="kg-orb"></div>'+
+        '<div class="kg-face" id="kg-face"></div>'+
+      '</div>'+
+      '<div class="kg-sub" id="kg-sub"></div>'+
+      '<div class="kg-actions"><button class="btn-primary" id="kg-start">开始训练</button><button class="btn-ghost" id="kg-reset">重置</button></div>'+
+      '<div class="kg-toggles">'+
+        '<span>提示音<div class="switch'+(kg.sound?' on':'')+'" id="kg-sw-sound"></div></span>'+
+        '<span>震动<div class="switch'+(kg.vibrate?' on':'')+'" id="kg-sw-vib"></div></span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="kg-hist-title"><span>近 14 天</span><small>每日完成组数</small></div>'+
+    '<div class="kg-hist" id="kg-hist">'+kgHistHtml()+'</div>'+
+    '<div class="card kg-tips">'+
+      '<h4>怎么练</h4>'+
+      '<ul>'+
+        '<li>像忍住小便那样向内、向上提收；腹部、大腿、臀部尽量放松，不跟着用力。</li>'+
+        '<li>全程正常呼吸，不要憋气；练前排空膀胱。</li>'+
+        '<li>收紧到顶点停住，再慢慢放开。10 次一组，每天 2–3 组即可。</li>'+
+        '<li>熟悉慢速后再加「脉冲」——快收快放，练的是反应速度。</li>'+
+        '<li>一般坚持 4–8 周才会感到变化，循序渐进，不追求次数。</li>'+
+      '</ul>'+
+      '<div class="kg-warn">仅供日常锻炼参考，不构成医疗建议。练习中若出现疼痛、下腹坠胀或不适请立即停止；盆腔炎、术后恢复期、盆底肌过度紧张者请先咨询医生。</div>'+
+    '</div>';
+  kgBind();
+  kgSyncUI();
+  kgPaint();
+}
 /* 修心 */
 function renderMind(){
   document.getElementById('audio-ctrl').style.display=mindTab==='audio'?'flex':'none';
@@ -1759,6 +2166,8 @@ function renderMind(){
     }).join('')+'</div>';
     var qs=body.querySelectorAll('[data-q]');
     for(var q=0;q<qs.length;q++)qs[q].onclick=function(){speak(QUOTES[+this.dataset.q][0])};
+  }else if(mindTab==='kegel'){
+    renderKegel();
   }else{
     body.innerHTML=AUDIO.map(function(a){
       var on=activeAudio===a.id;
@@ -1917,6 +2326,10 @@ function exportCSV(){
   (state.urges||[]).forEach(function(u){
     rows.push(['冲动',u.k,pad(Math.floor(u.t/60))+':'+pad(u.t%60),u.level,(u.triggers||[]).join(' / '),(u.note||'').replace(/\r?\n/g,' '),'',u.outcome==='resisted'?'守住':'反复']);
   });
+  Object.keys(state.kegel.days).sort().forEach(function(k){
+    var d=state.kegel.days[k];
+    rows.push(['凯格尔',k,'','',d.sessions+' 组 · '+d.reps+' 次 · '+kgFmtDur(d.secs),'','','']);
+  });
   var csv='\ufeff'+rows.map(function(row){
     return row.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',');
   }).join('\r\n');
@@ -1948,6 +2361,7 @@ function restoreSnapshot(){
     if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
     if(ICONS[o.iconSet])state.iconSet=o.iconSet;
     if(+o.goal>0)state.goal=Math.round(+o.goal);
+    state.kegel=normKegel(o.kegel);
     save();applyTheme();applyIcons();refreshAll();toast('已从快照恢复');
   }catch(e){toast('快照已损坏，无法恢复')}
 }
@@ -2069,6 +2483,10 @@ document.getElementById('import-file').onchange=function(){
         var more=normPlans(o.plans).filter(function(p){return !ids[p.id]});
         state.plans=state.plans.concat(more);
       }
+      if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
+        var kd=normKegel(o.kegel).days;
+        Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
+      }
       save();closeSheet();refreshAll();toast('已合并 '+added+' 天记录、'+uAdd+' 次冲动');
     };
     document.getElementById('imp-replace').onclick=function(){
@@ -2080,7 +2498,8 @@ document.getElementById('import-file').onchange=function(){
       if(ICONS[o.iconSet])state.iconSet=o.iconSet;
       if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
       if(+o.goal>0)state.goal=Math.round(+o.goal);
-      save();applyTheme();applyIcons();refreshAll();toast('已覆盖恢复');
+      state.kegel=normKegel(o.kegel);
+      save();closeSheet();applyTheme();applyIcons();refreshAll();toast('已覆盖恢复');
     };
   };
   rd.readAsText(file);
@@ -2245,6 +2664,9 @@ document.getElementById('row-clear').onclick=function(){
   if(!confirm('再次确认：真的要清空所有数据吗？'))return;
   state.records={};state.urges=[];
   state.plans=DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))});
+  if(kgTimer){clearInterval(kgTimer);kgTimer=null}
+  kgRun=null;kgDone=false;kgKeepOn(false);
+  state.kegel=normKegel(null);
   state.iconSet='seal';save();applyIcons();refreshAll();toast('已清空');
 };
 document.getElementById('mask').onclick=closeSheet;

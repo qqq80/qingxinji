@@ -9,9 +9,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -151,6 +154,30 @@ public class MainActivity extends Activity {
                 getWindow().setStatusBarColor(bg);
                 applyLightStatus(!dark);
                 if (webView != null) webView.setBackgroundColor(bg);
+            });
+        }
+
+        @JavascriptInterface
+        public void vibrate(final int ms) {
+            try {
+                int dur = Math.max(10, Math.min(400, ms));
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(dur);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "vibrate failed", e);
+            }
+        }
+
+        @JavascriptInterface
+        public void setKeepOn(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
 
