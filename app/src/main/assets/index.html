@@ -163,7 +163,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 }
 .quote-text{font-family:"Songti SC","STSong","SimSun",serif;font-size:15px;line-height:1.8;color:var(--ink);min-height:54px}
 .quote-from{text-align:right;font-size:11px;color:var(--ink3);margin-top:6px}
-.quote-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.quote-foot{display:flex;justify-content:flex-end;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .quote-foot button{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:4px}
 /* 日历 · GitHub 式热力格 */
 .cal-card{padding:18px 16px 15px;overflow:hidden}
@@ -256,7 +256,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .article h3{font-size:17px;margin:0 0 6px;font-family:"Songti SC","STSong",serif}
 .article .meta{font-size:10px;color:var(--ink3);margin-bottom:14px}
 .article p{font-size:13.5px;line-height:2;color:var(--ink2);margin:0 0 12px;text-align:justify}
-.article .actions{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.article p:last-child{margin-bottom:0}
 .audio-item{
   display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:9px;border-radius:14px;
   background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
@@ -703,7 +703,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
             </svg>
           </div>
         </div>
-        <div class="hero-score"><span class="num" id="orb-num">0</span><span class="u">正 气 值</span></div>
+        <div class="hero-score"><span class="num" id="orb-num">0</span><span class="u">清 心 值</span></div>
         <p class="hero-status" id="hero-status">身体状态很好，精气神充足</p>
         <div class="hero-days"><span class="n" id="hero-days">0</span><span class="t">天 · 连续持戒</span></div>
         <div class="hero-cta">
@@ -720,7 +720,6 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <div class="quote-text" id="quote-text"></div>
         <div class="quote-from" id="quote-from"></div>
         <div class="quote-foot">
-          <button id="btn-speak-quote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>朗读</button>
           <button id="btn-more-quote">更多警句 →</button>
         </div>
       </div>
@@ -2152,20 +2151,14 @@ function renderMind(){
   if(mindTab==='articles'){
     body.innerHTML=ARTICLES.map(function(a,i){
       return '<div class="card article"><h3>'+esc(a.t)+'</h3><div class="meta">'+esc(a.m)+'</div>'+
-        a.p.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+
-        '<div class="actions"><button class="btn-ghost" data-read="'+i+'">朗读全文</button><button class="btn-ghost" data-stop="1">停止朗读</button></div></div>';
+        a.p.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div>';
     }).join('');
-    var rds=body.querySelectorAll('[data-read]');
-    for(var r=0;r<rds.length;r++)rds[r].onclick=function(){speak(ARTICLES[+this.dataset.read].p.join('。'))};
   }else if(mindTab==='quotes'){
     body.innerHTML='<div class="card" style="padding:8px 16px">'+QUOTES.map(function(q,i){
-      return '<div style="padding:14px 2px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px">'+
-        '<div style="flex:1"><div style="font-family:\'Songti SC\',\'STSong\',serif;font-size:14px;line-height:1.7">'+esc(q[0])+'</div>'+
-        '<div style="font-size:10px;color:var(--ink3);margin-top:4px">—— '+esc(q[1])+'</div></div>'+
-        '<button class="btn-ghost" style="padding:6px 10px;font-size:11px" data-q="'+i+'">朗读</button></div>';
+      return '<div style="padding:14px 2px;'+(i<QUOTES.length-1?'border-bottom:1px solid var(--line);':'')+'">'+
+        '<div style="font-family:\'Songti SC\',\'STSong\',serif;font-size:14px;line-height:1.7">'+esc(q[0])+'</div>'+
+        '<div style="font-size:10px;color:var(--ink3);margin-top:4px">—— '+esc(q[1])+'</div></div>';
     }).join('')+'</div>';
-    var qs=body.querySelectorAll('[data-q]');
-    for(var q=0;q<qs.length;q++)qs[q].onclick=function(){speak(QUOTES[+this.dataset.q][0])};
   }else if(mindTab==='kegel'){
     renderKegel();
   }else{
@@ -2178,12 +2171,6 @@ function renderMind(){
     var ap=body.querySelectorAll('[data-audio]');
     for(var a=0;a<ap.length;a++)ap[a].onclick=function(){toggleAudio(this.dataset.audio)};
   }
-}
-function speak(txt){
-  if(!('speechSynthesis' in window)){toast('当前浏览器不支持朗读');return}
-  window.speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.92;
-  window.speechSynthesis.speak(u);toast('开始朗读');
 }
 function stopAudio(){
   if(audioTimer){clearInterval(audioTimer);audioTimer=null}
@@ -2605,7 +2592,6 @@ document.getElementById('btn-quick').onclick=function(){openDaySheet(dkey(new Da
 document.getElementById('btn-urgent').onclick=openUrgentSheet;
 document.getElementById('btn-quote-next').onclick=function(){quoteIdx++;renderQuote()};
 document.getElementById('btn-more-quote').onclick=function(){mindTab='quotes';switchPage('mind')};
-document.getElementById('btn-speak-quote').onclick=function(){speak(QUOTES[quoteIdx%QUOTES.length][0]);if('speechSynthesis' in window){var q=QUOTES[quoteIdx%QUOTES.length][1];toast('朗读：'+q)}};
 var now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
 document.getElementById('cal-prev').onclick=function(){calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()};
 document.getElementById('cal-next').onclick=function(){calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()};
