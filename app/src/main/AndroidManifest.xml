@@ -4,6 +4,7 @@
     <!-- 刻意不申请 INTERNET 权限：应用完全离线，数据只留在本机 -->
     <application
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"

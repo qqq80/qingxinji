@@ -1,6 +1,8 @@
 package com.qingxinji.app;
 
+import android.app.Activity;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -8,8 +10,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -18,38 +20,46 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
-
-import androidx.activity.ComponentActivity;
-import androidx.activity.OnBackPressedCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-public class MainActivity extends ComponentActivity {
+/**
+ * 清心记 Android 壳。
+ * 仅使用 Android 平台 API（不依赖 AndroidX / Kotlin），降低不同厂商 ROM 的启动风险。
+ */
+public class MainActivity extends Activity {
+
+    private static final String TAG = "QingxinJi";
+    private static final int REQ_FILE = 1001;
+    private static final int COLOR_LIGHT_BG = 0xFFEEF4F0;
+    private static final int COLOR_DARK_BG = 0xFF101B18;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
 
-    private final ActivityResultLauncher<String[]> openDocument =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (filePathCallback == null) return;
-                filePathCallback.onReceiveValue(uri == null ? null : new Uri[]{uri});
-                filePathCallback = null;
-            });
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#eef4f0"));
-        applyLightStatus(false);
+        try {
+            boot();
+        } catch (Throwable t) {
+            Log.e(TAG, "boot failed", t);
+            showBootError(t);
+        }
+    }
 
+    private void boot() {
         webView = new WebView(this);
         setContentView(webView);
+
+        getWindow().setStatusBarColor(COLOR_LIGHT_BG);
+        applyLightStatus(true);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -61,8 +71,7 @@ public class MainActivity extends ComponentActivity {
         s.setBuiltInZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        s.setUserAgentString(s.getUserAgentString() + " QingxinJi/1.0");
-        webView.setBackgroundColor(Color.parseColor("#eef4f0"));
+        webView.setBackgroundColor(COLOR_LIGHT_BG);
         webView.addJavascriptInterface(new NativeBridge(), "QingxinNative");
 
         webView.setWebViewClient(new WebViewClient() {
@@ -79,60 +88,84 @@ public class MainActivity extends ComponentActivity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = cb;
-                openDocument.launch(new String[]{"*/*"});
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(Intent.createChooser(i, "选择备份文件"), REQ_FILE);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
+                }
                 return true;
             }
         });
 
         webView.loadUrl("file:///android_asset/index.html");
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                webView.evaluateJavascript(
-                        "(function(){var m=document.getElementById('mask');" +
-                                "if(m&&m.classList.contains('show')&&typeof closeSheet==='function')" +
-                                "{closeSheet();return '1'}return '0'})()",
-                        value -> {
-                            if (!"\"1\"".equals(value) && !"1".equals(value)) finish();
-                        });
-            }
-        });
     }
 
     private void applyLightStatus(boolean light) {
-        Window w = getWindow();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            w.getInsetsController().setSystemBarsAppearance(
-                    light ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0,
-                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+            WindowInsetsController ic = getWindow().getInsetsController();
+            if (ic != null) {
+                ic.setSystemBarsAppearance(
+                        light ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+            }
         } else {
-            w.getDecorView().setSystemUiVisibility(
-                    light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
+            int flags = getWindow().getDecorView().getSystemUiVisibility();
+            if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            getWindow().getDecorView().setSystemUiVisibility(flags);
+        }
+    }
+
+    private void showBootError(Throwable t) {
+        try {
+            ScrollView sc = new ScrollView(this);
+            TextView tv = new TextView(this);
+            tv.setPadding(48, 96, 48, 48);
+            tv.setTextSize(13f);
+            tv.setTextColor(0xFF1F2A26);
+            tv.setTextIsSelectable(true);
+            StringBuilder sb = new StringBuilder();
+            sb.append("清心记启动时遇到问题，请把此页截图反馈：\n\n");
+            sb.append(t.getClass().getName()).append(": ").append(t.getMessage()).append("\n\n");
+            StackTraceElement[] st = t.getStackTrace();
+            for (int i = 0; i < Math.min(st.length, 14); i++) {
+                sb.append("  at ").append(st[i]).append('\n');
+            }
+            tv.setText(sb.toString());
+            sc.addView(tv);
+            setContentView(sc);
+        } catch (Throwable ignored) {
+            // 最后的兜底失败时只能交给系统处理
         }
     }
 
     private class NativeBridge {
         @JavascriptInterface
-        public void setDark(boolean dark) {
+        public void setDark(final boolean dark) {
             runOnUiThread(() -> {
-                getWindow().setStatusBarColor(Color.parseColor(dark ? "#101b18" : "#eef4f0"));
+                int bg = dark ? COLOR_DARK_BG : COLOR_LIGHT_BG;
+                getWindow().setStatusBarColor(bg);
                 applyLightStatus(!dark);
-                webView.setBackgroundColor(Color.parseColor(dark ? "#101b18" : "#eef4f0"));
+                if (webView != null) webView.setBackgroundColor(bg);
             });
         }
 
         @JavascriptInterface
         public boolean saveFile(String name, String content) {
             try {
-                String safe = name == null ? "backup.json" :
-                        name.replaceAll("[^\\w\\u4e00-\\u9fa5.\\-]", "_");
+                String safe = name == null ? "backup.json"
+                        : name.replaceAll("[^\\w\\u4e00-\\u9fa5.\\-]", "_");
                 byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                String mime = safe.endsWith(".csv") ? "text/csv" : "application/json";
+                String where;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.Downloads.DISPLAY_NAME, safe);
-                    cv.put(MediaStore.Downloads.MIME_TYPE,
-                            safe.endsWith(".csv") ? "text/csv" : "application/json");
+                    cv.put(MediaStore.Downloads.MIME_TYPE, mime);
                     cv.put(MediaStore.Downloads.RELATIVE_PATH,
                             Environment.DIRECTORY_DOWNLOADS + "/清心记");
                     Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
@@ -140,9 +173,12 @@ public class MainActivity extends ComponentActivity {
                     try (OutputStream os = getContentResolver().openOutputStream(uri)) {
                         os.write(bytes);
                     }
+                    where = "下载/清心记/" + safe;
                 } else {
-                    File dir = new File(Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS), "清心记");
+                    // Android 8.x：写入应用专属下载目录，无需存储权限
+                    File base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    if (base == null) return false;
+                    File dir = new File(base, "清心记");
                     if (!dir.exists() && !dir.mkdirs()) return false;
                     File f = new File(dir, safe);
                     try (FileOutputStream fos = new FileOutputStream(f)) {
@@ -150,14 +186,46 @@ public class MainActivity extends ComponentActivity {
                     }
                     MediaScannerConnection.scanFile(MainActivity.this,
                             new String[]{f.getAbsolutePath()}, null, null);
+                    where = f.getAbsolutePath();
                 }
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
-                        "已保存到下载目录/清心记：" + safe, Toast.LENGTH_LONG).show());
+                        "已保存：" + where, Toast.LENGTH_LONG).show());
                 return true;
             } catch (Exception e) {
+                Log.e(TAG, "saveFile failed", e);
                 return false;
             }
         }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_FILE || filePathCallback == null) return;
+        Uri[] result = null;
+        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+            result = new Uri[]{data.getData()};
+        }
+        filePathCallback.onReceiveValue(result);
+        filePathCallback = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView == null) {
+            finish();
+            return;
+        }
+        webView.evaluateJavascript(
+                "(function(){var m=document.getElementById('mask');" +
+                        "if(m&&m.classList.contains('show')&&typeof closeSheet==='function')" +
+                        "{closeSheet();return '1'}return '0'})()",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (!"\"1\"".equals(value) && !"1".equals(value)) finish();
+                    }
+                });
     }
 
     @Override
@@ -166,7 +234,10 @@ public class MainActivity extends ComponentActivity {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
         }
-        webView.destroy();
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }
