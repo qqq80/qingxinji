@@ -98,6 +98,10 @@ public class MainActivity extends Activity {
                     startActivityForResult(Intent.createChooser(i, "选择备份文件"), REQ_FILE);
                 } catch (Exception e) {
                     filePathCallback = null;
+                    try {
+                        cb.onReceiveValue(null);
+                    } catch (Exception ignored) {
+                    }
                     Toast.makeText(MainActivity.this, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
                 }
                 return true;

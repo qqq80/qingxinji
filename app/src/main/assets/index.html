@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="清心记">
 <title>清心记 · 无广告离线版</title>
-<script>try{var th=JSON.parse(localStorage.getItem('zhengqi_pure_v1')||'{}').theme;if(th==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#101b18')}}catch(e){}</script>
+<script>try{var th=JSON.parse(localStorage.getItem('qingxinji_v1')||'{}').theme;if(th==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#101b18')}}catch(e){}</script>
 <style>
 :root{
   --bg:#eef4f0; --bg2:#e3eee8; --card:#ffffff; --card2:#f7faf8;
@@ -912,7 +912,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn)">清空所有记录<small>不可恢复，请先导出备份</small></div><span class="val">→</span></div>
       </div>
       <div class="card about">
-        <b>清心记 · 无广告离线版</b><br>
+        <b>清心记 · 无广告离线版</b> <span id="app-ver" style="font-size:10px"></span><br>
         无广告 · 无开屏 · 无摇一摇跳转 · 无账号 · 无联网上传<br>
         所有记录仅保存在当前设备浏览器，清理浏览器数据会丢失，建议定期导出备份。<br>
         添加到桌面：手机浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开。<br>
@@ -939,7 +939,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
   <div class="dots" id="lock-dots"><i></i><i></i><i></i><i></i></div>
   <div class="keypad" id="keypad"></div>
   <div class="lock-err" id="lock-err"></div>
-  <button class="btn-ghost" id="lock-forgot" style="margin-top:10px;font-size:11px">忘记密码？用导出的备份恢复</button>
+  <button class="btn-ghost" id="lock-forgot" style="margin-top:10px;font-size:11px">忘记密码？重置密码（记录保留）</button>
 </div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>
@@ -948,7 +948,8 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 <script>
 (function(){
 'use strict';
-var KEY='zhengqi_pure_v1',SNAP_KEY='zhengqi_pure_snapshot_v1';
+var APP_VERSION='1.0.8';
+var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1';
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
   {id:'keep',name:'持戒',score:6,bad:false,mode:'check'},
@@ -1141,16 +1142,8 @@ function normTagPools(src){
   return out;
 }
 function normItems(arr){
-  var list=(Array.isArray(arr)&&arr.length)?arr:JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-  function ensure(id,afterId,item){
-    if(list.some(function(it){return it&&it.id===id}))return;
-    var at=-1;
-    for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===afterId){at=i;break}
-    if(at>=0)list.splice(at+1,0,item);else if(afterId==='masturbate')list.unshift(item);else list.push(item);
-  }
-  ensure('masturbate','break',{id:'masturbate',name:'自慰',score:-6,bad:true});
-  ensure('wetdream','masturbate',{id:'wetdream',name:'遗精',score:-2,bad:false});
-  ensure('symptom','sport',{id:'symptom',name:'症状',score:-1,bad:false});
+  var list=(Array.isArray(arr)?arr:[]).filter(function(it){return it&&typeof it==='object'&&it.id});
+  if(!list.length)list=JSON.parse(JSON.stringify(DEFAULT_ITEMS));
   return list.map(function(it){
     if(!it||typeof it!=='object')return it;
     it.mode=(it.mode==='count'||it.mode==='tags'||it.mode==='check')?it.mode:defaultMode(it.id);
@@ -1250,7 +1243,7 @@ function dayScore(k){
   }
   return Math.max(10,Math.min(100,s));
 }
-function zhengqiValue(){
+function qingxinValue(){
   var today=new Date(),sum=0,wsum=0,any=false;
   for(var i=0;i<14;i++){
     var k=dkey(shiftDay(today,-i)),w=1-i*0.042;
@@ -1267,20 +1260,16 @@ function statusText(v){
   return '身体状态很好，精气神充足';
 }
 function streakDays(){
-  var today=new Date(),keys=Object.keys(state.records);
-  if(!keys.length)return 0;
-  var tr=dayRecord(dkey(today));
+  var today=new Date(),todayKey=dkey(today),tr=dayRecord(todayKey);
   if(tr&&tr.items&&tr.items.some(isBreakItem))return 0;
-  var earliest=keys.sort()[0];
   var d=new Date(today.getTime());
-  if(!(dayRecord(dkey(d))||{}).items||!dayRecord(dkey(d)).items.includes('keep'))d=shiftDay(d,-1);
-  var n=0,guard=0;
+  if(!(tr&&tr.items&&tr.items.indexOf('keep')>=0))d=shiftDay(d,-1);
+  var n=0,blank=0,guard=0;
   while(guard++<3650){
-    var k=dkey(d);
-    if(k<earliest)break;
-    var r=dayRecord(k);
-    if(r&&r.items&&r.items.some(isBreakItem))break;
-    if(r&&r.items&&r.items.includes('keep'))n++;
+    var r=dayRecord(dkey(d)),items=(r&&r.items)||[];
+    if(items.some(isBreakItem))break;
+    if(items.indexOf('keep')>=0){n++;blank=0}
+    else{blank++;if(blank>1)break}
     d=shiftDay(d,-1);
   }
   return n;
@@ -1419,7 +1408,7 @@ function renderInsight(){
   document.getElementById('insight-box').innerHTML=html;
 }
 function renderHome(){
-  var v=zhengqiValue(),s=streakDays();
+  var v=qingxinValue(),s=streakDays();
   animateNum(document.getElementById('orb-num'),v);
   document.getElementById('hero-status').textContent=statusText(v);
   document.getElementById('hero-days').textContent=s;
@@ -1456,7 +1445,7 @@ function heatLevel(k){
 }
 function renderCalendar(){
   var now=new Date(),todayKey=dkey(now),days=new Date(calYear,calMonth+1,0).getDate();
-  document.getElementById('cal-title').textContent=calMonth+1;
+  document.getElementById('cal-title').textContent=calYear+'年'+(calMonth+1);
   var keep=0,cnt=0,score=0;
   for(var dd=new Date(calYear,calMonth,1);dd.getMonth()===calMonth;dd=shiftDay(dd,1)){
     var kk=dkey(dd),rr=dayRecord(kk);
@@ -1509,7 +1498,7 @@ function renderDiaries(){
   (state.urges||[]).forEach(function(u){
     var trig=(u.triggers||[]).join(' · ');
     var txt='强度 '+u.level+'/10'+(trig?' · '+trig:'')+(u.note?'　'+u.note:'');
-    ev.push({k:u.k,ord:u.t,type:'urge',tag:u.outcome==='resisted'?'冲动 · 守住':'冲动 · 反复',body:txt,meta:''});
+    ev.push({k:u.k,ord:u.t,type:'urge',tm:u.t,tag:u.outcome==='resisted'?'冲动 · 守住':'冲动 · 反复',body:txt,meta:''});
   });
   ev=ev.filter(function(e){
     if(!q)return true;
@@ -1522,7 +1511,7 @@ function renderDiaries(){
     return;
   }
   dl.innerHTML='<div class="card" style="overflow:hidden">'+ev.slice(0,50).map(function(e){
-    var tm=e.time!=null?(' '+pad(Math.floor(e.time/60))+':'+pad(e.time%60)):(e.type==='urge'?(' '+pad(Math.floor(e.ord/60))+':'+pad(e.ord%60)):'');
+    var tm=e.tm!=null?(' '+pad(Math.floor(e.tm/60))+':'+pad(e.tm%60)):'';
     return '<div class="tl-item"><span class="tl-dot '+e.type+'"></span><div class="tl-main">'+
       '<div class="tl-top"><span class="tl-tag '+e.type+'">'+esc(e.tag)+'</span><span class="tl-date">'+e.k+tm+'</span></div>'+
       '<div class="tl-body">'+esc(e.body)+'</div>'+
@@ -1791,6 +1780,7 @@ function openItemSheet(k,id){
   };
 }
 function openDaySheet(k){
+  if(k>dkey(new Date())){toast('还没到这一天');return}
   selDay=k;
   var kd=parseKey(k);calYear=kd.getFullYear();calMonth=kd.getMonth();
   var r=dayRecord(k)||{items:[],diary:''},items=r.items||[];
@@ -1925,9 +1915,11 @@ function openDaySheet(k){
       state.records[k]=rec;
     }
     save();closeSheet();refreshAll();
-    var hero=document.querySelector('.hero');hero.classList.remove('pulse');void hero.offsetWidth;hero.classList.add('pulse');
-    var rect=document.getElementById('btn-quick').getBoundingClientRect();
-    burst(rect.left+rect.width/2,rect.top+rect.height/2,getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+    if(curPage==='home'){
+      var hero=document.querySelector('.hero');hero.classList.remove('pulse');void hero.offsetWidth;hero.classList.add('pulse');
+      var rect=document.getElementById('btn-quick').getBoundingClientRect();
+      burst(rect.left+rect.width/2,rect.top+rect.height/2,getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+    }
     if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
     toast(bTotal>1?'记下了今天 '+bTotal+' 次反复，别自责，明天继续':(bTotal?'一次反复不影响累计，明天继续':'已保存'));
   };
@@ -2697,14 +2689,17 @@ function openItemsSheet(){
   };
 }
 function downloadText(text,name,type){
-  try{if(window.QingxinNative&&window.QingxinNative.saveFile&&window.QingxinNative.saveFile(name,text))return}catch(e){}
-  var blob=new Blob([text],{type:type}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  try{if(window.QingxinNative&&window.QingxinNative.saveFile)return !!window.QingxinNative.saveFile(name,text)}catch(e){return false}
+  try{
+    var blob=new Blob([text],{type:type}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    return true;
+  }catch(e){return false}
 }
 function exportData(){
-  downloadText(JSON.stringify(state,null,2),'清心记备份-'+dkey(new Date())+'.json','application/json');
+  if(!downloadText(JSON.stringify(state,null,2),'清心记备份-'+dkey(new Date())+'.json','application/json')){toast('导出失败，请检查存储空间后重试');return}
   toast('备份已导出');
 }
 function exportCSV(){
@@ -2726,7 +2721,7 @@ function exportCSV(){
   var csv='\ufeff'+rows.map(function(row){
     return row.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',');
   }).join('\r\n');
-  downloadText(csv,'清心记记录-'+dkey(new Date())+'.csv','text/csv;charset=utf-8');
+  if(!downloadText(csv,'清心记记录-'+dkey(new Date())+'.csv','text/csv;charset=utf-8')){toast('导出失败，请检查存储空间后重试');return}
   toast('CSV 已导出');
 }
 function checkSnapshot(){
@@ -2754,7 +2749,9 @@ function restoreSnapshot(){
     if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
     if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
     if(ICONS[o.iconSet])state.iconSet=o.iconSet;
-    if(+o.goal>0)state.goal=Math.round(+o.goal);
+    if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
+    if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
+    if(typeof o.remind==='boolean')state.remind=o.remind;
     state.kegel=normKegel(o.kegel);
     save();applyTheme();applyIcons();refreshAll();toast('已从快照恢复');
   }catch(e){toast('快照已损坏，无法恢复')}
@@ -2902,8 +2899,11 @@ document.getElementById('import-file').onchange=function(){
       if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
       if(ICONS[o.iconSet])state.iconSet=o.iconSet;
       if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
-      if(+o.goal>0)state.goal=Math.round(+o.goal);
+      if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
+      if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
+      if(typeof o.remind==='boolean')state.remind=o.remind;
       state.kegel=normKegel(o.kegel);
+      var volEl=document.getElementById('audio-vol');if(volEl)volEl.value=state.volume;
       save();closeSheet();applyTheme();applyIcons();refreshAll();toast('已覆盖恢复');
     };
   };
@@ -3105,6 +3105,8 @@ document.getElementById('lock-forgot').onclick=function(){
   state.pin='';save();hideLock();renderMe();toast('密码已重置，记录已保留');
 };
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+window.closeSheet=closeSheet;
+var verEl=document.getElementById('app-ver');if(verEl)verEl.textContent='v'+APP_VERSION;
 buildKeypad();applyTheme();applyIcons();refreshAll();
 if(state.pin)showLock('verify');
 })();
