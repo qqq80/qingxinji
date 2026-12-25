@@ -142,10 +142,11 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
   padding:10px 14px;font-size:var(--qx-fs-sm);color:var(--ink2);transition:transform .2s,background .2s;
 }
 .btn-ghost:active{transform:scale(.96)}
-/* 首页：一屏一页——内容不足时上下留白均分，超出时正常滚动 */
+/* 首页：一屏一页——内容不足时上下留白按 2:3 分配（视觉居中略偏上，抵消顶部状态栏），超出时留白收为 0 正常滚动 */
 #page-home{display:flex;flex-direction:column;padding-bottom:calc(10px + var(--tab-h))}
 #page-home>*{flex:none}
-#page-home::after{content:"";flex:1 1 0;min-height:0}
+#page-home::before{content:"";flex:2 1 0;min-height:0}
+#page-home::after{content:"";flex:3 1 0;min-height:0}
 /* 首页：清心球 */
 .hero{
   margin-top:6px;padding:16px 16px 14px;position:relative;overflow:hidden;
@@ -402,6 +403,8 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .6s linear;pointer-events:none}
 @keyframes rip{to{transform:scale(3);opacity:0}}
 @media (max-height:700px){.hero{padding:14px 16px}.orb-wrap{width:132px;height:132px}.hero-cta{margin-top:12px}.hero-sos-note{margin-top:6px}}
+@media (min-height:860px){.week-card{margin-top:14px;padding:12px 16px 10px}}
+@media (max-width:350px){.week-card{padding:10px 10px 8px}.wkd .dot{width:26px;height:26px}}
 /* ===== 优化增强样式 ===== */
 .btn-primary,.btn-ghost,.tab,.chip,.check-item,.play-btn{position:relative;overflow:hidden}
 .ripple{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);animation:rippleGo .55s ease-out;pointer-events:none}
@@ -440,6 +443,26 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .badge.got{background:linear-gradient(135deg,var(--accent-soft),var(--card2));border-color:var(--accent2);color:var(--accent-strong);font-weight:600}
 .badge i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45}
 .badge.got i{opacity:1;box-shadow:0 0 8px currentColor}
+/* 首页：近 7 天状态条 */
+.week-card{margin-top:12px;padding:10px 12px 8px}
+.week-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.week-top b{font-size:var(--qx-fs-sm);font-weight:600;color:var(--ink);letter-spacing:.02em}
+.week-sum{font-size:var(--qx-fs-caption);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:5px}
+.wkd{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 0 2px;min-height:44px;background:none;border:0;cursor:pointer;font:inherit;color:var(--ink3);-webkit-tap-highlight-color:transparent}
+.wkd::before{content:"";position:absolute;inset:0 -3px;border-radius:var(--qx-radius-sm)}
+.wkd:active::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.wkd .wd{font-size:var(--qx-fs-caption);line-height:1.25;letter-spacing:.02em}
+.wkd .dot{width:28px;height:28px;border-radius:var(--qx-radius-full);display:grid;place-items:center;font-size:var(--qx-fs-caption);font-weight:var(--qx-fw-medium);font-variant-numeric:tabular-nums;color:var(--ink3);background:var(--hm0);border:1px solid transparent;transition:transform .16s}
+.wkd:active .dot{transform:scale(.92)}
+.wkd.lv1 .dot{background:var(--hm1);color:var(--ink);font-weight:600}
+.wkd.lv2 .dot{background:var(--hm2);color:var(--ink);font-weight:600}
+.wkd.lv3 .dot{background:var(--hm3);color:var(--hm3-ink);font-weight:600}
+.wkd.lv4 .dot{background:var(--hm4);color:var(--hm-hi);font-weight:700}
+.wkd.brk .dot{background:var(--hm-br);color:var(--hm-br-ink);font-weight:700}
+.wkd.none .dot{background:var(--hm0);border:1px dashed var(--qx-line-strong);color:var(--ink3)}
+.wkd.today .dot{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--accent-strong)}
+.wkd.today .wd{color:var(--accent-strong);font-weight:700}
 /* 搜索与筛选 */
 .search-box{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--qx-radius-md);background:var(--card);border:1px solid var(--line);margin-bottom:10px}
 .search-box svg{width:15px;height:15px;stroke:var(--ink3);fill:none;stroke-width:2;flex:none}
@@ -459,7 +482,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .audio-ctrl input[type=range]{flex:1;accent-color:var(--accent-strong);height:4px}
 .audio-ctrl select{border:1px solid var(--line);background:var(--card2);border-radius:var(--qx-radius-sm);padding:5px 6px;font-size:var(--qx-fs-caption);outline:none}
 /* 隐私模式 */
-body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy .quote-from,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #day-detail,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #dist-box{filter:blur(7px);transition:filter .25s}
+body.privacy .week-card,body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy .quote-from,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #day-detail,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #dist-box{filter:blur(7px);transition:filter .25s}
 /* 提醒横幅 */
 .remind-banner{
   display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:var(--qx-radius-md);
@@ -839,6 +862,11 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <div class="goal-foot"><span id="goal-best">最佳连续 0 天</span><button id="btn-goal">修改目标</button></div>
         <div class="badges" id="badges"></div>
       </div>
+
+      <div class="card week-card" id="week-card">
+        <div class="week-top"><b>近 7 天</b><span class="week-sum" id="week-sum"></span></div>
+        <div class="week-row" id="week-row"></div>
+      </div>
     </section>
 
     <!-- 记录 -->
@@ -957,7 +985,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.1.1';
+var APP_VERSION='1.1.2';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1';
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -1349,6 +1377,31 @@ function renderGoal(){
     return '<span class="badge'+(best>=m.d?' got':'')+'"><i></i>'+m.n+' '+m.d+'天</span>';
   }).join('');
 }
+function renderWeekCard(){
+  var box=document.getElementById('week-row');if(!box)return;
+  var now=new Date(),todayKey=dkey(now),WD=['日','一','二','三','四','五','六'];
+  var html='',keep=0,brk=0,none=0,i,d,k,lv,cls,isToday,wd,btns,b;
+  for(i=6;i>=0;i--){
+    d=shiftDay(now,-i);k=dkey(d);lv=heatLevel(k);isToday=k===todayKey;wd=WD[d.getDay()];
+    if(lv===-1){brk++;cls='brk'}else if(lv>0){keep++;cls='lv'+lv}else{none++;cls='none'}
+    if(isToday)cls+=' today';
+    html+='<button class="wkd '+cls+'" data-day="'+k+'" aria-label="'+k+' '+wd+'"><span class="wd">'+(isToday?'今':wd)+'</span><span class="dot">'+d.getDate()+'</span></button>';
+  }
+  box.innerHTML=html;
+  var sum=[];if(keep)sum.push('已记录 '+keep+' 天');if(brk)sum.push('破戒 '+brk+' 天');if(none)sum.push('未记录 '+none+' 天');
+  document.getElementById('week-sum').textContent=sum.join(' · ');
+  btns=box.querySelectorAll('.wkd');
+  for(b=0;b<btns.length;b++)btns[b].onclick=function(){openWeekDay(this.dataset.day)};
+}
+/* 点近 7 天的某天：跳到记录页、置顶并选中该日 */
+function openWeekDay(k){
+  var p=document.getElementById('page-record'),d=parseKey(k);
+  selDay=k;calYear=d.getFullYear();calMonth=d.getMonth();calQuiet=true;
+  switchPage('record');
+  p.scrollTop=0;
+  renderRecord();
+  if(p.scrollTop)p.scrollTop=0;
+}
 var WEEK_NAMES=['周日','周一','周二','周三','周四','周五','周六'];
 var SLOT_NAMES=['凌晨','上午','下午','晚上'];
 function insightData(){
@@ -1422,7 +1475,7 @@ function renderHome(){
   document.getElementById('hero-status').textContent=statusText(v);
   document.getElementById('hero-days').textContent=s;
   document.getElementById('waterGroup').setAttribute('transform','translate(0,'+((100-v)*1.5-75).toFixed(1)+')');
-  renderQuote();renderGoal();renderRemind();renderRisk();
+  renderQuote();renderGoal();renderWeekCard();renderRemind();renderRisk();
 }
 function renderQuote(){
   var q=QUOTES[quoteIdx%QUOTES.length];
