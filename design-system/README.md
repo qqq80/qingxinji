@@ -2,6 +2,8 @@
 
 界面视觉的单一来源：配色、字体层级、圆角、间距、触控尺寸。
 
+> 本目录是**清心记专用版**（`--qx-*` 令牌、含业务语义，如清心值 / 持戒三态）。从同一套视觉抽出的**通用版**（`--ui-*` 令牌、不绑定业务、可直接复用到其它项目）在 [qqq80/soft-card-design-system](https://github.com/qqq80/soft-card-design-system)，在线预览 https://qqq80.github.io/soft-card-design-system/ 。
+
 | 文件 | 作用 |
 |---|---|
 | `qingxinji-design-tokens.css` | 变量定义（`:root` 浅色 + `[data-theme="dark"]` 深色），118 条 `--qx-*` |

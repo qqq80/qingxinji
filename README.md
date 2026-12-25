@@ -152,6 +152,8 @@ CHANGELOG.md                            # 版本记录（GitHub Release 说明�
 
 配色、字阶、圆角、间距、触控尺寸统一由 `design-system/qingxinji-design-tokens.css` 里的 `--qx-*` 变量驱动，规范说明见 `design-system/qingxinji-design-system-v2.html`（v1.3 视觉）。`index.html` 已内嵌同一份定义，旧变量名（`--bg` / `--ink` / `--accent` 等）保留为别名自动跟随；改法、约定与同步顺序见 [design-system/README.md](design-system/README.md)。
 
+从这套视觉抽出的**通用规范**（不绑定清心记业务，`--ui-*` 令牌，可用于其它项目）单独放在 [qqq80/soft-card-design-system](https://github.com/qqq80/soft-card-design-system)，在线预览：https://qqq80.github.io/soft-card-design-system/ 。本仓库的规范页是清心记专用版，两份内容一致、语义各自独立。
+
 ## 常见问题
 
 - **换手机怎么迁数据？** 旧机「我的 → 导出备份」得到 JSON → 把文件存到聊天或网盘 → 新机安装后「我的 → 导入恢复 → 覆盖全部」。
