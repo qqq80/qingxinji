@@ -747,9 +747,16 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .tag-head h3{margin:0;font-size:var(--qx-fs-h2)}
 .tag-add-btn{font-size:var(--qx-fs-caption);color:var(--accent-strong);font-weight:600;padding:4px 2px;flex:none}
 .tag-grid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.tag-opt{font-size:var(--qx-fs-sm);padding:8px 12px;border-radius:var(--qx-radius-sm);background:var(--card2);border:1px solid var(--line);color:var(--ink2);transition:all .16s}
+.tag-opt{position:relative;font-size:var(--qx-fs-sm);padding:8px 12px;border-radius:var(--qx-radius-sm);background:var(--card2);border:1px solid var(--line);color:var(--ink2);transition:all .16s}
 .tag-opt:active{transform:scale(.96)}
 .tag-opt.on{background:var(--accent-soft);border-color:var(--accent-strong);color:var(--accent-strong);font-weight:600;box-shadow:0 0 0 1px var(--accent) inset}
+.tag-opt.managing{padding-right:28px}
+.tag-del{display:none;position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--card);border:1px solid var(--warn);color:var(--warn-ink);font-size:14px;line-height:19px;text-align:center;font-weight:600;box-shadow:0 2px 6px rgba(16,20,26,.10)}
+.tag-opt.managing .tag-del{display:block}
+.tag-head .tag-top-acts{display:flex;align-items:center;gap:12px;flex:none}
+.tag-manage-bar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:var(--qx-fs-caption);color:var(--ink3)}
+.tag-manage-bar.show{display:flex}
+.tag-manage-bar button{color:var(--accent-strong);font-weight:600;padding:4px 2px;white-space:nowrap}
 .tag-add-row{display:flex;gap:8px;margin-top:10px}
 .tag-add-row input{flex:1;min-width:0;padding:9px 11px;border-radius:var(--qx-radius-sm);border:1px solid var(--line);background:var(--card2);font-size:var(--qx-fs-caption);outline:none}
 .tag-add-row input:focus{border-color:var(--accent-strong)}
@@ -1591,7 +1598,7 @@ html[data-bigfont] .sub-title h2{font-size:21px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.4.0';
+var APP_VERSION='1.4.1';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -2018,13 +2025,27 @@ function defaultMode(id){
   if(TAG_IDS[id])return 'tags';
   return 'check';
 }
-function normTagPools(src){
+function normTagRemoved(src){
   var out={};
   Object.keys(DEFAULT_TAG_POOLS).forEach(function(id){
     var list=(src&&Array.isArray(src[id]))?src[id]:[],seen={},arr=[];
-    list.concat(DEFAULT_TAG_POOLS[id]).forEach(function(t){
+    list.forEach(function(t){
       t=String(t==null?'':t).trim().slice(0,8);
       if(t&&!seen[t]){seen[t]=1;arr.push(t)}
+    });
+    out[id]=arr;
+  });
+  return out;
+}
+function normTagPools(src,removed){
+  var out={};
+  Object.keys(DEFAULT_TAG_POOLS).forEach(function(id){
+    var list=(src&&Array.isArray(src[id]))?src[id]:[],del=(removed&&Array.isArray(removed[id]))?removed[id]:[];
+    var seen={},arr=[],blocked={};
+    del.forEach(function(t){blocked[String(t==null?'':t).trim().slice(0,8)]=1});
+    list.concat(DEFAULT_TAG_POOLS[id]).forEach(function(t){
+      t=String(t==null?'':t).trim().slice(0,8);
+      if(t&&!seen[t]&&!blocked[t]){seen[t]=1;arr.push(t)}
     });
     out[id]=arr.slice(0,40);
   });
@@ -2068,7 +2089,8 @@ function load(){
       return {
         records:(o.records&&typeof o.records==='object')?o.records:{},
         items:normItems(o.items),
-        tags:normTagPools(o.tags),
+        tags:normTagPools(o.tags,o.tagRemoved),
+        tagRemoved:normTagRemoved(o.tagRemoved),
         theme:normTheme(o.theme),
         pin:(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))?o.pin:'',
         recovery:normRecovery(o.recovery),
@@ -2090,7 +2112,7 @@ function load(){
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),tags:normTagPools(null),theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
+  return {records:{},items:normItems(null),tags:normTagPools(null),tagRemoved:normTagRemoved(null),theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -2689,22 +2711,35 @@ function openTagSheet(k,id){
   var chosen=itemTagsOf(dayRecord(k),id).slice();
   var pool=(state.tags&&Array.isArray(state.tags[id])?state.tags[id]:[]).slice();
   chosen.forEach(function(t){if(pool.indexOf(t)<0)pool.unshift(t)});
+  state.tagRemoved=state.tagRemoved||normTagRemoved(null);
+  var managing=false;
   var html='<div class="sheet-bar"></div>'+
-    '<div class="tag-head"><h3>'+esc(itemDisplayName(it))+'</h3><button class="tag-add-btn" id="tag-add">添加标签</button></div>'+
-    '<div class="sub">'+k+' · 选择发生的标签，不记次数</div>'+
+    '<div class="tag-head"><h3>'+esc(itemDisplayName(it))+'</h3><div class="tag-top-acts">'+
+      '<button class="tag-add-btn" id="tag-manage">管理</button>'+
+      '<button class="tag-add-btn" id="tag-add">添加标签</button></div></div>'+
+    '<div class="sub" id="tag-sub">'+k+' · 选择发生的标签，不记次数</div>'+
     '<div class="tag-grid" id="tag-grid"></div>'+
     '<div class="tag-add-row" id="tag-add-row" style="display:none">'+
       '<input id="tag-new" maxlength="8" placeholder="输入新标签，最多 8 字">'+
       '<button id="tag-new-ok">加</button></div>'+
+    '<div class="tag-manage-bar" id="tag-manage-bar"><span>点 × 从标签库删除，删除立即生效</span><button id="tag-restore">恢复默认</button></div>'+
     '<div class="sheet-foot"><button class="btn-ghost" id="tag-cancel">取消</button><button class="btn-primary" id="tag-save">确定</button></div>';
   openSheet(html);
+  function persistPool(){
+    state.tags=state.tags||{};
+    state.tags[id]=pool.slice(0,40);
+    save();
+  }
   function renderGrid(){
     var grid=document.getElementById('tag-grid');
     grid.innerHTML=pool.length?pool.map(function(t){
-      return '<button class="tag-opt'+(chosen.indexOf(t)>=0?' on':'')+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+      var e=esc(t);
+      return '<button class="tag-opt'+(chosen.indexOf(t)>=0?' on':'')+(managing?' managing':'')+'" data-tag="'+e+'">'+e+
+        '<span class="tag-del" data-del="'+e+'" role="button" aria-label="删除标签 '+e+'">×</span></button>';
     }).join(''):'<div class="sub" style="margin:0">还没有标签，点右上角「添加标签」</div>';
     var bs=grid.querySelectorAll('.tag-opt');
     for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+      if(managing)return;
       var t=this.dataset.tag,at=chosen.indexOf(t);
       if(at>=0){chosen.splice(at,1);this.classList.remove('on')}
       else{
@@ -2712,8 +2747,36 @@ function openTagSheet(k,id){
         chosen.push(t);this.classList.add('on');
       }
     };
+    var dels=grid.querySelectorAll('.tag-del');
+    for(var j=0;j<dels.length;j++)dels[j].onclick=function(ev){
+      ev.stopPropagation();
+      var t=this.dataset.del,at=pool.indexOf(t);
+      if(at<0)return;
+      pool.splice(at,1);
+      var ci=chosen.indexOf(t);
+      if(ci>=0)chosen.splice(ci,1);
+      if(!state.tagRemoved[id])state.tagRemoved[id]=[];
+      if(state.tagRemoved[id].indexOf(t)<0)state.tagRemoved[id].push(t);
+      persistPool();renderGrid();
+      toast('已删除标签「'+t+'」');
+    };
+    document.getElementById('tag-manage-bar').classList.toggle('show',managing);
+    document.getElementById('tag-restore').style.display=(managing&&(state.tagRemoved[id]||[]).length)?'':'none';
+    document.getElementById('tag-sub').textContent=k+(managing?' · 管理标签库，点 × 删除':' · 选择发生的标签，不记次数');
   }
   renderGrid();
+  document.getElementById('tag-manage').onclick=function(){
+    managing=!managing;
+    this.textContent=managing?'完成':'管理';
+    renderGrid();
+  };
+  document.getElementById('tag-restore').onclick=function(){
+    if(!(state.tagRemoved[id]||[]).length)return;
+    state.tagRemoved[id]=[];
+    pool=normTagPools(state.tags,state.tagRemoved)[id].slice();
+    persistPool();renderGrid();
+    toast('已恢复默认标签');
+  };
   document.getElementById('tag-add').onclick=function(){
     var row=document.getElementById('tag-add-row');
     row.style.display=row.style.display==='none'?'flex':'none';
@@ -2722,15 +2785,21 @@ function openTagSheet(k,id){
   function addTag(){
     var inp=document.getElementById('tag-new'),t=inp.value.trim().slice(0,8);
     if(!t){toast('先输入标签名');return}
-    if(pool.indexOf(t)<0){pool.push(t)}
-    if(chosen.indexOf(t)<0){if(chosen.length>=12){toast('一次最多选 12 个标签');return}chosen.push(t)}
+    if(pool.indexOf(t)<0)pool.push(t);
+    if(!managing&&chosen.indexOf(t)<0){
+      if(chosen.length>=12){toast('一次最多选 12 个标签');return}
+      chosen.push(t);
+    }
+    var rm=state.tagRemoved[id];
+    if(rm){var ri=rm.indexOf(t);if(ri>=0)rm.splice(ri,1)}
+    persistPool();
     inp.value='';renderGrid();
   }
   document.getElementById('tag-new-ok').onclick=addTag;
   document.getElementById('tag-new').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addTag()}};
   document.getElementById('tag-cancel').onclick=closeSheet;
   document.getElementById('tag-save').onclick=function(){
-    if(state.tags)state.tags[id]=pool.slice(0,40);
+    persistPool();
     setItemTags(k,id,chosen);
     closeSheet();refreshAll();
     toast(chosen.length?'已记录：'+itemDisplayName(it)+'（'+chosen.join('、')+'）':'已取消记录：'+itemDisplayName(it));
@@ -4347,7 +4416,8 @@ function restoreSnapshot(){
       state.records=o.records;
       state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
       if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
-      if(o.tags)state.tags=normTagPools(o.tags);
+      state.tagRemoved=normTagRemoved(o.tagRemoved);
+      if(o.tags)state.tags=normTagPools(o.tags,state.tagRemoved);
       if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
       state.theme=normTheme(o.theme);
       if(ICONS[o.iconSet])state.iconSet=o.iconSet;
@@ -4477,16 +4547,28 @@ function handleImportObj(o){
       var more=normPlans(o.plans).filter(function(p){return !ids[p.id]});
       state.plans=state.plans.concat(more);
     }
+    if(o.tagRemoved&&typeof o.tagRemoved==='object'){
+      Object.keys(o.tagRemoved).forEach(function(id){
+        if(!Array.isArray(o.tagRemoved[id]))return;
+        if(!state.tagRemoved[id])state.tagRemoved[id]=[];
+        o.tagRemoved[id].forEach(function(t){
+          t=String(t==null?'':t).trim().slice(0,8);
+          if(t&&state.tagRemoved[id].indexOf(t)<0)state.tagRemoved[id].push(t);
+        });
+      });
+    }
     if(o.tags&&typeof o.tags==='object'){
       Object.keys(o.tags).forEach(function(id){
         if(!Array.isArray(o.tags[id]))return;
         if(!state.tags[id])state.tags[id]=[];
+        var blocked=state.tagRemoved[id]||[];
         o.tags[id].forEach(function(t){
           t=String(t==null?'':t).trim().slice(0,8);
-          if(t&&state.tags[id].indexOf(t)<0&&state.tags[id].length<40)state.tags[id].push(t);
+          if(t&&blocked.indexOf(t)<0&&state.tags[id].indexOf(t)<0&&state.tags[id].length<40)state.tags[id].push(t);
         });
       });
     }
+    state.tags=normTagPools(state.tags,state.tagRemoved);
     if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
       var kd=normKegel(o.kegel).days;
       Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
@@ -4507,7 +4589,8 @@ function handleImportObj(o){
     state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
     if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
     if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
-    if(o.tags)state.tags=normTagPools(o.tags);
+    state.tagRemoved=normTagRemoved(o.tagRemoved);
+    if(o.tags)state.tags=normTagPools(o.tags,state.tagRemoved);
     if(o.theme==='dark'||o.theme==='light'||o.theme==='system')state.theme=o.theme;
     if(ICONS[o.iconSet])state.iconSet=o.iconSet;
     if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
