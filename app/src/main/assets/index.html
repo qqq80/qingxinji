@@ -37,8 +37,9 @@
   --qx-ink:#151916; --qx-ink-2:#4B574F; --qx-ink-3:#7C8880;
   --qx-accent:#2E9E77; --qx-accent-2:#67C7A0; --qx-accent-strong:#1F8A64; --qx-accent-soft:#E4F4EC; --qx-on-accent:#FFFFFF;
   --qx-gold:#C69B52; --qx-gold-ink:#82612B; --qx-warn:#C9715B; --qx-warn-ink:#A34B35; --qx-info:#3E6F82; --qx-focus:#1F8A64;
-  /* 热力日历 · 浅色 */
+  /* 日历三态 · 浅色（持戒 / 破戒 / 空）；1–4 档保留给频次强度图 */
   --qx-hm-0:#EEF2EF; --qx-hm-1:#D5EEE1; --qx-hm-2:#A8E0C5; --qx-hm-3:#66C299; --qx-hm-4:#2E9E77;
+  --qx-hm-keep:#A8E0C5; --qx-hm-keep-ink:#153A2C;
   --qx-hm-break:#F4DFD9; --qx-hm-break-ink:#A34B35; --qx-hm-on-strong:#FFFFFF;
   /* 间距 · 4px 网格 */
   --qx-space-4:4px; --qx-space-8:8px; --qx-space-12:12px; --qx-space-16:16px; --qx-space-20:20px;
@@ -61,6 +62,7 @@
   --gold:var(--qx-gold); --gold-ink:var(--qx-gold-ink);
   --warn:var(--qx-warn); --warn-ink:var(--qx-warn-ink); --info:var(--qx-info);
   --hm0:var(--qx-hm-0); --hm1:var(--qx-hm-1); --hm2:var(--qx-hm-2); --hm3:var(--qx-hm-3); --hm4:var(--qx-hm-4);
+  --hm-keep:var(--qx-hm-keep); --hm-keep-ink:var(--qx-hm-keep-ink);
   --hm-br:var(--qx-hm-break); --hm-br-ink:var(--qx-hm-break-ink); --hm-hi:var(--qx-hm-on-strong);
   --hm3-ink:var(--qx-ink);
   --shadow:var(--qx-shadow-md); --shadow-lg:var(--qx-shadow-lg); --shadow-sm:var(--qx-shadow-sm);
@@ -79,6 +81,7 @@ html[data-bigfont]{
   --qx-accent:#4FC495; --qx-accent-2:#7FD9B3; --qx-accent-strong:#4FC495; --qx-accent-soft:#1C3A2F; --qx-on-accent:#08130E;
   --qx-gold:#D8B475; --qx-gold-ink:#D8B475; --qx-warn:#E08B76; --qx-warn-ink:#E08B76; --qx-info:#82BCCD; --qx-focus:#7FD9B3;
   --qx-hm-0:#222724; --qx-hm-1:#273D33; --qx-hm-2:#2F5C48; --qx-hm-3:#3E8C6A; --qx-hm-4:#4FC495;
+  --qx-hm-keep:#2F5C48; --qx-hm-keep-ink:#DCF2E6;
   --qx-hm-break:#4C312C; --qx-hm-break-ink:#E89A86; --qx-hm-on-strong:#08130E;
   --qx-shadow-sm:0 2px 8px rgba(0,0,0,.22); --qx-shadow-md:0 10px 30px rgba(0,0,0,.30); --qx-shadow-lg:0 20px 50px rgba(0,0,0,.50);
   --hm3-ink:var(--qx-hm-on-strong);
@@ -238,10 +241,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .cal-day.empty{visibility:hidden;background:transparent}
 .cal-day.future{background:transparent;color:var(--ink3);opacity:.42;border:1px dashed var(--line)}
 .cal-day.wd-we{font-weight:400}
-.cal-day.lv1{background:var(--hm1);color:var(--ink);font-weight:600}
-.cal-day.lv2{background:var(--hm2);color:var(--ink);font-weight:600}
-.cal-day.lv3{background:var(--hm3);color:var(--hm3-ink);font-weight:600}
-.cal-day.lv4{background:var(--hm4);color:var(--hm-hi);font-weight:700}
+.cal-day.keep{background:var(--hm-keep);color:var(--hm-keep-ink);font-weight:600}
 .cal-day.brk{background:var(--hm-br);color:var(--hm-br-ink);font-weight:700}
 .cal-day.today{border-color:var(--accent-strong)}
 .cal-day.today::after{content:"";position:absolute;top:4px;right:4px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
@@ -469,10 +469,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .wkd .wd{font-size:var(--qx-fs-caption);line-height:1.25;letter-spacing:.02em}
 .wkd .dot{width:28px;height:28px;border-radius:var(--qx-radius-full);display:grid;place-items:center;font-size:var(--qx-fs-caption);font-weight:var(--qx-fw-medium);font-variant-numeric:tabular-nums;color:var(--ink3);background:var(--hm0);border:1px solid transparent;transition:transform .16s}
 .wkd:active .dot{transform:scale(.92)}
-.wkd.lv1 .dot{background:var(--hm1);color:var(--ink);font-weight:600}
-.wkd.lv2 .dot{background:var(--hm2);color:var(--ink);font-weight:600}
-.wkd.lv3 .dot{background:var(--hm3);color:var(--hm3-ink);font-weight:600}
-.wkd.lv4 .dot{background:var(--hm4);color:var(--hm-hi);font-weight:700}
+.wkd.keep .dot{background:var(--hm-keep);color:var(--hm-keep-ink);font-weight:600}
 .wkd.brk .dot{background:var(--hm-br);color:var(--hm-br-ink);font-weight:700}
 .wkd.none .dot{background:var(--hm0);border:1px dashed var(--qx-line-strong);color:var(--ink3)}
 .wkd.today .dot{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--accent-strong)}
@@ -1001,10 +998,7 @@ html[data-bigfont] .m-head h1{font-size:calc(var(--qx-fs-display) + 2px)}
 .cal-day{height:44px;border-radius:14px;border:0;background:var(--hm0);font-size:14px;font-weight:500}
 .cal-day.empty{background:transparent}
 .cal-day.future{background:transparent;border:0;color:var(--ink3);opacity:.35}
-.cal-day.lv1{background:var(--hm1);color:var(--ink);font-weight:600}
-.cal-day.lv2{background:var(--hm2);color:var(--ink);font-weight:600}
-.cal-day.lv3{background:var(--hm3);color:var(--hm3-ink);font-weight:600}
-.cal-day.lv4{background:var(--hm4);color:var(--hm-hi);font-weight:700}
+.cal-day.keep{background:var(--hm-keep);color:var(--hm-keep-ink);font-weight:600}
 .cal-day.brk{background:var(--hm-br);color:var(--hm-br-ink);font-weight:700}
 .cal-day.today{border:0;box-shadow:inset 0 0 0 2px var(--accent-strong)}
 .cal-day.today::after{top:5px;right:5px;background:var(--accent-strong)}
@@ -1597,7 +1591,7 @@ html[data-bigfont] .sub-title h2{font-size:21px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.3.9';
+var APP_VERSION='1.4.0';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -2284,7 +2278,7 @@ function renderWeekCard(){
   var html='',keep=0,brk=0,none=0,i,d,k,lv,cls,isToday,wd,btns,b;
   for(i=6;i>=0;i--){
     d=shiftDay(now,-i);k=dkey(d);lv=heatLevel(k);isToday=k===todayKey;wd=WD[d.getDay()];
-    if(lv===-1){brk++;cls='brk'}else if(lv>0){keep++;cls='lv'+lv}else{none++;cls='none'}
+    if(lv===-1){brk++;cls='brk'}else if(lv>0){keep++;cls='keep'}else{none++;cls='none'}
     if(isToday)cls+=' today';
     html+='<button class="wkd '+cls+'" data-day="'+k+'" aria-label="'+k+' '+wd+'"><span class="wd">'+(isToday?'今':wd)+'</span><span class="dot">'+d.getDate()+'</span></button>';
   }
@@ -2444,17 +2438,17 @@ function switchPage(p){
   if(p==='me')renderMe();
   if(typeof onPageShown==='function')onPageShown(prev,p,now);
 }
+/* 日历三态：1=持戒、-1=破戒、0=空 */
 function heatLevel(k){
   var r=dayRecord(k);
   if(!r||!r.items||!r.items.length)return 0;
   for(var i=0;i<r.items.length;i++)if(isBreakItem(r.items[i]))return -1;
-  var s=dayScore(k);
-  return s>=82?4:s>=72?3:s>=61?2:1;
+  return 1;
 }
-var CAL_LEGEND='<div class="legend" id="cal-legend"><span>少</span>'+
-  '<i class="sw" style="background:var(--hm1)"></i><i class="sw" style="background:var(--hm2)"></i><i class="sw" style="background:var(--hm3)"></i><i class="sw" style="background:var(--hm4)"></i>'+
-  '<span>多</span><span class="sep"></span>'+
-  '<i class="sw" style="background:var(--hm-br);border:1px solid var(--warn)"></i><span>破戒</span></div>';
+var CAL_LEGEND='<div class="legend" id="cal-legend">'+
+  '<i class="sw" style="background:var(--hm-keep)"></i><span>持戒</span>'+
+  '<i class="sw" style="background:var(--hm-br);border:1px solid var(--warn)"></i><span>破戒</span>'+
+  '<i class="sw" style="background:var(--hm0);border:1px solid var(--line-strong)"></i><span>空</span></div>';
 function renderCalendar(){
   var now=new Date(),todayKey=dkey(now),days=new Date(calYear,calMonth+1,0).getDate();
   document.getElementById('cal-title').textContent=calYear+'年'+(calMonth+1)+'月';
@@ -2478,7 +2472,7 @@ function renderCalendar(){
     var k=calYear+'-'+pad(calMonth+1)+'-'+pad(d),col=(start+d-1)%7,row=Math.floor((start+d-1)/7),cls='cal-day';
     var lv=heatLevel(k);
     if(col===0||col===6)cls+=' wd-we';
-    if(lv===-1)cls+=' brk';else if(lv>0)cls+=' lv'+lv;
+    if(lv===-1)cls+=' brk';else if(lv>0)cls+=' keep';
     if(k===todayKey){cls+=' today';todayRow=row}
     if(k===selDay)selRow=row;
     var fut=k>todayKey;
@@ -3523,13 +3517,13 @@ function monthChart(){
     var k=y+'-'+pad(m+1)+'-'+pad(d),r=dayRecord(k);
     var idx=d-1+start,row=Math.floor(idx/7),c=idx%7;
     var x=left+c*(size+gap),yy=top+row*(size+gap);
-    var lv=r?heatLevel(k):null;
-    var fill=!r?'var(--card2)':(lv===-1?'var(--hm-br)':(lv>0?'var(--hm'+lv+')':'var(--card2)'));
-    var txt=!r?'var(--ink)':(lv===-1?'var(--hm-br-ink)':(lv===4?'var(--hm-hi)':(lv===3?'var(--hm3-ink)':'var(--ink)')));
+    var lv=heatLevel(k);
+    var fill=lv===-1?'var(--hm-br)':(lv>0?'var(--hm-keep)':'var(--card2)');
+    var txt=lv===-1?'var(--hm-br-ink)':(lv>0?'var(--hm-keep-ink)':'var(--ink)');
     cells+='<g data-mday="'+k+'"><rect x="'+x+'" y="'+yy+'" width="'+size+'" height="'+size+'" rx="10" fill="'+fill+'" stroke="'+(k===dkey(today)?'var(--accent)':'transparent')+'" stroke-width="1.5"/>'+
       '<text x="'+(x+size/2)+'" y="'+(yy+size/2+4.5)+'" text-anchor="middle" font-size="13" fill="'+txt+'">'+d+'</text></g>';
   }
-  return '<h3>'+y+' 年 '+(m+1)+' 月 · 每日清心值</h3><svg viewBox="0 0 '+W+' '+H+'" style="height:auto">'+cells+'</svg><div class="chart-tip">颜色越深表示当日清心值越高，点击日期可补记</div>';
+  return '<h3>'+y+' 年 '+(m+1)+' 月 · 每日状态</h3><svg viewBox="0 0 '+W+' '+H+'" style="height:auto">'+cells+'</svg><div class="chart-tip">绿=持戒 · 红=破戒 · 灰=未记录，点击日期可补记</div>';
 }
 function yearChart(){
   var y=new Date().getFullYear(),vals=[],mx=100;

@@ -420,16 +420,17 @@ footer .sp{margin-left:auto}
         <button class="sw" data-hex="--qx-info"><div class="chip-c" style="background:var(--qx-info)"></div><div class="meta"><span class="nm">信息 info</span><span class="hx">见令牌</span><span class="use">中性提示 · 小标签</span></div></button>
       </div>
 
-      <div class="sub-h">热力日历 0–4 档 + 破戒</div>
+      <div class="sub-h">日历三态（持戒 / 破戒 / 空）与频次 0–4 档</div>
       <div class="heat">
-        <div class="cell" style="background:var(--qx-hm-0);color:var(--qx-ink-3)">0</div>
+        <div class="cell" style="background:var(--qx-hm-keep);color:var(--qx-hm-keep-ink)">持</div>
+        <div class="cell" style="background:var(--qx-hm-break);color:var(--qx-hm-break-ink)">破</div>
+        <div class="cell" style="background:var(--qx-hm-0);color:var(--qx-ink-3)">空</div>
         <div class="cell" style="background:var(--qx-hm-1);color:var(--qx-ink-2)">1</div>
         <div class="cell" style="background:var(--qx-hm-2);color:var(--qx-ink)">2</div>
         <div class="cell" style="background:var(--qx-hm-3);color:var(--qx-ink)">3</div>
         <div class="cell" style="background:var(--qx-hm-4);color:#fff">4</div>
-        <div class="cell" style="background:var(--qx-hm-break);color:var(--qx-hm-break-ink)">破</div>
       </div>
-      <p class="note">热力档位只表达「当日状态强弱」：0 为空白，4 为满档（在深色下 4 档用主色）。<b>破戒用浅暖底色（hm-break）</b>而不是大红，配合 warn-ink 文字，保留不评判的语气。</p>
+      <p class="note">前 3 格用于<b>日历三态</b>（hm-keep / hm-break / hm-0），只表示当天有没有持戒记录、有没有破戒，不做评分分档；后 4 格（hm-1…4）用于<b>频次强度图</b>（如高危时段冲动次数），表达「少 → 多」。破戒用浅暖底色而非大红，保留不评判的语气。</p>
     </div>
 
     <div class="card" style="margin-top:14px">

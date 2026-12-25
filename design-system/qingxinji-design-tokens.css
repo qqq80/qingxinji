@@ -59,12 +59,14 @@
   --qx-info: #3E6F82;
   --qx-focus: #1F8A64;
 
-  /* ---------- 热力日历 · 浅色（0–4 档 / 破戒） ---------- */
+  /* ---------- 日历三态 + 频次强度 · 浅色 ---------- */
   --qx-hm-0: #EEF2EF;
   --qx-hm-1: #D5EEE1;
   --qx-hm-2: #A8E0C5;
   --qx-hm-3: #66C299;
   --qx-hm-4: #2E9E77;
+  --qx-hm-keep: #A8E0C5;
+  --qx-hm-keep-ink: #153A2C;
   --qx-hm-break: #F4DFD9;
   --qx-hm-break-ink: #A34B35;
   --qx-hm-on-strong: #FFFFFF;
@@ -134,12 +136,14 @@
   --qx-info: #82BCCD;
   --qx-focus: #7FD9B3;
 
-  /* ---------- 热力日历 · 深色 ---------- */
+  /* ---------- 日历三态 + 频次强度 · 深色 ---------- */
   --qx-hm-0: #222724;
   --qx-hm-1: #273D33;
   --qx-hm-2: #2F5C48;
   --qx-hm-3: #3E8C6A;
   --qx-hm-4: #4FC495;
+  --qx-hm-keep: #2F5C48;
+  --qx-hm-keep-ink: #DCF2E6;
   --qx-hm-break: #4C312C;
   --qx-hm-break-ink: #E89A86;
   --qx-hm-on-strong: #08130E;
