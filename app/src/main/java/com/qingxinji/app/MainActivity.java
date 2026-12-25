@@ -6,6 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.hardware.biometrics.BiometricPrompt;
+import android.media.AudioAttributes;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -15,6 +16,7 @@ import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.Log;
 import android.view.View;
@@ -35,6 +37,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.Executor;
 
 /**
@@ -54,6 +57,9 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private String launchAction = "";
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private String pendingSpeak;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -214,6 +220,68 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void vibratePattern(final String pattern) {
+            try {
+                if (pattern == null || pattern.trim().isEmpty()) return;
+                String[] parts = pattern.split(",");
+                int n = parts.length;
+                if (n == 0 || n > 32) return;
+                long[] timings = new long[n];
+                for (int i = 0; i < n; i++) {
+                    long tv;
+                    try {
+                        tv = Long.parseLong(parts[i].trim());
+                    } catch (Exception ex) {
+                        tv = 0;
+                    }
+                    timings[i] = Math.max(0, Math.min(800, tv));
+                }
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                v.vibrate(VibrationEffect.createWaveform(timings, -1));
+            } catch (Exception e) {
+                Log.e(TAG, "vibratePattern failed", e);
+            }
+        }
+
+        @JavascriptInterface
+        public void prepareTts() {
+            runOnUiThread(() -> initTts());
+        }
+
+        @JavascriptInterface
+        public void speak(final String text) {
+            if (text == null || text.isEmpty()) return;
+            runOnUiThread(() -> {
+                initTts();
+                if (tts == null) return;
+                if (ttsReady) {
+                    try {
+                        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "qx");
+                    } catch (Exception e) {
+                        Log.e(TAG, "speak failed", e);
+                    }
+                } else {
+                    pendingSpeak = text;
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            runOnUiThread(() -> {
+                pendingSpeak = null;
+                if (tts != null) {
+                    try {
+                        tts.stop();
+                    } catch (Exception e) {
+                        Log.e(TAG, "tts stop failed", e);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void setKeepOn(final boolean on) {
             runOnUiThread(() -> {
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -368,6 +436,42 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void initTts() {
+        if (tts != null) return;
+        try {
+            tts = new TextToSpeech(this, status -> {
+                if (status != TextToSpeech.SUCCESS) {
+                    Log.e(TAG, "tts init failed: " + status);
+                    return;
+                }
+                try {
+                    int r = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
+                    tts.setSpeechRate(1.02f);
+                    tts.setPitch(1.0f);
+                    tts.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build());
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        Log.w(TAG, "tts chinese unavailable: " + r);
+                        return;
+                    }
+                    ttsReady = true;
+                    if (pendingSpeak != null) {
+                        String p = pendingSpeak;
+                        pendingSpeak = null;
+                        tts.speak(p, TextToSpeech.QUEUE_FLUSH, null, "qx");
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "tts init config failed", e);
+                }
+            });
+        } catch (Exception e) {
+            tts = null;
+            Log.e(TAG, "tts create failed", e);
+        }
+    }
+
     private String writeToDownloads(String safe, byte[] bytes, String mime) throws Exception {
         String where;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -452,6 +556,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        pendingSpeak = null;
+        if (tts != null) {
+            try {
+                tts.stop();
+                tts.shutdown();
+            } catch (Exception e) {
+                Log.e(TAG, "tts shutdown failed", e);
+            }
+            tts = null;
+            ttsReady = false;
+        }
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;

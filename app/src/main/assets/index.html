@@ -652,11 +652,16 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .kg-actions{display:flex;gap:10px;margin-top:2px;position:relative;z-index:1}
 .kg-actions .btn-primary{flex:1.4;padding:12px 10px}
 .kg-actions .btn-ghost{flex:1}
-.kg-toggles{display:flex;justify-content:center;gap:22px;margin-top:13px;font-size:var(--qx-fs-caption);color:var(--ink2)}
-.kg-toggles span{display:flex;align-items:center;gap:7px}
-.kg-toggles .switch{width:36px;height:20px}
-.kg-toggles .switch::after{top:3px;left:3px;width:14px;height:14px}
-.kg-toggles .switch.on::after{transform:translateX(16px)}
+.kg-toggles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin-top:13px;font-size:var(--qx-fs-caption);color:var(--ink2)}
+.kg-toggles span{display:flex;align-items:center;gap:6px}
+.kg-toggles .switch{width:34px;height:19px}
+.kg-toggles .switch::after{top:3px;left:3px;width:13px;height:13px}
+.kg-toggles .switch.on::after{transform:translateX(15px)}
+.kg-vol{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;font-size:var(--qx-fs-caption);color:var(--ink3);transition:opacity .2s}
+.kg-vol.off{opacity:.38;pointer-events:none}
+.kg-vol button{padding:4px 12px;border-radius:var(--qx-radius-full);border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:var(--qx-fs-caption);line-height:1.35;transition:all .18s}
+.kg-vol button:active{transform:scale(.94)}
+.kg-vol button.on{background:var(--accent-soft);border-color:var(--accent-strong);color:var(--accent-strong);font-weight:700}
 .kg-hist-title{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 8px;font-size:var(--qx-fs-caption);color:var(--ink2)}
 .kg-hist-title small{color:var(--ink3);font-size:var(--qx-fs-caption)}
 .kg-hist{display:flex;gap:5px;align-items:center}
@@ -2864,7 +2869,7 @@ function bindChart(){
   for(var i=0;i<md.length;i++)md[i].onclick=function(){openDaySheet(this.dataset.mday)};
 }
 /* 凯格尔训练（附属板块，独立统计，不计入持戒连续与清心值） */
-var kgRun=null,kgTimer=null,kgAC=null,kgDone=false;
+var kgRun=null,kgTimer=null,kgAC=null,kgMaster=null,kgDone=false;
 function kgPlanById(id){for(var i=0;i<KG_PLANS.length;i++)if(KG_PLANS[i].id===id)return KG_PLANS[i];return null}
 function kgClampInt(v,lo,hi,def){v=Math.round(Number(v));if(!isFinite(v))return def;return Math.max(lo,Math.min(hi,v))}
 function normKegel(o){
@@ -2880,7 +2885,7 @@ function normKegel(o){
       days[k]={sessions:n,reps:kgClampInt(d.reps,0,99999,0),secs:kgClampInt(d.secs,0,9999999,0)};
     });
   }
-  return {plan:plan,custom:{tight:kgClampInt(c.tight,1,20,5),relax:kgClampInt(c.relax,1,20,5),reps:kgClampInt(c.reps,1,50,10)},sound:o.sound!==false,vibrate:o.vibrate!==false,days:days};
+  return {plan:plan,custom:{tight:kgClampInt(c.tight,1,20,5),relax:kgClampInt(c.relax,1,20,5),reps:kgClampInt(c.reps,1,50,10)},sound:o.sound!==false,vibrate:o.vibrate!==false,voice:o.voice===true,cueVol:(o.cueVol==='low'||o.cueVol==='high')?o.cueVol:'mid',days:days};
 }
 function kgDay(k){return state.kegel.days[k]||null}
 function kgToday(){var d=kgDay(dkey(new Date()));return d?d.sessions:0}
@@ -2919,38 +2924,109 @@ function kgHistHtml(){
 }
 function kgEnsureAC(){
   if(kgAC)return;
-  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC)kgAC=new AC()}catch(e){kgAC=null}
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      kgAC=new AC();
+      var comp=null;
+      try{comp=kgAC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=14;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.18}catch(e){comp=null}
+      kgMaster=kgAC.createGain();kgMaster.gain.value=1;
+      if(comp){try{kgMaster.connect(comp);comp.connect(kgAC.destination)}catch(e){kgMaster.connect(kgAC.destination)}}
+      else kgMaster.connect(kgAC.destination);
+    }
+  }catch(e){kgAC=null;kgMaster=null}
   if(kgAC&&kgAC.state==='suspended'){try{kgAC.resume()}catch(e){}}
 }
-function kgTone(f1,f2,dur,delay,vol){
-  if(!kgAC)return;
+var KG_VOL_MUL={low:.5,mid:.88,high:1.25};
+function kgVolMul(){return KG_VOL_MUL[state.kegel.cueVol]||KG_VOL_MUL.mid}
+function kgTone(f1,f2,dur,delay,vol,type,attack){
+  if(!kgAC||!kgMaster)return;
   try{
     var t=kgAC.currentTime+(delay||0),o=kgAC.createOscillator(),g=kgAC.createGain();
-    o.type='sine';o.frequency.setValueAtTime(f1,t);
+    var v=Math.max(.005,Math.min(.92,(vol||.3)*kgVolMul()));
+    o.type=type||'triangle';
+    o.frequency.setValueAtTime(f1,t);
     if(f2&&f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.16,t+.025);
+    var at=Math.min(attack||.018,dur*.5);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(v,t+at);
     g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(kgAC.destination);o.start(t);o.stop(t+dur+.05);
+    o.connect(g);g.connect(kgMaster);o.start(t);o.stop(t+dur+.06);
   }catch(e){}
 }
-function kgVib(ms){
+function kgVibPat(pat){
   if(!state.kegel.vibrate)return;
   try{
-    if(window.QingxinNative&&QingxinNative.vibrate){QingxinNative.vibrate(ms);return}
-    if(navigator.vibrate)navigator.vibrate(ms);
+    if(window.QingxinNative&&QingxinNative.vibratePattern){QingxinNative.vibratePattern(pat.join(','));return}
+    if(window.QingxinNative&&QingxinNative.vibrate){var mx=0;for(var i=0;i<pat.length;i++)mx=Math.max(mx,pat[i]);QingxinNative.vibrate(mx||30);return}
+    if(navigator.vibrate)navigator.vibrate(pat);
   }catch(e){}
 }
-function kgCue(type){
+function kgVib(ms){kgVibPat([0,ms])}
+function kgPrepareTts(){
+  try{
+    if(window.QingxinNative&&QingxinNative.prepareTts){QingxinNative.prepareTts();return}
+    if(window.speechSynthesis&&window.SpeechSynthesisUtterance){var u=new SpeechSynthesisUtterance('嗯');u.lang='zh-CN';u.volume=0;window.speechSynthesis.speak(u)}
+  }catch(e){}
+}
+function kgSpeak(text){
+  if(!state.kegel.voice||!text)return;
+  try{
+    if(window.QingxinNative&&QingxinNative.speak){window.QingxinNative.speak(text);return}
+    var sy=window.speechSynthesis;if(!sy||!window.SpeechSynthesisUtterance)return;
+    try{sy.cancel()}catch(e){}
+    var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.08;u.pitch=1;u.volume=Math.min(1,kgVolMul());sy.speak(u);
+  }catch(e){}
+}
+function kgSpeakStop(){
+  try{
+    if(window.QingxinNative&&QingxinNative.stopSpeak)window.QingxinNative.stopSpeak();
+    if(window.speechSynthesis)window.speechSynthesis.cancel();
+  }catch(e){}
+}
+function kgCue(type,dur){
+  var fast=dur&&dur<=2;
   if(state.kegel.sound){
-    if(type==='prep')kgTone(520,520,.1,0,.09);
-    else if(type==='tight')kgTone(440,720,.22,0,.18);
-    else if(type==='relax')kgTone(620,380,.24,0,.16);
-    else if(type==='done'){kgTone(523.25,523.25,.16,0,.15);kgTone(659.25,659.25,.16,.14,.15);kgTone(783.99,783.99,.3,.28,.17)}
+    if(type==='prep'){kgTone(1046.5,1046.5,.06,0,.3,'triangle')}
+    else if(type==='tight'){
+      if(fast){kgTone(880,1174.7,.06,0,.42,'triangle');kgTone(1174.7,1174.7,.1,.085,.48,'triangle')}
+      else{kgTone(659.3,659.3,.08,0,.38,'triangle');kgTone(880,880,.08,.1,.42,'triangle');kgTone(987.8,1318.5,.22,.2,.5,'triangle')}
+    }
+    else if(type==='relax'){
+      if(fast){kgTone(659.3,440,.1,0,.38,'sine')}
+      else{kgTone(784,784,.14,0,.36,'triangle');kgTone(659.3,659.3,.14,.12,.4,'triangle');kgTone(523.3,392,.34,.24,.44,'triangle')}
+    }
+    else if(type==='done'){
+      kgTone(523.3,523.3,.13,0,.4,'triangle');kgTone(659.3,659.3,.13,.12,.4,'triangle');
+      kgTone(784,784,.13,.24,.42,'triangle');kgTone(1046.5,1046.5,.34,.36,.5,'triangle');
+    }
   }
-  if(type==='prep')kgVib(20);
-  else if(type==='tight')kgVib(55);
-  else if(type==='relax')kgVib(30);
-  else if(type==='done')kgVib(90);
+  if(type==='prep')kgVibPat([0,15]);
+  else if(type==='tight')kgVibPat(fast?[0,35,60,35]:[0,70,90,70]);
+  else if(type==='relax')kgVibPat([0,28]);
+  else if(type==='done')kgVibPat([0,90,80,90,80,200]);
+  kgSpeak(type==='prep'?'准备':(type==='tight'?(fast?'紧':'收紧'):(type==='relax'?(fast?'松':'放松'):'训练完成')));
+}
+function kgBeat(ph,secIdx){
+  var rem=ph.dur-secIdx;
+  if(ph.type==='prep'){
+    if(state.kegel.sound)kgTone(1046.5,1046.5,.05,0,.26,'triangle');
+    kgVibPat([0,12]);
+    return;
+  }
+  if(ph.type!=='tight'&&ph.type!=='relax')return;
+  var last=ph.dur>3&&rem<=3;
+  if(state.kegel.sound){
+    if(ph.type==='tight'){
+      if(last){kgTone(1568,1760,.05,0,.44,'triangle');kgTone(1760,1760,.04,.1,.32,'triangle')}
+      else kgTone(1318.5,1318.5,.045,0,.32,'triangle');
+    }else{
+      if(last)kgTone(349.2,329.6,.12,0,.3,'sine');
+      else kgTone(440,392,.11,0,.28,'sine');
+    }
+  }
+  if(ph.type==='tight'&&last)kgVibPat([0,22]);
+  if(last)kgSpeak(String(Math.max(1,rem)));
 }
 function kgKeepOn(on){
   try{if(window.QingxinNative&&QingxinNative.setKeepOn)QingxinNative.setKeepOn(!!on)}catch(e){}
@@ -3059,16 +3135,29 @@ function kgBind(){
     };
   });
   var st=document.getElementById('kg-start'),rs=document.getElementById('kg-reset'),
-      ss=document.getElementById('kg-sw-sound'),sv=document.getElementById('kg-sw-vib');
+      ss=document.getElementById('kg-sw-sound'),sv=document.getElementById('kg-sw-vib'),sc=document.getElementById('kg-sw-voice');
   if(st)st.onclick=kgToggle;
   if(rs)rs.onclick=kgReset;
   if(ss)ss.onclick=function(){
     state.kegel.sound=!state.kegel.sound;this.classList.toggle('on',state.kegel.sound);save();
-    if(state.kegel.sound){kgEnsureAC();kgTone(660,660,.1,0,.12)}
+    var vw=document.getElementById('kg-vol');if(vw)vw.classList.toggle('off',!state.kegel.sound);
+    if(state.kegel.sound){kgEnsureAC();kgTone(659.3,659.3,.08,0,.38,'triangle');kgTone(880,880,.08,.1,.42,'triangle');kgTone(987.8,1318.5,.22,.2,.5,'triangle')}
   };
   if(sv)sv.onclick=function(){
     state.kegel.vibrate=!state.kegel.vibrate;this.classList.toggle('on',state.kegel.vibrate);save();
-    if(state.kegel.vibrate)kgVib(30);
+    if(state.kegel.vibrate)kgVibPat([0,70,90,70]);
+  };
+  if(sc)sc.onclick=function(){
+    state.kegel.voice=!state.kegel.voice;this.classList.toggle('on',state.kegel.voice);save();
+    if(state.kegel.voice){kgPrepareTts();kgSpeak('语音报数已开启，跟着声音收紧和放松')}
+    else kgSpeakStop();
+  };
+  var vb=document.querySelectorAll('#kg-vol [data-kv]');
+  for(var i=0;i<vb.length;i++)vb[i].onclick=function(){
+    var v=this.getAttribute('data-kv');
+    state.kegel.cueVol=v;save();
+    for(var j=0;j<vb.length;j++)vb[j].classList.toggle('on',vb[j].getAttribute('data-kv')===v);
+    kgEnsureAC();if(state.kegel.sound)kgTone(880,1318.5,.14,0,.42,'triangle');
   };
 }
 function kgTick(){
@@ -3078,8 +3167,14 @@ function kgTick(){
   var cur=kgPhaseAt(el),ph=cur.ph;
   if(cur.idx!==kgRun.idx){
     kgRun.idx=cur.idx;
-    kgCue(ph.type);
+    kgRun.sec=0;
+    kgCue(ph.type,ph.dur);
     kgApplyPhase(ph,el,false);
+  }
+  var secIdx=Math.floor((el-ph.st)+1e-6);
+  if(secIdx>kgRun.sec){
+    kgRun.sec=secIdx;
+    kgBeat(ph,secIdx);
   }
   var ring=document.getElementById('kg-ring');
   if(ring){
@@ -3093,10 +3188,12 @@ function kgTick(){
 function kgStartFresh(){
   var plan=kgActivePlan();
   kgEnsureAC();
+  kgSpeakStop();
+  if(state.kegel.voice)kgPrepareTts();
   var phases=[{type:'prep',dur:3,rep:0}];
   for(var r=1;r<=plan.reps;r++){phases.push({type:'tight',dur:plan.tight,rep:r});phases.push({type:'relax',dur:plan.relax,rep:r})}
   var acc=0;phases.forEach(function(p){p.st=acc;acc+=p.dur;p.en=acc});
-  kgRun={phases:phases,total:acc,elapsed:0,startWall:Date.now()/1000,running:true,idx:-1,plan:plan};
+  kgRun={phases:phases,total:acc,elapsed:0,startWall:Date.now()/1000,running:true,idx:-1,sec:0,plan:plan};
   kgDone=false;
   kgKeepOn(true);
   if(kgTimer)clearInterval(kgTimer);
@@ -3114,6 +3211,7 @@ function kgPause(){
   kgRun.running=false;
   if(kgTimer){clearInterval(kgTimer);kgTimer=null}
   kgKeepOn(false);
+  kgSpeakStop();
   kgPaint();
 }
 function kgResume(){
@@ -3130,6 +3228,7 @@ function kgResume(){
 function kgReset(){
   if(kgTimer){clearInterval(kgTimer);kgTimer=null}
   kgRun=null;kgDone=false;kgKeepOn(false);
+  kgSpeakStop();
   kgPaint();
 }
 function kgFinish(){
@@ -3177,7 +3276,13 @@ function renderKegel(){
       '<div class="kg-actions"><button class="btn-primary" id="kg-start">开始训练</button><button class="btn-ghost" id="kg-reset">重置</button></div>'+
       '<div class="kg-toggles">'+
         '<span>提示音<div class="switch'+(kg.sound?' on':'')+'" id="kg-sw-sound"></div></span>'+
+        '<span>语音报数<div class="switch'+(kg.voice?' on':'')+'" id="kg-sw-voice"></div></span>'+
         '<span>震动<div class="switch'+(kg.vibrate?' on':'')+'" id="kg-sw-vib"></div></span>'+
+      '</div>'+
+      '<div class="kg-vol'+(kg.sound?'':' off')+'" id="kg-vol"><span>提示音量</span>'+
+        ['low','mid','high'].map(function(v,i){
+          return '<button data-kv="'+v+'"'+(kg.cueVol===v?' class="on"':'')+'>'+['轻','中','响'][i]+'</button>';
+        }).join('')+
       '</div>'+
     '</div>'+
     '<div class="kg-hist-title"><span>近 14 天</span><small>每日完成组数</small></div>'+
