@@ -1,0 +1,152 @@
+/* ============================================================
+   清心记 · Design Tokens v1.0  (2026-12-25)
+   基于 v1.0.8 的 index.html 提炼：配色 / 字体层级 / 间距
+   用法：整段替换 index.html 中原有的 :root{...} 与 [data-theme="dark"]{...}
+   约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 字体家族 ---------- */
+  --qx-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --qx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+
+  /* ---------- 字号阶梯（10 级，下限 12px） ---------- */
+  --qx-fs-display: 34px;   --qx-lh-display: 1.1;
+  --qx-fs-stat: 28px;      --qx-lh-stat: 1.15;
+  --qx-fs-title: 24px;     --qx-lh-title: 1.25;
+  --qx-fs-h2: 17px;        --qx-lh-h2: 1.4;
+  --qx-fs-h3: 15px;        --qx-lh-h3: 1.45;
+  --qx-fs-body-lg: 16px;   --qx-lh-body-lg: 1.9;
+  --qx-fs-body: 15px;      --qx-lh-body: 1.6;
+  --qx-fs-sm: 13px;        --qx-lh-sm: 1.55;
+  --qx-fs-caption: 12px;   --qx-lh-caption: 1.45;
+  --qx-fs-overline: 12px;  --qx-lh-overline: 1.3;
+
+  /* ---------- 字重与字距 ---------- */
+  --qx-fw-regular: 400;
+  --qx-fw-medium: 500;
+  --qx-fw-semibold: 600;
+  --qx-fw-bold: 700;
+  --qx-ls-tight: -0.02em;
+  --qx-ls-snug: -0.01em;
+  --qx-ls-label: 0.02em;
+  --qx-ls-wide: 0.08em;
+
+  /* ---------- 颜色 · 浅色主题 ---------- */
+  --qx-bg: #EEF4F0;
+  --qx-bg-soft: #E3EEE8;
+  --qx-surface: #FFFFFF;
+  --qx-surface-muted: #F7FAF8;
+  --qx-line: #DCE8E1;
+  --qx-line-strong: #C4D6CD;
+
+  --qx-ink: #1E332C;
+  --qx-ink-2: #405B51;
+  --qx-ink-3: #526B62;
+
+  --qx-accent: #2F8F6F;
+  --qx-accent-2: #65B895;
+  --qx-accent-strong: #237257;
+  --qx-accent-soft: #E3F3EB;
+  --qx-on-accent: #FFFFFF;
+
+  --qx-gold: #C69B52;
+  --qx-gold-ink: #82612B;
+  --qx-warn: #C9715B;
+  --qx-warn-ink: #A34B35;
+  --qx-info: #3E6F82;
+  --qx-focus: #237257;
+
+  /* ---------- 热力日历 · 浅色（0–4 档 / 破戒） ---------- */
+  --qx-hm-0: #F1F5F2;
+  --qx-hm-1: #D4EADD;
+  --qx-hm-2: #A5D8BF;
+  --qx-hm-3: #61B28E;
+  --qx-hm-4: #237257;
+  --qx-hm-break: #F4DFD9;
+  --qx-hm-break-ink: #A34B35;
+  --qx-hm-on-strong: #FFFFFF;
+
+  /* ---------- 间距 · 4px 网格 ---------- */
+  --qx-space-4: 4px;
+  --qx-space-8: 8px;
+  --qx-space-12: 12px;
+  --qx-space-16: 16px;
+  --qx-space-20: 20px;
+  --qx-space-24: 24px;
+  --qx-space-32: 32px;
+  --qx-space-40: 40px;
+  --qx-space-48: 48px;
+  --qx-space-64: 64px;
+
+  /* ---------- 布局与触控 ---------- */
+  --qx-content-max: 520px;
+  --qx-gutter: 16px;
+  --qx-section-gap: 24px;
+  --qx-card-gap: 12px;
+  --qx-card-pad: 16px;
+  --qx-card-pad-lg: 20px;
+  --qx-stack: 8px;
+  --qx-inline: 8px;
+  --qx-row-min: 48px;
+  --qx-tap-min: 44px;
+  --qx-topbar-h: 54px;
+  --qx-tab-h: 64px;
+
+  /* ---------- 圆角（3 档 + 胶囊） ---------- */
+  --qx-radius-sm: 10px;
+  --qx-radius-md: 14px;
+  --qx-radius-lg: 20px;
+  --qx-radius-full: 999px;
+
+  /* ---------- 阴影（3 档） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(31, 74, 58, 0.06);
+  --qx-shadow-md: 0 8px 28px rgba(31, 74, 58, 0.08);
+  --qx-shadow-lg: 0 18px 50px rgba(31, 74, 58, 0.16);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---------- 颜色 · 深色主题 ---------- */
+  --qx-bg: #101B18;
+  --qx-bg-soft: #162522;
+  --qx-surface: #1B2B27;
+  --qx-surface-muted: #21342F;
+  --qx-line: #2B413B;
+  --qx-line-strong: #3A5149;
+
+  --qx-ink: #E6F0EB;
+  --qx-ink-2: #AAC2B8;
+  --qx-ink-3: #8EA79D;
+
+  --qx-accent: #5CC49C;
+  --qx-accent-2: #8AD9B9;
+  --qx-accent-strong: #5CC49C;
+  --qx-accent-soft: #214037;
+  --qx-on-accent: #0C1A15;
+
+  --qx-gold: #D8B475;
+  --qx-gold-ink: #D8B475;
+  --qx-warn: #E08B76;
+  --qx-warn-ink: #E08B76;
+  --qx-info: #82BCCD;
+  --qx-focus: #8AD9B9;
+
+  /* ---------- 热力日历 · 深色 ---------- */
+  --qx-hm-0: #23342E;
+  --qx-hm-1: #2A4B3E;
+  --qx-hm-2: #346C54;
+  --qx-hm-3: #52A785;
+  --qx-hm-4: #62C69E;
+  --qx-hm-break: #4C312C;
+  --qx-hm-break-ink: #E89A86;
+  --qx-hm-on-strong: #0C1A15;
+
+  /* ---------- 阴影（深色下加重） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --qx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --qx-shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45);
+}

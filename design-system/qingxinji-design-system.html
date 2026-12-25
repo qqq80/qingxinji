@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EEF4F0">
+<title>清心记 · 设计规范 v1.0</title>
+<style id="tokenDefs">
+/* ============================================================
+   清心记 · Design Tokens v1.0  (2026-12-25)
+   基于 v1.0.8 的 index.html 提炼：配色 / 字体层级 / 间距
+   用法：整段替换 index.html 中原有的 :root{...} 与 [data-theme="dark"]{...}
+   约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 字体家族 ---------- */
+  --qx-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --qx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+
+  /* ---------- 字号阶梯（10 级，下限 12px） ---------- */
+  --qx-fs-display: 34px;   --qx-lh-display: 1.1;
+  --qx-fs-stat: 28px;      --qx-lh-stat: 1.15;
+  --qx-fs-title: 24px;     --qx-lh-title: 1.25;
+  --qx-fs-h2: 17px;        --qx-lh-h2: 1.4;
+  --qx-fs-h3: 15px;        --qx-lh-h3: 1.45;
+  --qx-fs-body-lg: 16px;   --qx-lh-body-lg: 1.9;
+  --qx-fs-body: 15px;      --qx-lh-body: 1.6;
+  --qx-fs-sm: 13px;        --qx-lh-sm: 1.55;
+  --qx-fs-caption: 12px;   --qx-lh-caption: 1.45;
+  --qx-fs-overline: 12px;  --qx-lh-overline: 1.3;
+
+  /* ---------- 字重与字距 ---------- */
+  --qx-fw-regular: 400;
+  --qx-fw-medium: 500;
+  --qx-fw-semibold: 600;
+  --qx-fw-bold: 700;
+  --qx-ls-tight: -0.02em;
+  --qx-ls-snug: -0.01em;
+  --qx-ls-label: 0.02em;
+  --qx-ls-wide: 0.08em;
+
+  /* ---------- 颜色 · 浅色主题 ---------- */
+  --qx-bg: #EEF4F0;
+  --qx-bg-soft: #E3EEE8;
+  --qx-surface: #FFFFFF;
+  --qx-surface-muted: #F7FAF8;
+  --qx-line: #DCE8E1;
+  --qx-line-strong: #C4D6CD;
+
+  --qx-ink: #1E332C;
+  --qx-ink-2: #405B51;
+  --qx-ink-3: #526B62;
+
+  --qx-accent: #2F8F6F;
+  --qx-accent-2: #65B895;
+  --qx-accent-strong: #237257;
+  --qx-accent-soft: #E3F3EB;
+  --qx-on-accent: #FFFFFF;
+
+  --qx-gold: #C69B52;
+  --qx-gold-ink: #82612B;
+  --qx-warn: #C9715B;
+  --qx-warn-ink: #A34B35;
+  --qx-info: #3E6F82;
+  --qx-focus: #237257;
+
+  /* ---------- 热力日历 · 浅色（0–4 档 / 破戒） ---------- */
+  --qx-hm-0: #F1F5F2;
+  --qx-hm-1: #D4EADD;
+  --qx-hm-2: #A5D8BF;
+  --qx-hm-3: #61B28E;
+  --qx-hm-4: #237257;
+  --qx-hm-break: #F4DFD9;
+  --qx-hm-break-ink: #A34B35;
+  --qx-hm-on-strong: #FFFFFF;
+
+  /* ---------- 间距 · 4px 网格 ---------- */
+  --qx-space-4: 4px;
+  --qx-space-8: 8px;
+  --qx-space-12: 12px;
+  --qx-space-16: 16px;
+  --qx-space-20: 20px;
+  --qx-space-24: 24px;
+  --qx-space-32: 32px;
+  --qx-space-40: 40px;
+  --qx-space-48: 48px;
+  --qx-space-64: 64px;
+
+  /* ---------- 布局与触控 ---------- */
+  --qx-content-max: 520px;
+  --qx-gutter: 16px;
+  --qx-section-gap: 24px;
+  --qx-card-gap: 12px;
+  --qx-card-pad: 16px;
+  --qx-card-pad-lg: 20px;
+  --qx-stack: 8px;
+  --qx-inline: 8px;
+  --qx-row-min: 48px;
+  --qx-tap-min: 44px;
+  --qx-topbar-h: 54px;
+  --qx-tab-h: 64px;
+
+  /* ---------- 圆角（3 档 + 胶囊） ---------- */
+  --qx-radius-sm: 10px;
+  --qx-radius-md: 14px;
+  --qx-radius-lg: 20px;
+  --qx-radius-full: 999px;
+
+  /* ---------- 阴影（3 档） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(31, 74, 58, 0.06);
+  --qx-shadow-md: 0 8px 28px rgba(31, 74, 58, 0.08);
+  --qx-shadow-lg: 0 18px 50px rgba(31, 74, 58, 0.16);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---------- 颜色 · 深色主题 ---------- */
+  --qx-bg: #101B18;
+  --qx-bg-soft: #162522;
+  --qx-surface: #1B2B27;
+  --qx-surface-muted: #21342F;
+  --qx-line: #2B413B;
+  --qx-line-strong: #3A5149;
+
+  --qx-ink: #E6F0EB;
+  --qx-ink-2: #AAC2B8;
+  --qx-ink-3: #8EA79D;
+
+  --qx-accent: #5CC49C;
+  --qx-accent-2: #8AD9B9;
+  --qx-accent-strong: #5CC49C;
+  --qx-accent-soft: #214037;
+  --qx-on-accent: #0C1A15;
+
+  --qx-gold: #D8B475;
+  --qx-gold-ink: #D8B475;
+  --qx-warn: #E08B76;
+  --qx-warn-ink: #E08B76;
+  --qx-info: #82BCCD;
+  --qx-focus: #8AD9B9;
+
+  /* ---------- 热力日历 · 深色 ---------- */
+  --qx-hm-0: #23342E;
+  --qx-hm-1: #2A4B3E;
+  --qx-hm-2: #346C54;
+  --qx-hm-3: #52A785;
+  --qx-hm-4: #62C69E;
+  --qx-hm-break: #4C312C;
+  --qx-hm-break-ink: #E89A86;
+  --qx-hm-on-strong: #0C1A15;
+
+  /* ---------- 阴影（深色下加重） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --qx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --qx-shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+</style>
+<style>
+/* ============ 设计规范页面自身样式：全部取自下方 token ============ */
+*,
+*::before,
+*::after{ box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--qx-bg);
+  color:var(--qx-ink);
+  font-family:var(--qx-font-sans);
+  font-size:var(--qx-fs-body);
+  line-height:var(--qx-lh-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transition:background .35s ease, color .35s ease;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(120% 55% at 50% 0%, var(--qx-bg-soft) 0%, transparent 62%);
+}
+
+a{ color:inherit; }
+button{ font:inherit; color:inherit; cursor:pointer; }
+img,svg{ display:block; }
+ul,ol{ margin:0; padding:0; list-style:none; }
+p,h1,h2,h3{ margin:0; }
+code{ font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+
+:focus-visible{
+  outline:2px solid var(--qx-focus);
+  outline-offset:3px;
+  border-radius:6px;
+}
+::selection{ background:var(--qx-accent-soft); color:var(--qx-ink); }
+
+.skip{
+  position:absolute;
+  left:-9999px;
+  top:12px;
+  z-index:100;
+  padding:10px 16px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-sm);
+  font-size:var(--qx-fs-sm);
+  text-decoration:none;
+}
+.skip:focus{ left:16px; }
+
+.wrap{ width:min(100% - 40px, 1080px); margin-inline:auto; }
+
+/* ---------- 顶部栏 ---------- */
+.masthead{ padding:24px 0 56px; }
+
+.topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  font-size:var(--qx-fs-sm);
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--qx-ink-2);
+}
+.brand-mark{
+  flex:none;
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:linear-gradient(145deg, var(--qx-accent), var(--qx-accent-2));
+  color:#FFFFFF;
+  font-family:var(--qx-font-serif);
+  font-size:20px;
+  font-weight:700;
+  line-height:1;
+  box-shadow:0 6px 16px rgba(47,143,111,.25);
+}
+.theme-btn{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:0 14px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-full);
+  font-size:var(--qx-fs-sm);
+  font-weight:500;
+  color:var(--qx-ink-2);
+  transition:border-color .2s ease, color .2s ease, background .2s ease;
+}
+.theme-btn:hover{ border-color:var(--qx-line-strong); color:var(--qx-ink); }
+.theme-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.theme-btn .ico-moon{ display:none; }
+[data-theme="dark"] .theme-btn .ico-sun{ display:none; }
+[data-theme="dark"] .theme-btn .ico-moon{ display:block; }
+
+/* ---------- 封面区 ---------- */
+.hero{ padding-top:60px; }
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+  font-size:var(--qx-fs-caption);
+  font-weight:600;
+  letter-spacing:.16em;
+  color:var(--qx-accent-strong);
+}
+.eyebrow::before{
+  content:"";
+  width:36px;
+  height:1px;
+  background:currentColor;
+  opacity:.7;
+}
+.hero h1{
+  font-size:clamp(40px, 8.4vw, 76px);
+  font-weight:700;
+  line-height:1.05;
+  letter-spacing:-.03em;
+  color:var(--qx-ink);
+}
+.hero h1 em{
+  font-family:var(--qx-font-serif);
+  font-style:normal;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--qx-accent-strong);
+}
+.lede{
+  max-width:44em;
+  margin-top:24px;
+  font-size:16px;
+  line-height:1.85;
+  color:var(--qx-ink-2);
+}
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:28px;
+}
+.meta li{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 12px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-full);
+  font-size:var(--qx-fs-caption);
+  font-weight:500;
+  letter-spacing:var(--qx-ls-label);
+  color:var(--qx-ink-2);
+}
+.meta li::before{
+  content:"";
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--qx-accent);
+}
+
+/* ---------- 目录导航 ---------- */
+.toc{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:color-mix(in srgb, var(--qx-bg) 86%, transparent);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-top:1px solid var(--qx-line);
+  border-bottom:1px solid var(--qx-line);
+}
+.toc .wrap{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding-block:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.toc .wrap::-webkit-scrollbar{ display:none; }
+.toc a{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:0 12px;
+  border-radius:var(--qx-radius-full);
+  font-size:var(--qx-fs-sm);
+  font-weight:500;
+  color:var(--qx-ink-2);
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .2s ease, color .2s ease;
+}
+.toc a:hover{ background:var(--qx-surface); color:var(--qx-ink); }
+.toc a b{ font-weight:600; font-size:12px; letter-spacing:.04em; color:var(--qx-ink-3); }
+
+/* ---------- 分区骨架 ---------- */
+.sec{
+  padding:60px 0 72px;
+  border-top:1px solid var(--qx-line);
+  scroll-margin-top:56px;
+}
+.sec-head{ max-width:740px; margin-bottom:36px; }
+.kicker{
+  margin-bottom:14px;
+  font-size:var(--qx-fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  color:var(--qx-accent-strong);
+}
+.sec-head h2{
+  font-size:clamp(28px, 4.2vw, 40px);
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:-.02em;
+}
+.sec-head h2 em{
+  font-family:var(--qx-font-serif);
+  font-style:normal;
+  color:var(--qx-accent-strong);
+}
+.sec-intro{
+  margin-top:16px;
+  font-size:var(--qx-fs-body);
+  line-height:1.85;
+  color:var(--qx-ink-2);
+}
+.sub-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+  margin:44px 0 18px;
+}
+.sub-head h3{
+  font-size:var(--qx-fs-h2);
+  font-weight:600;
+  letter-spacing:-.005em;
+  color:var(--qx-ink);
+}
+.sub-head span{
+  flex:none;
+  font-size:var(--qx-fs-caption);
+  letter-spacing:var(--qx-ls-label);
+  color:var(--qx-ink-3);
+}
+
+/* ---------- 配色：色板 ---------- */
+.palette{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:22px 16px;
+}
+.color{ display:flex; flex-direction:column; gap:10px; }
+.chip{
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  height:116px;
+  padding:12px;
+  border-radius:var(--qx-radius-md);
+  border:1px solid rgba(20,40,34,.06);
+  overflow:hidden;
+}
+.chip .char{
+  font-family:var(--qx-font-serif);
+  font-size:26px;
+  font-weight:700;
+  line-height:1;
+  color:var(--chip-fg, #1E332C);
+}
+.chip .hex{
+  padding:3px 7px;
+  border-radius:6px;
+  background:rgba(255,255,255,.78);
+  color:#1E332C;
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  line-height:1.4;
+  letter-spacing:.01em;
+}
+.color h3{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 8px;
+  font-size:var(--qx-fs-h3);
+  font-weight:600;
+  line-height:1.4;
+  color:var(--qx-ink);
+}
+.color h3 code{
+  font-size:12px;
+  font-weight:400;
+  color:var(--qx-ink-3);
+  word-break:break-all;
+}
+.color p{
+  font-size:var(--qx-fs-sm);
+  line-height:1.6;
+  color:var(--qx-ink-2);
+}
+
+/* ---------- 中性色：表面演示 + 列表 ---------- */
+.split{
+  display:grid;
+  grid-template-columns:minmax(0, 1.02fr) minmax(0, .98fr);
+  gap:24px;
+  align-items:start;
+}
+.surface-demo{
+  padding:22px;
+  border-radius:var(--qx-radius-lg);
+  border:1px solid #DCE8E1;
+  background:radial-gradient(120% 70% at 50% 0%, #E3EEE8 0%, #EEF4F0 62%);
+  box-shadow:var(--qx-shadow-sm);
+}
+.sd-label{
+  display:inline-block;
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  line-height:1.5;
+  color:#526B62;
+  letter-spacing:.01em;
+}
+.surface-demo .sd-head{ display:flex; justify-content:space-between; gap:12px; }
+.sd-card{
+  margin-top:16px;
+  padding:18px;
+  border-radius:14px;
+  background:#FFFFFF;
+  border:1px solid #DCE8E1;
+  box-shadow:0 8px 28px rgba(31,74,58,.08);
+}
+.sd-card .sd-label{ color:#526B62; }
+.sd-ink{ margin-top:14px; font-size:15px; font-weight:600; color:#1E332C; }
+.sd-ink2{ margin-top:6px; font-size:13px; color:#405B51; }
+.sd-ink3{ margin-top:4px; font-size:12px; color:#526B62; }
+.sd-pill{
+  display:inline-block;
+  margin-top:14px;
+  padding:7px 12px;
+  border-radius:10px;
+  background:#F7FAF8;
+  border:1px solid #DCE8E1;
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  color:#405B51;
+}
+.kv li{
+  display:grid;
+  grid-template-columns:30px minmax(0, 1fr) auto;
+  gap:12px;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid var(--qx-line);
+  font-size:var(--qx-fs-sm);
+}
+.kv li:last-child{ border-bottom:0; }
+.kv .dot{
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  border:1px solid var(--qx-line);
+}
+.kv .kv-main{ min-width:0; }
+.kv .kv-main b{
+  display:block;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--qx-ink);
+}
+.kv .kv-main code{
+  display:inline-block;
+  margin-top:1px;
+  font-size:12px;
+  color:var(--qx-ink-3);
+  word-break:break-all;
+}
+.kv .ratio{
+  flex:none;
+  font-size:var(--qx-fs-caption);
+  color:var(--qx-ink-3);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.kv .ratio.aa{ color:var(--qx-accent-strong); font-weight:600; }
+
+/* ---------- 热力日历 ---------- */
+.heat-card{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr);
+  gap:24px;
+  align-items:center;
+  padding:22px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  box-shadow:var(--qx-shadow-sm);
+}
+.heat-grid{
+  display:grid;
+  grid-template-columns:repeat(6, minmax(0, 1fr));
+  gap:8px;
+}
+.ht{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ht b{
+  width:100%;
+  aspect-ratio:1 / 1;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.ht span{
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  line-height:1.4;
+  color:var(--qx-ink-3);
+}
+.heat-notes{ display:flex; flex-direction:column; gap:10px; }
+.heat-notes li{
+  position:relative;
+  padding-left:14px;
+  font-size:var(--qx-fs-sm);
+  line-height:1.7;
+  color:var(--qx-ink-2);
+}
+.heat-notes li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.7em;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--qx-accent);
+}
+.heat-notes code{ font-size:12px; color:var(--qx-ink); }
+.heat-values{
+  margin-top:2px;
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  line-height:1.8;
+  color:var(--qx-ink-3);
+}
+
+/* ---------- 深色主题面板（恒为深色，用作对照） ---------- */
+.dark-panel{
+  margin-top:24px;
+  padding:26px;
+  border-radius:var(--qx-radius-lg);
+  background:#101B18;
+  color:#E6F0EB;
+  box-shadow:var(--qx-shadow-md);
+}
+.dp-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px 24px;
+  margin-bottom:18px;
+}
+.dp-head h3{ font-size:var(--qx-fs-h2); font-weight:600; color:#E6F0EB; }
+.dp-head p{ max-width:44em; font-size:var(--qx-fs-sm); line-height:1.7; color:#AAC2B8; }
+.dp-head p code{ font-size:12px; color:#8EA79D; }
+.dp-swatches{
+  display:grid;
+  grid-template-columns:repeat(6, minmax(0, 1fr));
+  gap:10px;
+}
+.dp-swatch{
+  padding:10px;
+  border-radius:12px;
+  background:#1B2B27;
+  border:1px solid #2B413B;
+}
+.dp-bar{
+  display:block;
+  height:28px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.dp-swatch b{
+  display:block;
+  margin-top:8px;
+  font-size:12px;
+  font-weight:500;
+  color:#AAC2B8;
+  line-height:1.4;
+}
+.dp-swatch code{
+  display:block;
+  margin-top:2px;
+  font-size:12px;
+  color:#8EA79D;
+  line-height:1.4;
+}
+.dp-heat{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 14px;
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid #2B413B;
+}
+.dp-heat-label{ font-size:12px; font-weight:600; letter-spacing:.04em; color:#AAC2B8; }
+.dp-heat-tiles{ display:flex; gap:6px; }
+.dp-heat-tiles b{
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+}
+.dp-heat p{ flex:1 1 260px; font-size:12px; line-height:1.7; color:#8EA79D; }
+
+/* ---------- 用色比例与纪律 ---------- */
+.ratio-grid{
+  display:grid;
+  grid-template-columns:minmax(0, .95fr) minmax(0, 1.05fr);
+  gap:24px;
+  margin-top:24px;
+}
+.info-card{
+  padding:22px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  box-shadow:var(--qx-shadow-sm);
+}
+.info-card h3{ font-size:var(--qx-fs-h3); font-weight:600; color:var(--qx-ink); }
+.ratio-bar{
+  display:flex;
+  height:16px;
+  margin-top:16px;
+  border-radius:var(--qx-radius-full);
+  overflow:hidden;
+  border:1px solid var(--qx-line);
+}
+.ratio-bar span:nth-child(1){ flex:70; background:var(--qx-bg-soft); }
+.ratio-bar span:nth-child(2){ flex:20; background:var(--qx-ink); }
+.ratio-bar span:nth-child(3){ flex:10; background:var(--qx-accent-strong); }
+.ratio-legend{ display:flex; flex-direction:column; gap:9px; margin-top:16px; }
+.ratio-legend li{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  font-size:var(--qx-fs-sm);
+  line-height:1.6;
+  color:var(--qx-ink-2);
+}
+.ratio-legend b{ font-weight:600; color:var(--qx-ink); font-variant-numeric:tabular-nums; }
+.ratio-legend code{ font-size:12px; color:var(--qx-ink-3); }
+.rule-list{ display:flex; flex-direction:column; gap:12px; margin-top:14px; }
+.rule-list li{ display:grid; grid-template-columns:26px 1fr; gap:10px; font-size:var(--qx-fs-sm); line-height:1.7; color:var(--qx-ink-2); }
+.rule-list span{
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  margin-top:2px;
+  border-radius:7px;
+  background:var(--qx-accent-soft);
+  color:var(--qx-accent-strong);
+  font-size:12px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.rule-list code{ font-size:12px; color:var(--qx-ink); }
+
+/* ---------- 字体家族 ---------- */
+.fonts{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:16px;
+}
+.font-card{
+  padding:22px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  box-shadow:var(--qx-shadow-sm);
+}
+.font-sample{
+  margin-bottom:16px;
+  font-size:30px;
+  line-height:1.3;
+  letter-spacing:-.01em;
+  color:var(--qx-ink);
+}
+.font-card.serif .font-sample{
+  font-family:var(--qx-font-serif);
+  letter-spacing:.02em;
+}
+.font-card h3{ font-size:var(--qx-fs-h3); font-weight:600; color:var(--qx-ink); }
+.font-card p{ margin-top:4px; font-size:var(--qx-fs-sm); line-height:1.65; color:var(--qx-ink-2); }
+.font-card code{
+  display:block;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--qx-line);
+  font-size:12px;
+  line-height:1.75;
+  color:var(--qx-ink-3);
+  word-break:break-word;
+}
+.num-strip{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 24px;
+  margin-top:16px;
+  padding:18px 22px;
+  background:var(--qx-accent-soft);
+  border-radius:var(--qx-radius-lg);
+}
+.num-strip .num-sample{
+  flex:none;
+  font-size:28px;
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:-.01em;
+  color:var(--qx-ink);
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.num-strip p{ flex:1 1 280px; font-size:var(--qx-fs-sm); line-height:1.7; color:var(--qx-ink-2); }
+.num-strip code{ font-size:12px; color:var(--qx-ink); }
+
+/* ---------- 字阶表 ---------- */
+.type-table{ margin-top:28px; border-top:1px solid var(--qx-line); }
+.type-row{
+  display:grid;
+  grid-template-columns:210px minmax(0, 1fr);
+  gap:24px;
+  align-items:baseline;
+  padding:20px 0;
+  border-bottom:1px solid var(--qx-line);
+}
+.type-meta code{
+  display:inline-block;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.02em;
+  color:var(--qx-accent-strong);
+}
+.type-meta p{ margin-top:3px; font-size:12px; color:var(--qx-ink-3); font-variant-numeric:tabular-nums; }
+.type-meta span{ display:block; margin-top:4px; font-size:12px; line-height:1.55; color:var(--qx-ink-2); }
+.type-preview{ min-width:0; color:var(--qx-ink); }
+.pv-display{ font-size:34px; line-height:1.1; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.pv-stat{ font-size:28px; line-height:1.15; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.pv-title{ font-size:24px; line-height:1.25; font-weight:700; letter-spacing:-.01em; }
+.pv-h2{ font-size:17px; line-height:1.4; font-weight:600; }
+.pv-h3{ font-size:15px; line-height:1.45; font-weight:600; }
+.pv-bodylg{ font-family:var(--qx-font-serif); font-size:16px; line-height:1.9; font-weight:400; }
+.pv-body{ font-size:15px; line-height:1.6; font-weight:400; }
+.pv-sm{ font-size:13px; line-height:1.55; font-weight:400; }
+.pv-caption{ font-size:12px; line-height:1.45; font-weight:500; letter-spacing:.02em; }
+.pv-overline{ font-size:12px; line-height:1.3; font-weight:600; letter-spacing:.08em; }
+.notes-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:14px;
+  margin-top:26px;
+}
+.note-card{
+  padding:16px 18px;
+  border-radius:var(--qx-radius-md);
+  background:var(--qx-surface-muted);
+  border:1px solid var(--qx-line);
+}
+.note-card b{ display:block; font-size:var(--qx-fs-sm); font-weight:600; color:var(--qx-ink); }
+.note-card p{ margin-top:4px; font-size:var(--qx-fs-sm); line-height:1.65; color:var(--qx-ink-2); }
+
+/* ---------- 间距 ---------- */
+.scale-card{
+  padding:24px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  box-shadow:var(--qx-shadow-sm);
+}
+.space-scale{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:13px 36px;
+}
+.space-item{
+  display:grid;
+  grid-template-columns:110px minmax(0, 1fr) 42px;
+  gap:10px;
+  align-items:center;
+  font-size:12px;
+}
+.space-item code{ color:var(--qx-ink-2); white-space:nowrap; }
+.space-track{
+  height:10px;
+  border-radius:var(--qx-radius-full);
+  background:var(--qx-surface-muted);
+  border:1px solid var(--qx-line);
+  overflow:hidden;
+}
+.space-fill{
+  display:block;
+  height:100%;
+  width:var(--w, 0px);
+  border-radius:var(--qx-radius-full);
+  background:linear-gradient(90deg, var(--qx-accent-strong), var(--qx-accent-2));
+}
+.space-item b{ font-weight:600; color:var(--qx-ink); text-align:right; font-variant-numeric:tabular-nums; }
+
+.layout-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+}
+.layout-tile{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:14px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-md);
+}
+.lt-visual{
+  height:64px;
+  border-radius:10px;
+  background:var(--qx-surface-muted);
+  border:1px solid var(--qx-line);
+  overflow:hidden;
+}
+.v-gutter{
+  background:linear-gradient(90deg, var(--qx-accent-soft) 0 16px, var(--qx-surface) 16px calc(100% - 16px), var(--qx-accent-soft) calc(100% - 16px));
+  position:relative;
+}
+.v-gutter::after{
+  content:"";
+  position:absolute;
+  inset:12px 30px;
+  border-radius:6px;
+  border:1px dashed var(--qx-line-strong);
+}
+.v-pad{ padding:16px; background:var(--qx-accent-soft); }
+.v-pad i{ display:block; height:100%; border-radius:6px; background:var(--qx-surface); box-shadow:var(--qx-shadow-sm); }
+.v-gap{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
+  padding:0 16px;
+}
+.v-gap i{ display:block; height:15px; border-radius:5px; background:var(--qx-accent-soft); border:1px solid var(--qx-line); }
+.v-sectiongap{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:24px;
+  padding:0 16px;
+}
+.v-sectiongap i{ display:block; height:9px; border-radius:5px; background:var(--qx-accent-soft); border:1px solid var(--qx-line); }
+.v-stack{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  padding:0 18px;
+}
+.v-stack i{ display:block; height:7px; border-radius:4px; background:var(--qx-accent-soft); }
+.v-stack i:nth-child(1){ width:62%; }
+.v-stack i:nth-child(3){ width:78%; }
+.v-tap{ display:grid; place-items:center; }
+.v-tap i{
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  border:1px dashed var(--qx-accent-strong);
+  background:var(--qx-accent-soft);
+}
+.v-tap i::after{ content:""; width:18px; height:18px; border-radius:6px; background:var(--qx-accent-strong); }
+.lt-meta strong{ display:block; font-size:var(--qx-fs-sm); font-weight:600; line-height:1.5; color:var(--qx-ink); }
+.lt-meta span{ display:block; margin-top:2px; font-size:12px; line-height:1.55; color:var(--qx-ink-3); }
+.lt-meta code{ font-size:12px; color:var(--qx-ink-2); }
+
+/* ---------- 圆角与阴影 ---------- */
+.shapes{
+  display:grid;
+  grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+  gap:16px;
+  margin-top:16px;
+}
+.shape-card{
+  padding:22px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  box-shadow:var(--qx-shadow-sm);
+}
+.shape-card h3{ font-size:var(--qx-fs-h3); font-weight:600; color:var(--qx-ink); }
+.shape-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:18px;
+  margin-top:18px;
+}
+.radius-item{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+.radius-item i{
+  display:block;
+  width:54px;
+  height:54px;
+  background:var(--qx-accent-soft);
+  border:1px solid var(--qx-line-strong);
+}
+.radius-item.pill i{ width:64px; height:36px; border-radius:999px; }
+.radius-item span{
+  font-size:12px;
+  line-height:1.4;
+  color:var(--qx-ink-2);
+  text-align:center;
+}
+.radius-item code{ display:block; font-size:12px; color:var(--qx-ink-3); }
+.shadow-row{ display:flex; gap:14px; margin-top:18px; }
+.shadow-item{ flex:1; display:flex; flex-direction:column; gap:8px; }
+.shadow-item i{
+  display:block;
+  height:54px;
+  border-radius:14px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+}
+.shadow-item.sm i{ box-shadow:var(--qx-shadow-sm); }
+.shadow-item.md i{ box-shadow:var(--qx-shadow-md); }
+.shadow-item.lg i{ box-shadow:var(--qx-shadow-lg); }
+.shadow-item span{ font-size:12px; line-height:1.5; color:var(--qx-ink-2); }
+.shadow-item code{ display:block; font-size:12px; color:var(--qx-ink-3); }
+
+.callout{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 14px;
+  margin-top:16px;
+  padding:16px 20px;
+  border-radius:var(--qx-radius-md);
+  background:var(--qx-accent-soft);
+  font-size:var(--qx-fs-sm);
+  line-height:1.7;
+  color:var(--qx-ink-2);
+}
+.callout b{ color:var(--qx-ink); font-weight:600; }
+.callout code{ font-size:12px; color:var(--qx-ink); }
+
+/* ---------- Token 代码块 ---------- */
+.map-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:16px;
+}
+.map-strip span{
+  padding:6px 10px;
+  border-radius:var(--qx-radius-sm);
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--qx-ink-2);
+}
+.code-card{
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+  overflow:hidden;
+  box-shadow:var(--qx-shadow-sm);
+}
+.code-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 14px 10px 18px;
+  border-bottom:1px solid var(--qx-line);
+  background:var(--qx-surface-muted);
+}
+.code-head .file{
+  min-width:0;
+  font-size:12px;
+  line-height:1.5;
+  color:var(--qx-ink-2);
+  word-break:break-all;
+}
+.copy-btn{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:0 13px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-full);
+  font-size:12px;
+  font-weight:500;
+  color:var(--qx-ink-2);
+  transition:border-color .2s ease, color .2s ease;
+}
+.copy-btn:hover{ border-color:var(--qx-line-strong); color:var(--qx-ink); }
+.copy-btn svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+pre.code{
+  margin:0;
+  padding:18px 20px;
+  max-height:520px;
+  overflow:auto;
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:12.5px;
+  line-height:1.8;
+  color:var(--qx-ink);
+  white-space:pre;
+  tab-size:2;
+  -webkit-overflow-scrolling:touch;
+}
+.code-foot{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:6px 16px;
+  margin-top:12px;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--qx-ink-3);
+}
+.code-foot code{ color:var(--qx-ink-2); }
+
+/* ---------- 落地 ---------- */
+.mig-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:12px;
+}
+.mig-card{
+  padding:18px 20px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-md);
+}
+.mig-label{
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:var(--qx-radius-full);
+  background:var(--qx-surface-muted);
+  border:1px solid var(--qx-line);
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--qx-ink-2);
+}
+.mig-before{
+  margin-top:12px;
+  font-size:var(--qx-fs-sm);
+  line-height:1.65;
+  color:var(--qx-ink-2);
+}
+.mig-before b{ color:var(--qx-warn-ink); font-weight:600; }
+.mig-after{
+  position:relative;
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px dashed var(--qx-line);
+  font-size:var(--qx-fs-sm);
+  line-height:1.65;
+  font-weight:500;
+  color:var(--qx-ink);
+}
+.mig-after::before{
+  content:"→ ";
+  color:var(--qx-accent-strong);
+  font-weight:700;
+}
+.adopt-title{
+  margin:40px 0 16px;
+  font-size:var(--qx-fs-h2);
+  font-weight:600;
+  letter-spacing:-.005em;
+  color:var(--qx-ink);
+}
+.advice{ display:flex; flex-direction:column; gap:12px; }
+.advice li{
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr);
+  gap:16px;
+  padding:20px;
+  background:var(--qx-surface);
+  border:1px solid var(--qx-line);
+  border-radius:var(--qx-radius-lg);
+}
+.advice li > span{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:var(--qx-accent-soft);
+  color:var(--qx-accent-strong);
+  font-size:13px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.advice h3{ font-size:var(--qx-fs-h3); font-weight:600; line-height:1.5; color:var(--qx-ink); }
+.advice p{ margin-top:6px; font-size:var(--qx-fs-sm); line-height:1.75; color:var(--qx-ink-2); }
+
+/* ---------- 页脚 ---------- */
+.foot{
+  padding:28px 0 40px;
+  border-top:1px solid var(--qx-line);
+}
+.foot-in{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 24px;
+}
+.foot p{ font-size:12px; line-height:1.6; color:var(--qx-ink-3); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width:900px){
+  .split{ grid-template-columns:1fr; }
+  .ratio-grid{ grid-template-columns:1fr; }
+  .shapes{ grid-template-columns:1fr; }
+  .dp-swatches{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width:820px){
+  .palette{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 14px; }
+  .layout-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .notes-grid{ grid-template-columns:1fr; }
+  .heat-card{ grid-template-columns:1fr; }
+}
+@media (max-width:640px){
+  .wrap{ width:min(100% - 32px, 1080px); }
+  .masthead{ padding-top:18px; padding-bottom:40px; }
+  .hero{ padding-top:44px; }
+  .sec{ padding:44px 0 52px; }
+  .sub-head{ margin-top:34px; }
+  .fonts{ grid-template-columns:1fr; }
+  .space-scale{ grid-template-columns:1fr; }
+  .mig-grid{ grid-template-columns:1fr; }
+  .type-row{ grid-template-columns:1fr; gap:8px; padding:16px 0; }
+  .type-meta{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+  .type-meta p{ margin-top:0; }
+  .type-meta span{ display:inline; margin-top:0; }
+  .dp-swatches{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .dark-panel{ padding:20px; }
+  .sd-head{ flex-direction:column; gap:2px; }
+}
+@media (max-width:460px){
+  .palette{ gap:18px 12px; }
+  .chip{ height:98px; padding:10px; }
+  .chip .char{ font-size:22px; }
+  .chip .hex{ font-size:12px; padding:2px 6px; }
+  .color h3{ font-size:14px; }
+  .color p{ font-size:12.5px; }
+  .kv li{ gap:10px; }
+  .dp-swatches{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .layout-grid{ gap:10px; }
+  .layout-tile{ padding:10px; gap:10px; }
+  .lt-visual{ height:58px; }
+  .v-gap{ gap:8px; }
+  .v-sectiongap{ gap:18px; }
+  .space-item{ grid-template-columns:104px minmax(0, 1fr) 38px; }
+  .brand{ letter-spacing:.02em; gap:8px; }
+  .brand-mark{ width:32px; height:32px; font-size:18px; }
+  .theme-btn{ padding:0 12px; }
+  .advice li{ gap:12px; padding:16px; }
+  .shape-row{ gap:14px; }
+  .shadow-row{ gap:10px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ transition:none !important; animation:none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">清</span>
+        <span>清心记 · Design Language</span>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换到深色主题">
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z"/></svg>
+        <span id="themeLabel">深色</span>
+      </button>
+    </div>
+
+    <div class="hero">
+      <p class="eyebrow">DESIGN SPEC · V1.0</p>
+      <h1>一套会呼吸的<br><em>清心</em>设计规范</h1>
+      <p class="lede">从「清心记」现有界面出发，把竹青色的克制与留白沉淀成可执行的规则：一套颜色、十级字阶、一张 4px 间距网格。让每一次记录都安静、清楚、不打扰。</p>
+      <ul class="meta" aria-label="规范适用范围">
+        <li>基于 v1.0.8 实测</li>
+        <li>明 / 暗双主题</li>
+        <li>AA 对比度校准</li>
+        <li>移动优先 360–520px</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="规范目录">
+  <div class="wrap">
+    <a href="#color"><b>01</b>配色</a>
+    <a href="#type"><b>02</b>字体层级</a>
+    <a href="#space"><b>03</b>间距</a>
+    <a href="#tokens"><b>04</b>Tokens</a>
+    <a href="#adopt"><b>05</b>落地建议</a>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ================= 01 配色 ================= -->
+  <section class="sec" id="color">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">01 · 配色 COLOR</p>
+        <h2>竹青为魂，<em>留白</em>为底</h2>
+        <p class="sec-intro">沿用现有界面的低饱和灰绿与竹青主色，只做必要校准：保留品牌色相，把用于小字的颜色压深到 4.5:1 以上；让温暖的金与陶土红退回它们该在的位置——里程碑，以及警示。</p>
+      </div>
+
+      <div class="sub-head">
+        <h3>品牌与语义色</h3>
+        <span>9 个角色 · 浅色主题取值</span>
+      </div>
+      <ul class="palette" aria-label="品牌与语义色板">
+        <li class="color">
+          <div class="chip" style="background:#2F8F6F; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">青</span><span class="hex">#2F8F6F</span></div>
+          <h3>竹青 <code>--qx-accent</code></h3>
+          <p>选中态、进度、图形描边与装饰渐变；不承担正文文字。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#237257; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">深</span><span class="hex">#237257</span></div>
+          <h3>深竹青 <code>--qx-accent-strong</code></h3>
+          <p>文字链接与主按钮。白字在其上 5.81:1，通过 AA。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#65B895; --chip-fg:#1E332C" aria-hidden="true"><span class="char">嫩</span><span class="hex">#65B895</span></div>
+          <h3>嫩竹青 <code>--qx-accent-2</code></h3>
+          <p>渐变亮端与插图点缀，只做装饰，不用于小字。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#E3F3EB; --chip-fg:#1E332C" aria-hidden="true"><span class="char">淡</span><span class="hex">#E3F3EB</span></div>
+          <h3>淡竹青 <code>--qx-accent-soft</code></h3>
+          <p>选中底色、标签底、空态光晕；配墨绿文字使用。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#C69B52; --chip-fg:#1E332C" aria-hidden="true"><span class="char">金</span><span class="hex">#C69B52</span></div>
+          <h3>暖金 <code>--qx-gold</code></h3>
+          <p>里程碑、连续徽章的装饰面；大面积使用会抢主色。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#82612B; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">棕</span><span class="hex">#82612B</span></div>
+          <h3>金棕字 <code>--qx-gold-ink</code></h3>
+          <p>文字里表达“里程碑 / 强调”的专用字色，5.69:1。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#C9715B; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">陶</span><span class="hex">#C9715B</span></div>
+          <h3>陶土红 <code>--qx-warn</code></h3>
+          <p>破戒、警示图形与提示条描边，不做装饰铺陈。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#A34B35; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">赭</span><span class="hex">#A34B35</span></div>
+          <h3>赭红字 <code>--qx-warn-ink</code></h3>
+          <p>破戒日数字与警示文案；白底 5.81:1。</p>
+        </li>
+        <li class="color">
+          <div class="chip" style="background:#3E6F82; --chip-fg:#FFFFFF" aria-hidden="true"><span class="char">雾</span><span class="hex">#3E6F82</span></div>
+          <h3>雾蓝 <code>--qx-info</code></h3>
+          <p>信息提示与说明性链接，与绿色语义区分，白底 5.52:1。</p>
+        </li>
+      </ul>
+
+      <div class="sub-head">
+        <h3>中性色与表面</h3>
+        <span>文字对比度均以卡片白底计算</span>
+      </div>
+      <div class="split">
+        <div class="surface-demo" aria-hidden="true">
+          <div class="sd-head">
+            <span class="sd-label">--qx-bg · #EEF4F0</span>
+            <span class="sd-label">--qx-bg-soft · #E3EEE8</span>
+          </div>
+          <div class="sd-card">
+            <span class="sd-label">--qx-surface · #FFFFFF</span>
+            <p class="sd-ink">标题 · --qx-ink <span style="font-weight:400;color:#405B51">13.42:1</span></p>
+            <p class="sd-ink2">正文与辅助 · --qx-ink-2 <span style="color:#526B62">7.41:1</span></p>
+            <p class="sd-ink3">注释与标签 · --qx-ink-3 <span style="color:#526B62">5.77:1</span></p>
+            <span class="sd-pill">--qx-surface-muted · 输入 / 次级块</span>
+          </div>
+        </div>
+        <ul class="kv" aria-label="中性色取值与用途">
+          <li><span class="dot" style="background:#EEF4F0" aria-hidden="true"></span><span class="kv-main"><b>页面底</b><code>--qx-bg · #EEF4F0</code></span><span class="ratio">灰绿底</span></li>
+          <li><span class="dot" style="background:#E3EEE8" aria-hidden="true"></span><span class="kv-main"><b>顶部光晕</b><code>--qx-bg-soft · #E3EEE8</code></span><span class="ratio">渐变起点</span></li>
+          <li><span class="dot" style="background:#FFFFFF" aria-hidden="true"></span><span class="kv-main"><b>卡片 / 弹层</b><code>--qx-surface · #FFFFFF</code></span><span class="ratio">承托内容</span></li>
+          <li><span class="dot" style="background:#F7FAF8" aria-hidden="true"></span><span class="kv-main"><b>次级块</b><code>--qx-surface-muted · #F7FAF8</code></span><span class="ratio">输入 / 标签</span></li>
+          <li><span class="dot" style="background:#DCE8E1" aria-hidden="true"></span><span class="kv-main"><b>描边分隔</b><code>--qx-line · #DCE8E1</code></span><span class="ratio">1px 线条</span></li>
+          <li><span class="dot" style="background:#1E332C" aria-hidden="true"></span><span class="kv-main"><b>正文主色</b><code>--qx-ink · #1E332C</code></span><span class="ratio aa">13.42:1</span></li>
+          <li><span class="dot" style="background:#405B51" aria-hidden="true"></span><span class="kv-main"><b>辅助文字</b><code>--qx-ink-2 · #405B51</code></span><span class="ratio aa">7.41:1</span></li>
+          <li><span class="dot" style="background:#526B62" aria-hidden="true"></span><span class="kv-main"><b>注释文字</b><code>--qx-ink-3 · #526B62</code></span><span class="ratio aa">5.77:1</span></li>
+        </ul>
+      </div>
+
+      <div class="sub-head">
+        <h3>热力日历色阶</h3>
+        <span>浅色主题 · 4 档 + 破戒</span>
+      </div>
+      <div class="heat-card">
+        <div class="heat-grid" role="img" aria-label="热力日历浅色主题六种状态示例：0 到 4 档由浅到深，破戒为陶土红">
+          <div class="ht"><b style="background:#F1F5F2;color:#526B62">3</b><span>hm-0</span></div>
+          <div class="ht"><b style="background:#D4EADD;color:#1E332C">8</b><span>hm-1</span></div>
+          <div class="ht"><b style="background:#A5D8BF;color:#1E332C">12</b><span>hm-2</span></div>
+          <div class="ht"><b style="background:#61B28E;color:#1E332C">17</b><span>hm-3</span></div>
+          <div class="ht"><b style="background:#237257;color:#FFFFFF">21</b><span>hm-4</span></div>
+          <div class="ht"><b style="background:#F4DFD9;color:#A34B35">破</b><span>break</span></div>
+        </div>
+        <ul class="heat-notes">
+          <li>0 档表示没有记录；1–4 档只靠明度递进表达积累程度，不叠加图案或额外颜色。</li>
+          <li>格内数字：1–3 档用 <code>--qx-ink</code>，4 档用 <code>--qx-hm-on-strong</code>（浅色白 / 深色墨）；对比度全部 ≥ 5.2:1。</li>
+          <li>破戒日独立为陶土红色系，只表示“破戒”，不参与程度比较。</li>
+        </ul>
+        <p class="heat-values" style="grid-column:1 / -1">0 #F1F5F2 · 1 #D4EADD · 2 #A5D8BF · 3 #61B28E · 4 #237257 · 破戒底 #F4DFD9 / 字 #A34B35</p>
+      </div>
+
+      <div class="dark-panel">
+        <div class="dp-head">
+          <h3>深色主题 Dark</h3>
+          <p>由 <code>[data-theme="dark"]</code> 显式切换，不做自动反转，保持用户在设置里选择的那一种。深色下主按钮改用亮竹青填充 + 墨色字（<code>--qx-on-accent</code>，8.37:1）。</p>
+        </div>
+        <div class="dp-swatches">
+          <div class="dp-swatch"><span class="dp-bar" style="background:#101B18"></span><b>页面底</b><code>#101B18</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#162522"></span><b>顶部光晕</b><code>#162522</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#1B2B27"></span><b>卡片 / 弹层</b><code>#1B2B27</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#21342F"></span><b>次级块</b><code>#21342F</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#2B413B"></span><b>描边</b><code>#2B413B</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#E6F0EB"></span><b>正文</b><code>#E6F0EB</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#AAC2B8"></span><b>辅助字</b><code>#AAC2B8</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#8EA79D"></span><b>注释字</b><code>#8EA79D</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#5CC49C"></span><b>竹青</b><code>#5CC49C</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#D8B475"></span><b>暖金</b><code>#D8B475</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#E08B76"></span><b>警示</b><code>#E08B76</code></div>
+          <div class="dp-swatch"><span class="dp-bar" style="background:#82BCCD"></span><b>雾蓝</b><code>#82BCCD</code></div>
+        </div>
+        <div class="dp-heat">
+          <span class="dp-heat-label">热力色阶</span>
+          <div class="dp-heat-tiles" aria-hidden="true">
+            <b style="background:#23342E;color:#8EA79D">0</b>
+            <b style="background:#2A4B3E;color:#E6F0EB">1</b>
+            <b style="background:#346C54;color:#E6F0EB">2</b>
+            <b style="background:#52A785;color:#0C1A15">3</b>
+            <b style="background:#62C69E;color:#0C1A15">4</b>
+            <b style="background:#4C312C;color:#E89A86">破</b>
+          </div>
+          <p>3 档提亮为 #52A785、4 档为 #62C69E，格内用墨色 #0C1A15（≥ 6.15:1）；破戒格 #4C312C 配 #E89A86（5.27:1）。</p>
+        </div>
+      </div>
+
+      <div class="ratio-grid">
+        <div class="info-card">
+          <h3>用色比例 70 / 20 / 10</h3>
+          <div class="ratio-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <ul class="ratio-legend">
+            <li><b>70%</b><span>基底与表面 — <code>--qx-bg</code> / <code>--qx-surface</code>，大面积留白。</span></li>
+            <li><b>20%</b><span>文字与线条 — <code>--qx-ink</code> 三阶 + <code>--qx-line</code>。</span></li>
+            <li><b>10%</b><span>品牌与语义 — 竹青 / 暖金 / 陶土红 / 雾蓝，只落在关键处。</span></li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3>三条颜色纪律</h3>
+          <ol class="rule-list">
+            <li><span>1</span><p>正文只穿墨绿。需要绿色文字时用 <code>--qx-accent-strong</code>，明亮竹青只做图形与渐变。</p></li>
+            <li><span>2</span><p>一个语义一种颜色：绿 = 积累与做到，金 = 里程碑，陶土红 = 破戒与警示，雾蓝 = 信息。</p></li>
+            <li><span>3</span><p>装饰色不承载小字。暖金、陶土红作底色时，只配 ≥ 24px 大字或图形。</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 字体 ================= -->
+  <section class="sec" id="type">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">02 · 字体层级 TYPOGRAPHY</p>
+        <h2>十级字阶，<em>静</em>而有声</h2>
+        <p class="sec-intro">界面默认使用系统无衬线，金句与仪式性标题用宋体点睛。收拢为 10 级字阶、4 档字重（400 / 500 / 600 / 700）；最小字号 12px，数字统一等宽排列，让跳动的计数也不会晃眼。</p>
+      </div>
+
+      <div class="fonts">
+        <div class="font-card">
+          <p class="font-sample" style="font-family:var(--qx-font-sans)">清心记 Aa 0123</p>
+          <h3>无衬线 · 界面默认</h3>
+          <p>标题、正文、按钮与表单全部使用。优先调用 iOS / Android 系统中文字体，不加载网络字体。</p>
+          <code>--qx-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;</code>
+        </div>
+        <div class="font-card serif">
+          <p class="font-sample">心不随境转</p>
+          <h3>衬线 · 只给金句与题眼</h3>
+          <p>金句、引语、封面衬线字与 <code style="display:inline;padding:0;border:0;margin:0;font-size:12px">h1 em</code> 的“清心”二字；不用于按钮和表单。</p>
+          <code>--qx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;</code>
+        </div>
+      </div>
+
+      <div class="num-strip">
+        <span class="num-sample">128 天 · 86% · 08:30</span>
+        <p>数字排印：所有计数、百分比、时间统一 <code>font-variant-numeric: tabular-nums lining-nums</code>，数字增减时宽度不抖动。</p>
+      </div>
+
+      <div class="type-table" role="table" aria-label="十级字阶">
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>display</code><p>34px · 1.1 · 700 · -0.02em</p><span>首页核心数字、空态主标题；一屏最多 1 处</span></div>
+          <div class="type-preview pv-display" role="cell">128 天</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>stat</code><p>28px · 1.15 · 700 · -0.02em</p><span>统计页主指标、卡片内的大数字</span></div>
+          <div class="type-preview pv-stat" role="cell">本月 86%</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>title</code><p>24px · 1.25 · 700 · -0.01em</p><span>月份标题、页面标题</span></div>
+          <div class="type-preview pv-title" role="cell">十二月 · 月历</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>h2</code><p>17px · 1.4 · 600</p><span>分区与卡片标题</span></div>
+          <div class="type-preview pv-h2" role="cell">今天的节奏</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>h3</code><p>15px · 1.45 · 600</p><span>列表项标题、弹层标题</span></div>
+          <div class="type-preview pv-h3" role="cell">记录详情</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>body-lg</code><p>16px · 1.9 · 400 · 衬线</p><span>金句、复盘长句；衬线只此一处</span></div>
+          <div class="type-preview pv-bodylg" role="cell">念起即觉，觉之即无。</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>body</code><p>15px · 1.6 · 400</p><span>默认正文、输入框内容</span></div>
+          <div class="type-preview pv-body" role="cell">如实记下一笔，比完美更重要。</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>sm</code><p>13px · 1.55 · 400 · +0.01em</p><span>辅助说明、表单与次级按钮</span></div>
+          <div class="type-preview pv-sm" role="cell">连续记录第 12 天，比上周多 2 天。</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>caption</code><p>12px · 1.45 · 500 · +0.02em</p><span>标签、时间、角标；全站最小字号</span></div>
+          <div class="type-preview pv-caption" role="cell">今天 08:30 · 呼吸练习</div>
+        </div>
+        <div class="type-row" role="row">
+          <div class="type-meta" role="cell"><code>overline</code><p>12px · 1.3 · 600 · +0.08em</p><span>眉标、英文小标题</span></div>
+          <div class="type-preview pv-overline" role="cell">DECEMBER · 2026</div>
+        </div>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <b>字号下限 12px</b>
+          <p>现有 96 处声明低于 12px（最小 8.5px），按内容归并到 caption / sm，不再新增更小字号。</p>
+        </div>
+        <div class="note-card">
+          <b>一屏一个 display</b>
+          <p>34px 只给首页核心数字；同屏其他数字降到 stat 28px，避免每个数字都在喊话。</p>
+        </div>
+        <div class="note-card">
+          <b>中文不斜体、不加粗超过 700</b>
+          <p>字重只用 400 / 500 / 600 / 700 四档；强调优先换颜色或字重，不用斜体和下划线。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 间距 ================= -->
+  <section class="sec" id="space">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">03 · 间距 SPACING</p>
+        <h2>4px 为骨，<em>留白</em>呼吸</h2>
+        <p class="sec-intro">所有间距从 4px 网格取值，只保留 10 个档位。页面横向留白 16px，卡片内边距 16px（大卡 20px），卡片间距 12px，分区间距 24px，内容堆叠 8px；不再出现 5、7、9、13 这类“手感值”。</p>
+      </div>
+
+      <div class="scale-card">
+        <div class="space-scale">
+          <div class="space-item"><code>--qx-space-4</code><span class="space-track"><span class="space-fill" style="--w:6px"></span></span><b>4</b></div>
+          <div class="space-item"><code>--qx-space-8</code><span class="space-track"><span class="space-fill" style="--w:13px"></span></span><b>8</b></div>
+          <div class="space-item"><code>--qx-space-12</code><span class="space-track"><span class="space-fill" style="--w:19px"></span></span><b>12</b></div>
+          <div class="space-item"><code>--qx-space-16</code><span class="space-track"><span class="space-fill" style="--w:26px"></span></span><b>16</b></div>
+          <div class="space-item"><code>--qx-space-20</code><span class="space-track"><span class="space-fill" style="--w:32px"></span></span><b>20</b></div>
+          <div class="space-item"><code>--qx-space-24</code><span class="space-track"><span class="space-fill" style="--w:38px"></span></span><b>24</b></div>
+          <div class="space-item"><code>--qx-space-32</code><span class="space-track"><span class="space-fill" style="--w:51px"></span></span><b>32</b></div>
+          <div class="space-item"><code>--qx-space-40</code><span class="space-track"><span class="space-fill" style="--w:64px"></span></span><b>40</b></div>
+          <div class="space-item"><code>--qx-space-48</code><span class="space-track"><span class="space-fill" style="--w:77px"></span></span><b>48</b></div>
+          <div class="space-item"><code>--qx-space-64</code><span class="space-track"><span class="space-fill" style="--w:102px"></span></span><b>64</b></div>
+        </div>
+      </div>
+
+      <div class="sub-head">
+        <h3>六种典型间距</h3>
+        <span>单位 px · 颜色为示意，不取色值</span>
+      </div>
+      <div class="layout-grid">
+        <div class="layout-tile">
+          <div class="lt-visual v-gutter" aria-hidden="true"></div>
+          <div class="lt-meta"><strong>页面留白</strong><span><code>--qx-gutter</code> · 左右各 16px</span></div>
+        </div>
+        <div class="layout-tile">
+          <div class="lt-visual v-pad" aria-hidden="true"><i></i></div>
+          <div class="lt-meta"><strong>卡片内边距</strong><span><code>--qx-card-pad</code> 16px · 大卡 20px</span></div>
+        </div>
+        <div class="layout-tile">
+          <div class="lt-visual v-gap" aria-hidden="true"><i></i><i></i></div>
+          <div class="lt-meta"><strong>卡片间距</strong><span><code>--qx-card-gap</code> · 12px</span></div>
+        </div>
+        <div class="layout-tile">
+          <div class="lt-visual v-sectiongap" aria-hidden="true"><i></i><i></i></div>
+          <div class="lt-meta"><strong>分区间距</strong><span><code>--qx-section-gap</code> · 24px</span></div>
+        </div>
+        <div class="layout-tile">
+          <div class="lt-visual v-stack" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="lt-meta"><strong>内容堆叠</strong><span><code>--qx-stack</code> · 8px</span></div>
+        </div>
+        <div class="layout-tile">
+          <div class="lt-visual v-tap" aria-hidden="true"><i></i></div>
+          <div class="lt-meta"><strong>触控热区</strong><span><code>--qx-tap-min</code> · 至少 44×44px</span></div>
+        </div>
+      </div>
+
+      <div class="sub-head">
+        <h3>圆角与阴影</h3>
+        <span>各收敛为 3 档 + 胶囊</span>
+      </div>
+      <div class="shapes">
+        <div class="shape-card">
+          <h3>圆角</h3>
+          <div class="shape-row">
+            <div class="radius-item"><i style="border-radius:10px"></i><span><code>sm</code>10px<br>输入 / 日历格 / 标签</span></div>
+            <div class="radius-item"><i style="border-radius:14px"></i><span><code>md</code>14px<br>按钮 / 次级卡片</span></div>
+            <div class="radius-item"><i style="border-radius:20px"></i><span><code>lg</code>20px<br>主卡片 / 弹层</span></div>
+            <div class="radius-item pill"><i></i><span><code>full</code>999px<br>胶囊 / 分段 / Toast</span></div>
+          </div>
+        </div>
+        <div class="shape-card">
+          <h3>阴影</h3>
+          <div class="shadow-row">
+            <div class="shadow-item sm"><i></i><span><code>sm</code>静态卡片</span></div>
+            <div class="shadow-item md"><i></i><span><code>md</code>主卡片 / 弹层</span></div>
+            <div class="shadow-item lg"><i></i><span><code>lg</code>模态 / 抽屉</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="callout"><b>触控规则</b><span>视觉按钮可以只有 34px，但热区必须 ≥ 44×44px（用透明内边距或伪元素补足）；列表行高 ≥ 48px，底部标签栏 64px，顶栏 54px + 安全区。</span></p>
+    </div>
+  </section>
+
+  <!-- ================= 04 Tokens ================= -->
+  <section class="sec" id="tokens">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">04 · 落地 TOKENS</p>
+        <h2>一份 <em>Token</em>，直接替换</h2>
+        <p class="sec-intro">完整 CSS 变量如下，按现有 index.html 的命名习惯以 <code style="font-size:13px;color:var(--qx-ink)">--qx-</code> 前缀重写；包含字体、字号、颜色、热力格、间距、圆角与阴影。复制后整段替换原 <code style="font-size:13px;color:var(--qx-ink)">:root</code> 与 <code style="font-size:13px;color:var(--qx-ink)">[data-theme="dark"]</code> 即可，选择器一行都不用改。</p>
+      </div>
+
+      <div class="map-strip" aria-label="旧变量映射">
+        <span>--bg → --qx-bg</span>
+        <span>--card → --qx-surface</span>
+        <span>--ink-3 → --qx-ink-3</span>
+        <span>--accent → --qx-accent / --qx-accent-strong</span>
+        <span>--radius 18 → --qx-radius-lg 20</span>
+      </div>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span class="file">qingxinji-design-tokens.css</span>
+          <button class="copy-btn" type="button" id="copyTokens" data-copy="tokensCode" aria-label="复制全部 tokens CSS">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span id="copyLabel">复制全部</span>
+          </button>
+        </div>
+        <pre class="code" id="tokensCode" tabindex="0" aria-label="完整设计 Token CSS"><code>/* ============================================================
+   清心记 · Design Tokens v1.0  (2026-12-25)
+   基于 v1.0.8 的 index.html 提炼：配色 / 字体层级 / 间距
+   用法：整段替换 index.html 中原有的 :root{...} 与 [data-theme="dark"]{...}
+   约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 字体家族 ---------- */
+  --qx-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --qx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+
+  /* ---------- 字号阶梯（10 级，下限 12px） ---------- */
+  --qx-fs-display: 34px;   --qx-lh-display: 1.1;
+  --qx-fs-stat: 28px;      --qx-lh-stat: 1.15;
+  --qx-fs-title: 24px;     --qx-lh-title: 1.25;
+  --qx-fs-h2: 17px;        --qx-lh-h2: 1.4;
+  --qx-fs-h3: 15px;        --qx-lh-h3: 1.45;
+  --qx-fs-body-lg: 16px;   --qx-lh-body-lg: 1.9;
+  --qx-fs-body: 15px;      --qx-lh-body: 1.6;
+  --qx-fs-sm: 13px;        --qx-lh-sm: 1.55;
+  --qx-fs-caption: 12px;   --qx-lh-caption: 1.45;
+  --qx-fs-overline: 12px;  --qx-lh-overline: 1.3;
+
+  /* ---------- 字重与字距 ---------- */
+  --qx-fw-regular: 400;
+  --qx-fw-medium: 500;
+  --qx-fw-semibold: 600;
+  --qx-fw-bold: 700;
+  --qx-ls-tight: -0.02em;
+  --qx-ls-snug: -0.01em;
+  --qx-ls-label: 0.02em;
+  --qx-ls-wide: 0.08em;
+
+  /* ---------- 颜色 · 浅色主题 ---------- */
+  --qx-bg: #EEF4F0;
+  --qx-bg-soft: #E3EEE8;
+  --qx-surface: #FFFFFF;
+  --qx-surface-muted: #F7FAF8;
+  --qx-line: #DCE8E1;
+  --qx-line-strong: #C4D6CD;
+
+  --qx-ink: #1E332C;
+  --qx-ink-2: #405B51;
+  --qx-ink-3: #526B62;
+
+  --qx-accent: #2F8F6F;
+  --qx-accent-2: #65B895;
+  --qx-accent-strong: #237257;
+  --qx-accent-soft: #E3F3EB;
+  --qx-on-accent: #FFFFFF;
+
+  --qx-gold: #C69B52;
+  --qx-gold-ink: #82612B;
+  --qx-warn: #C9715B;
+  --qx-warn-ink: #A34B35;
+  --qx-info: #3E6F82;
+  --qx-focus: #237257;
+
+  /* ---------- 热力日历 · 浅色（0–4 档 / 破戒） ---------- */
+  --qx-hm-0: #F1F5F2;
+  --qx-hm-1: #D4EADD;
+  --qx-hm-2: #A5D8BF;
+  --qx-hm-3: #61B28E;
+  --qx-hm-4: #237257;
+  --qx-hm-break: #F4DFD9;
+  --qx-hm-break-ink: #A34B35;
+  --qx-hm-on-strong: #FFFFFF;
+
+  /* ---------- 间距 · 4px 网格 ---------- */
+  --qx-space-4: 4px;
+  --qx-space-8: 8px;
+  --qx-space-12: 12px;
+  --qx-space-16: 16px;
+  --qx-space-20: 20px;
+  --qx-space-24: 24px;
+  --qx-space-32: 32px;
+  --qx-space-40: 40px;
+  --qx-space-48: 48px;
+  --qx-space-64: 64px;
+
+  /* ---------- 布局与触控 ---------- */
+  --qx-content-max: 520px;
+  --qx-gutter: 16px;
+  --qx-section-gap: 24px;
+  --qx-card-gap: 12px;
+  --qx-card-pad: 16px;
+  --qx-card-pad-lg: 20px;
+  --qx-stack: 8px;
+  --qx-inline: 8px;
+  --qx-row-min: 48px;
+  --qx-tap-min: 44px;
+  --qx-topbar-h: 54px;
+  --qx-tab-h: 64px;
+
+  /* ---------- 圆角（3 档 + 胶囊） ---------- */
+  --qx-radius-sm: 10px;
+  --qx-radius-md: 14px;
+  --qx-radius-lg: 20px;
+  --qx-radius-full: 999px;
+
+  /* ---------- 阴影（3 档） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(31, 74, 58, 0.06);
+  --qx-shadow-md: 0 8px 28px rgba(31, 74, 58, 0.08);
+  --qx-shadow-lg: 0 18px 50px rgba(31, 74, 58, 0.16);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---------- 颜色 · 深色主题 ---------- */
+  --qx-bg: #101B18;
+  --qx-bg-soft: #162522;
+  --qx-surface: #1B2B27;
+  --qx-surface-muted: #21342F;
+  --qx-line: #2B413B;
+  --qx-line-strong: #3A5149;
+
+  --qx-ink: #E6F0EB;
+  --qx-ink-2: #AAC2B8;
+  --qx-ink-3: #8EA79D;
+
+  --qx-accent: #5CC49C;
+  --qx-accent-2: #8AD9B9;
+  --qx-accent-strong: #5CC49C;
+  --qx-accent-soft: #214037;
+  --qx-on-accent: #0C1A15;
+
+  --qx-gold: #D8B475;
+  --qx-gold-ink: #D8B475;
+  --qx-warn: #E08B76;
+  --qx-warn-ink: #E08B76;
+  --qx-info: #82BCCD;
+  --qx-focus: #8AD9B9;
+
+  /* ---------- 热力日历 · 深色 ---------- */
+  --qx-hm-0: #23342E;
+  --qx-hm-1: #2A4B3E;
+  --qx-hm-2: #346C54;
+  --qx-hm-3: #52A785;
+  --qx-hm-4: #62C69E;
+  --qx-hm-break: #4C312C;
+  --qx-hm-break-ink: #E89A86;
+  --qx-hm-on-strong: #0C1A15;
+
+  /* ---------- 阴影（深色下加重） ---------- */
+  --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --qx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --qx-shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45);
+}</code></pre>
+      </div>
+      <div class="code-foot">
+        <span>同步文件：<code>design-system/qingxinji-design-tokens.css</code></span>
+        <span id="copyStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 落地建议 ================= -->
+  <section class="sec" id="adopt">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">05 · 落地 ADOPTION</p>
+        <h2>先校准，<em>再焕新</em></h2>
+        <p class="sec-intro">规范来自对 v1.0.8 单文件页面的实测。下面四处偏差优先修：改动小、收益直接——读得清、点得准、看起来更统一。</p>
+      </div>
+
+      <div class="mig-grid">
+        <div class="mig-card">
+          <span class="mig-label">字阶</span>
+          <p class="mig-before"><b>25</b> 种字号取值，<b>96</b> 处声明低于 12px（最小 8.5px）。</p>
+          <p class="mig-after">10 级字阶，下限 12px；小字归并到 caption / sm。</p>
+        </div>
+        <div class="mig-card">
+          <span class="mig-label">对比度</span>
+          <p class="mig-before"><b>--ink-3 #8BA199</b> 在卡片上只有 2.74:1，注释、时间、占位符全部偏淡。</p>
+          <p class="mig-after">--qx-ink-3 #526B62 → 5.77:1；辅助文字整体通过 AA。</p>
+        </div>
+        <div class="mig-card">
+          <span class="mig-label">圆角</span>
+          <p class="mig-before"><b>14</b> 种 px 取值（2–24px）外加 99px 胶囊，同类控件圆角不一。</p>
+          <p class="mig-after">统一 sm 10 / md 14 / lg 20，加 999px 胶囊四档。</p>
+        </div>
+        <div class="mig-card">
+          <span class="mig-label">触控</span>
+          <p class="mig-before"><b>26×26px</b> 的日历翻页、计数加减按钮，热区明显小于 44px。</p>
+          <p class="mig-after">视觉 ≥ 34px，透明热区 ≥ 44×44px；列表行高 48px。</p>
+        </div>
+      </div>
+
+      <h3 class="adopt-title">两条落地建议</h3>
+      <ol class="advice">
+        <li>
+          <span aria-hidden="true">01</span>
+          <div>
+            <h3>先迁“字与色”，不动布局</h3>
+            <p>先把 96 处小字归并到 12–13px，把三类低对比文字换成新 ink 色与 accent-strong。品牌气质不变，但夜间与长辈用户的可读性立刻提升；这一步完成后再动间距与圆角，回归面最小。</p>
+          </div>
+        </li>
+        <li>
+          <span aria-hidden="true">02</span>
+          <div>
+            <h3>用色彩语法代替装饰</h3>
+            <p>绿色只留给“积累 / 做到”，金色只留给“里程碑”，陶土红只留给“破戒警示”。当热力图、日历、徽章共用同一套语义，用户扫一眼就能读懂状态，不必去读说明文字。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">清</span>
+      <span>清心记 · Design Language</span>
+    </div>
+    <p>设计规范 v1.0 · 基于 v1.0.8 实测 · 配色 / 字体层级 / 间距</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  var KEY = 'qingxinji_spec_theme';
+
+  function apply(mode){
+    var dark = mode === 'dark';
+    if(dark){ root.setAttribute('data-theme','dark'); } else { root.removeAttribute('data-theme'); }
+    if(label){ label.textContent = dark ? '浅色' : '深色'; }
+    if(btn){ btn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题'); }
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  apply(saved === 'dark' ? 'dark' : 'light');
+
+  if(btn){
+    btn.addEventListener('click', function(){
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch(e){}
+    });
+  }
+
+  var copyBtn = document.getElementById('copyTokens');
+  var copyLabel = document.getElementById('copyLabel');
+  var copyStatus = document.getElementById('copyStatus');
+  var codeEl = document.getElementById('tokensCode');
+
+  function fallbackCopy(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(err){ return false; }
+  }
+
+  function report(ok){
+    if(copyLabel){ copyLabel.textContent = ok ? '已复制' : '请手动复制'; }
+    if(copyStatus){ copyStatus.textContent = ok ? '已复制完整 tokens CSS（' + codeEl.textContent.length + ' 字符）' : '自动复制不可用，请在代码块内全选复制'; }
+    window.setTimeout(function(){
+      if(copyLabel){ copyLabel.textContent = '复制全部'; }
+    }, 2000);
+  }
+
+  if(copyBtn && codeEl){
+    copyBtn.addEventListener('click', function(){
+      var text = codeEl.textContent;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ report(true); }, function(){ report(fallbackCopy(text)); });
+      } else {
+        report(fallbackCopy(text));
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
