@@ -1282,6 +1282,49 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 .stat-fold.open .fold-body{display:block;animation:foldIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes foldIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .sheet{transition:transform .46s cubic-bezier(.22,1.18,.34,1)}
+
+/* ===================== v1.3.2 · 设置页二级菜单 ===================== */
+.me-entries .me-entry{cursor:pointer}
+.me-entry .chev{width:16px;height:16px;flex:none;fill:none;stroke:var(--ink3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+.me-entry:active .chev{transform:translateX(3px)}
+.me-entry .r-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-foot{text-align:center;font-size:11.5px;color:var(--ink3);letter-spacing:.04em;margin:16px 0 4px;opacity:.85}
+.subpage{
+  position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+  background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 62%);
+  transform:translateX(100%);opacity:.85;visibility:hidden;pointer-events:none;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s linear .38s;
+}
+.subpage.show{
+  transform:translateX(0);opacity:1;visibility:visible;pointer-events:auto;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s;
+}
+.sub-head{flex:none;display:flex;align-items:center;gap:13px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px}
+.sub-back{
+  width:40px;height:40px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink);
+  box-shadow:var(--shadow-sm),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);
+  transition:transform .42s cubic-bezier(.34,1.56,.64,1),background .2s;
+}
+.sub-back:active{transform:scale(.9);transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.sub-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.sub-title{min-width:0;flex:1}
+.sub-title h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:var(--ink)}
+.sub-title p{margin:3px 0 0;font-size:12px;color:var(--ink3);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 18px calc(32px + env(safe-area-inset-bottom));scrollbar-width:none;overscroll-behavior:contain}
+.sub-scroll::-webkit-scrollbar{display:none}
+.sub-body{display:none}
+.sub-body.active{display:block}
+.subpage.show .sub-body.active{animation:subIn .36s cubic-bezier(.22,1,.36,1) both}
+@keyframes subIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.sub-body .list-card{margin-top:6px}
+.sub-body .about{margin-top:6px}
+.sub-note{margin:12px 4px 0;font-size:12px;line-height:1.75;color:var(--ink3)}
+html[data-bigfont] .sub-title h2{font-size:21px}
+@media (prefers-reduced-motion:reduce){
+  .subpage,.subpage.show{transition:opacity .01s linear;transform:none}
+  .subpage.show .sub-body.active{animation:none}
+  .sub-back,.me-entry .chev{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1467,39 +1510,93 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
         <h1>我的</h1>
         <p>数据只属于你</p>
       </header>
-      <div class="card list-card">
-        <div class="row" id="row-items"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="11" cy="17" r="2" fill="var(--card)"/></svg></div><div class="r-txt">记录项配置<small>自定义打卡项目与分值</small></div><span class="val" id="items-count"></span></div>
-        <div class="row" id="row-plans"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M8 13a4 4 0 0 1 8 0c0 3 2 4 2 6H6c0-2 2-3 2-6z"/><path d="M10 22h4"/></svg></div><div class="r-txt">事前预案<small>如果…就…，冲动来前先备好</small></div><span class="val" id="plans-count"></span></div>
-        <div class="row" id="row-icons"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div class="r-txt">图标风格<small>4 套造型，底部导航同步更换</small></div><span class="val" id="icon-name"></span></div>
-        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div class="r-txt">手势密码锁<small>启动时需要输入 4 位数字</small></div><div class="switch" id="sw-lock"></div></div>
-        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M3 3l18 18"/></svg></div><div class="r-txt">隐私遮挡<small>临时模糊清心值、记录与图表</small></div><div class="switch" id="sw-privacy"></div></div>
-        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M8 6l1.5-2h5L16 6"/></svg></div><div class="r-txt">允许截屏<small>关闭时禁止截屏、录屏与最近任务预览</small></div><div class="switch" id="sw-shot"></div></div>
-        <div class="row" id="row-theme"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></div><div class="r-txt">外观<small>浅色 / 深色 / 跟随系统</small></div><span class="val" id="theme-val"></span></div>
-        <div class="row" id="row-font"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 19 9 5h2l5 14M6.5 14h7"/><path d="M17 19V9M15 11l2-2 2 2"/></svg></div><div class="r-txt">大字模式<small>整体字号放大一档，方便阅读</small></div><div class="switch" id="sw-bigfont"></div></div>
-        <div class="row" id="row-bio" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 11a3 3 0 0 1 3 3v3a3 3 0 0 1-6 0v-3a3 3 0 0 1 3-3z"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M4 11h16M7 14h4M7 17h4"/></svg></div><div class="r-txt">指纹解锁<small>已开手势密码时可用指纹快速解锁</small></div><div class="switch" id="sw-bio"></div></div>
-        <div class="row" id="row-recovery" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></div><div class="r-txt">恢复码<small>忘记密码时凭恢复码保留记录</small></div><span class="val" id="recovery-val">查看</span></div>
-        <div class="row" id="row-goal"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="r-txt">持戒目标<small>设定阶段目标与里程碑</small></div><span class="val" id="goal-val"></span></div>
-        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="r-txt">每日提醒<small id="remind-desc">打开 App 时未记录则提醒</small></div><div class="switch" id="sw-remind"></div></div>
-        <div class="row" id="row-remind-time"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div class="r-txt">提醒时间<small>每天定时本地通知，无需联网</small></div><span class="val" id="remind-time-val"></span></div>
+      <div class="card list-card me-entries">
+        <div class="row me-entry" data-sub="records" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg></div>
+          <div class="r-txt">记录与目标<small id="me-sum-records"></small></div>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
+        <div class="row me-entry" data-sub="look" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.9-.6-1.4-.6-2.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="8" cy="10" r="1.1"/><circle cx="12" cy="7.5" r="1.1"/><circle cx="16" cy="10" r="1.1"/></svg></div>
+          <div class="r-txt">外观与图标<small id="me-sum-look"></small></div>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
+        <div class="row me-entry" data-sub="privacy" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <div class="r-txt">隐私与安全<small id="me-sum-privacy"></small></div>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
+        <div class="row me-entry" data-sub="data" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></div>
+          <div class="r-txt">数据与备份<small id="me-sum-data"></small></div>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
+        <div class="row me-entry" data-sub="about" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></svg></div>
+          <div class="r-txt">关于清心记<small id="me-sum-about"></small></div>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
       </div>
-      <div class="sec-title"><h2>数据</h2><span>本地存储 · 随时带走</span></div>
-      <div class="card list-card">
-        <div class="row" id="row-export"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></div><div class="r-txt">导出备份<small id="backup-desc">保存为 JSON 文件，可选密码加密</small></div><span class="val">→</span></div>
-        <div class="row" id="row-import"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v3h16v-3"/></svg></div><div class="r-txt">导入恢复<small>支持覆盖或合并备份</small></div><span class="val">→</span></div>
-        <div class="row" id="row-csv"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="r-txt">导出 CSV 表格<small>方便用 Excel 自行分析</small></div><span class="val">→</span></div>
-        <div class="row" id="row-snapshot"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><div class="r-txt">自动快照恢复<small id="snap-desc">保留最近 3 份自动快照</small></div><span class="val" id="snap-btn">→</span></div>
-        <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">清空所有记录<small>不可恢复，请先导出备份</small></div><span class="val">→</span></div>
-      </div>
-      <div class="card about">
-        <b>清心记 · 无广告离线版</b> <span id="app-ver" style="font-size:var(--qx-fs-caption)"></span><br>
-        无广告 · 无开屏 · 无摇一摇跳转 · 无账号 · 无联网上传<br>
-        所有记录仅保存在当前设备浏览器，清理浏览器数据会丢失，建议定期导出备份。<br>
-        添加到桌面：手机浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开。<br>
-        冲动记录与打卡分开保存，记一次冲动不会重置连续天数；成就按历史最佳连续解锁，破戒不清零。<br>
-        清心值仅为自我记录的量化参考，不构成医疗或健康诊断。
-      </div>
+      <p class="me-foot">数据只保存在本机 · 建议定期导出备份</p>
     </section>
   </main>
+
+  <div class="subpage" id="subpage" aria-hidden="true">
+    <div class="sub-head">
+      <button class="sub-back" id="sub-back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sub-title"><h2 id="sub-title"></h2><p id="sub-sub"></p></div>
+    </div>
+    <div class="sub-scroll" id="sub-scroll">
+      <div class="sub-body" data-sub="records">
+        <div class="card list-card">
+                    <div class="row" id="row-items"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="11" cy="17" r="2" fill="var(--card)"/></svg></div><div class="r-txt">记录项配置<small>自定义打卡项目与分值</small></div><span class="val" id="items-count"></span></div>
+                    <div class="row" id="row-plans"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M8 13a4 4 0 0 1 8 0c0 3 2 4 2 6H6c0-2 2-3 2-6z"/><path d="M10 22h4"/></svg></div><div class="r-txt">事前预案<small>如果…就…，冲动来前先备好</small></div><span class="val" id="plans-count"></span></div>
+                    <div class="row" id="row-goal"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="r-txt">持戒目标<small>设定阶段目标与里程碑</small></div><span class="val" id="goal-val"></span></div>
+                    <div class="row" id="row-remind"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="r-txt">每日提醒<small id="remind-desc">打开 App 时未记录则提醒</small></div><div class="switch" id="sw-remind"></div></div>
+                    <div class="row" id="row-remind-time"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div class="r-txt">提醒时间<small>每天定时本地通知，无需联网</small></div><span class="val" id="remind-time-val"></span></div>
+        </div>
+        <p class="sub-note">记录项只记「一天几次」，不记具体时间点；次数项、标签项与勾选项可在「记录项配置」里调整分值与名称。</p>
+      </div>
+      <div class="sub-body" data-sub="look">
+        <div class="card list-card">
+                    <div class="row" id="row-theme"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></div><div class="r-txt">外观<small>浅色 / 深色 / 跟随系统</small></div><span class="val" id="theme-val"></span></div>
+                    <div class="row" id="row-font"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 19 9 5h2l5 14M6.5 14h7"/><path d="M17 19V9M15 11l2-2 2 2"/></svg></div><div class="r-txt">大字模式<small>整体字号放大一档，方便阅读</small></div><div class="switch" id="sw-bigfont"></div></div>
+                    <div class="row" id="row-icons"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div class="r-txt">图标风格<small>4 套造型，底部导航同步更换</small></div><span class="val" id="icon-name"></span></div>
+        </div>
+        <p class="sub-note">外观支持浅色、深色与跟随系统；大字模式会整体放大字号，方便阅读。图标风格同时作用于底部导航与页面图标。</p>
+      </div>
+      <div class="sub-body" data-sub="privacy">
+        <div class="card list-card">
+                    <div class="row" id="row-lock"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div class="r-txt">手势密码锁<small>启动时需要输入 4 位数字</small></div><div class="switch" id="sw-lock"></div></div>
+                    <div class="row" id="row-bio" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 11a3 3 0 0 1 3 3v3a3 3 0 0 1-6 0v-3a3 3 0 0 1 3-3z"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M4 11h16M7 14h4M7 17h4"/></svg></div><div class="r-txt">指纹解锁<small>已开手势密码时可用指纹快速解锁</small></div><div class="switch" id="sw-bio"></div></div>
+                    <div class="row" id="row-recovery" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></div><div class="r-txt">恢复码<small>忘记密码时凭恢复码保留记录</small></div><span class="val" id="recovery-val">查看</span></div>
+                    <div class="row" id="row-privacy"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M3 3l18 18"/></svg></div><div class="r-txt">隐私遮挡<small>临时模糊清心值、记录与图表</small></div><div class="switch" id="sw-privacy"></div></div>
+                    <div class="row" id="row-shot"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M8 6l1.5-2h5L16 6"/></svg></div><div class="r-txt">允许截屏<small>关闭时禁止截屏、录屏与最近任务预览</small></div><div class="switch" id="sw-shot"></div></div>
+        </div>
+        <p class="sub-note">手势密码只防旁人随手翻看，不是数据加密；忘记密码可在锁屏页用恢复码重置并保留记录。关闭「允许截屏」后将禁止截屏、录屏与最近任务预览。</p>
+      </div>
+      <div class="sub-body" data-sub="data">
+        <div class="card list-card">
+                    <div class="row" id="row-export"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></div><div class="r-txt">导出备份<small id="backup-desc">保存为 JSON 文件，可选密码加密</small></div><span class="val">→</span></div>
+                    <div class="row" id="row-import"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v3h16v-3"/></svg></div><div class="r-txt">导入恢复<small>支持覆盖或合并备份</small></div><span class="val">→</span></div>
+                    <div class="row" id="row-csv"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="r-txt">导出 CSV 表格<small>方便用 Excel 自行分析</small></div><span class="val">→</span></div>
+                    <div class="row" id="row-snapshot"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><div class="r-txt">自动快照恢复<small id="snap-desc">保留最近 3 份自动快照</small></div><span class="val" id="snap-btn">→</span></div>
+                    <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">清空所有记录<small>不可恢复，请先导出备份</small></div><span class="val">→</span></div>
+        </div>
+        <p class="sub-note">数据只保存在本机，卸载应用或清除应用数据会全部丢失，请定期「导出备份」。备份文件可选择密码加密，忘记密码将无法恢复。</p>
+      </div>
+      <div class="sub-body" data-sub="about">
+        <div class="card about">
+          <b>清心记 · 无广告离线版</b> <span id="app-ver" style="font-size:var(--qx-fs-caption)"></span><br>
+          无广告 · 无开屏 · 无摇一摇跳转 · 无账号 · 无联网上传<br>
+          所有记录仅保存在当前设备浏览器，清理浏览器数据会丢失，建议定期导出备份。<br>
+          添加到桌面：手机浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开。<br>
+          冲动记录与打卡分开保存，记一次冲动不会重置连续天数；成就按历史最佳连续解锁，破戒不清零。<br>
+          清心值仅为自我记录的量化参考，不构成医疗或健康诊断。
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="top-pill" id="top-pill" role="button" aria-label="回到顶部"><span id="top-pill-t">清心</span></div>
 
@@ -1531,7 +1628,7 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.3.1';
+var APP_VERSION='1.3.2';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -2368,6 +2465,7 @@ function switchPage(p){
   now.classList.add('active');
   now.classList.remove('from-left');
   curPage=p;
+  if(subOpen&&p!=='me')closeSub();
   var tabs=document.querySelectorAll('.tab');
   for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('active',tabs[i].dataset.p===p);
   if(prev==='mind'&&p!=='mind'&&breathRun)stopBreath(true);
@@ -4102,6 +4200,18 @@ function renderMe(){
     bdesc.textContent=bd.never?('尚未备份 · 已记录 '+bd.days+' 天'):('上次备份 '+(bd.days===0?'今天':bd.days+' 天前')+' · 可加密导出');
   }else bdesc.textContent='保存为 JSON 文件，可选密码加密';
   checkSnapshot();
+  var icName=(ICONS[state.iconSet]||ICONS.seal).name;
+  var goalEl=document.getElementById('goal-val');
+  var sumR=document.getElementById('me-sum-records');
+  if(sumR)sumR.textContent=state.items.length+' 项 · '+state.plans.length+' 条预案'+(goalEl&&goalEl.textContent?' · 目标 '+goalEl.textContent:'');
+  var sumL=document.getElementById('me-sum-look');
+  if(sumL)sumL.textContent=(state.theme==='system'?'跟随系统':(state.theme==='dark'?'深色':'浅色'))+' · '+icName+' · '+(state.bigFont?'大字模式':'标准字号');
+  var sumP=document.getElementById('me-sum-privacy');
+  if(sumP)sumP.textContent=(state.pin?('手势锁已开'+(hasBio()&&state.bio?' · 指纹':'')):'手势锁未开')+' · '+(state.allowShot?'允许截屏':'禁止截屏');
+  var sumD=document.getElementById('me-sum-data');
+  if(sumD)sumD.textContent=bd?(bd.never?'尚未备份 · 已记录 '+bd.days+' 天':'上次备份 '+(bd.days===0?'今天':bd.days+' 天前')):'尚未备份 · 建议先导出';
+  var sumA=document.getElementById('me-sum-about');
+  if(sumA)sumA.textContent='v'+APP_VERSION+' · 无广告 · 完全离线';
 }
 function openItemsSheet(){
   var html='<div class="sheet-bar"></div><h3>记录项配置</h3><div class="sub">修改名称或分值（正数加分、负数扣分）。次数项按次记，标签项选标签，其余勾选</div><div id="item-rows">';
@@ -4774,6 +4884,48 @@ function initMotion(){
   if(curPage==='home')playPageEnter(home);
   setTimeout(function(){syncTabInd(false)},120);
 }
+/* ===== v1.3.2 设置页二级菜单 ===== */
+var subMeta={
+  records:['记录与目标','记录项、事前预案、目标与每日提醒'],
+  look:['外观与图标','主题、大字模式与图标风格'],
+  privacy:['隐私与安全','手势密码、指纹、恢复码、遮挡与截屏'],
+  data:['数据与备份','导出、导入、快照恢复与清空'],
+  about:['关于清心记','无广告 · 无账号 · 完全离线']
+};
+var subOpen=null;
+function openSub(name){
+  if(!subMeta[name])return;
+  var sp=document.getElementById('subpage');if(!sp)return;
+  var bodies=sp.querySelectorAll('.sub-body');
+  for(var i=0;i<bodies.length;i++)bodies[i].classList.toggle('active',bodies[i].dataset.sub===name);
+  document.getElementById('sub-title').textContent=subMeta[name][0];
+  document.getElementById('sub-sub').textContent=subMeta[name][1];
+  var sc=document.getElementById('sub-scroll');if(sc)sc.scrollTop=0;
+  renderMe();
+  subOpen=name;
+  void sp.offsetWidth;
+  sp.classList.add('show');sp.setAttribute('aria-hidden','false');
+  if(reducedMotion())return;
+  if(navigator.vibrate)try{navigator.vibrate(6)}catch(e){}
+}
+function closeSub(){
+  if(!subOpen)return;
+  subOpen=null;
+  var sp=document.getElementById('subpage');
+  if(sp){sp.classList.remove('show');sp.setAttribute('aria-hidden','true')}
+}
+window.qxBack=function(){
+  var m=document.getElementById('mask');
+  if(m&&m.classList.contains('show')){closeSheet();return true}
+  if(subOpen){closeSub();return true}
+  return false;
+};
+var meEntries=document.querySelectorAll('#page-me .me-entry');
+for(var ei=0;ei<meEntries.length;ei++){
+  meEntries[ei].onclick=function(){openSub(this.dataset.sub)};
+  meEntries[ei].onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openSub(this.dataset.sub)}};
+}
+document.getElementById('sub-back').onclick=closeSub;
 /* 事件绑定 */
 var tabs=document.querySelectorAll('.tab');
 for(var ti=0;ti<tabs.length;ti++)tabs[ti].onclick=function(){
@@ -4915,7 +5067,7 @@ document.getElementById('row-clear').onclick=function(){
 };
 document.getElementById('mask').onclick=closeSheet;
 
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(window.qxBack)window.qxBack();else closeSheet()}});
 window.closeSheet=closeSheet;
 var verEl=document.getElementById('app-ver');if(verEl)verEl.textContent='v'+APP_VERSION;
 buildKeypad();applyTheme();applyBigFont();applySecure();applyIcons();initMotion();

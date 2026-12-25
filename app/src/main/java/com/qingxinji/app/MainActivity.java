@@ -543,7 +543,8 @@ public class MainActivity extends Activity {
             return;
         }
         webView.evaluateJavascript(
-                "(function(){var m=document.getElementById('mask');" +
+                "(function(){try{if(window.qxBack&&window.qxBack())return '1'}catch(e){}" +
+                        "var m=document.getElementById('mask');" +
                         "if(m&&m.classList.contains('show')&&typeof closeSheet==='function')" +
                         "{closeSheet();return '1'}return '0'})()",
                 new ValueCallback<String>() {
