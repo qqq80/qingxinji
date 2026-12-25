@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="清心记">
 <title>清心记 · 无广告离线版</title>
-<script>try{var th=JSON.parse(localStorage.getItem('qingxinji_v1')||'{}').theme;if(th==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#101b18')}}catch(e){}</script>
+<script>try{var _th=JSON.parse(localStorage.getItem('qingxinji_v1')||'{}').theme;var _dk=(_th==='dark')||((!_th||_th==='system')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(_dk){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#101b18')}}catch(e){}</script>
 <style>
 /* ===== 清心记 Design Tokens v1.0（与 design-system/qingxinji-design-tokens.css 同步） ===== */
 :root{
@@ -767,6 +767,84 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* ===== v1.2 新增 ===== */
+#lock-bio{display:none;align-items:center;gap:7px;margin-top:10px;font-size:var(--qx-fs-sm);color:var(--accent-strong);padding:10px 18px;border-radius:var(--qx-radius-full);background:var(--accent-soft);border:1px solid var(--accent2);font-weight:600}
+#lock-bio.show{display:inline-flex}
+.lock-bio-ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.backup-banner{display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:12px;border-radius:var(--qx-radius-md);background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);font-size:var(--qx-fs-caption);color:var(--ink);line-height:1.5;animation:cardIn .5s both}
+.backup-banner b{flex:1;font-weight:600}
+.backup-banner button{font-size:var(--qx-fs-caption);font-weight:700;color:var(--accent-strong);background:var(--card);padding:6px 10px;border-radius:var(--qx-radius-sm);flex:none}
+.rec-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--qx-fs-title);letter-spacing:.14em;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border:1px dashed var(--accent2);border-radius:var(--qx-radius-md);padding:18px 10px;text-align:center;margin:8px 0 10px;user-select:all}
+.snap-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.snap-item:last-child{border-bottom:0}
+.snap-item .si-main{flex:1;min-width:0}
+.snap-item .si-main b{font-size:var(--qx-fs-sm);font-weight:600}
+.snap-item .si-main small{display:block;font-size:var(--qx-fs-caption);color:var(--ink3);margin-top:2px}
+body.privacy .backup-banner,body.privacy #stage-box,body.privacy #review-box,body.privacy #ach-box{filter:blur(7px);transition:filter .25s}
+/* ===== v1.2 P3 ===== */
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.review-stat{background:var(--card2);border:1px solid var(--line);border-radius:var(--qx-radius-sm);padding:10px 12px}
+.review-stat .rv{font-size:var(--qx-fs-title);font-weight:700;color:var(--accent-strong);font-variant-numeric:tabular-nums;line-height:1.2}
+.review-stat .rk{font-size:var(--qx-fs-caption);color:var(--ink3);margin-top:2px}
+.review-line{font-size:var(--qx-fs-caption);color:var(--ink2);line-height:1.8;margin-top:6px}
+.review-line b{color:var(--ink);font-weight:600}
+.stage-name{font-size:var(--qx-fs-h2);font-weight:700;color:var(--accent-strong);display:flex;align-items:baseline;gap:8px;margin:6px 0}
+.stage-name span{font-size:var(--qx-fs-caption);color:var(--ink3);font-weight:400}
+.stage-body{font-size:var(--qx-fs-sm);line-height:1.8;color:var(--ink2)}
+.stage-next{font-size:var(--qx-fs-caption);color:var(--ink3);margin-top:8px}
+.stage-divider{height:1px;background:var(--line);margin:14px 0 12px}
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach-tile{background:var(--card2);border:1px solid var(--line);border-radius:var(--qx-radius-sm);padding:9px 6px;text-align:center;opacity:.55}
+.ach-tile.got{opacity:1;background:linear-gradient(135deg,var(--accent-soft),var(--card2));border-color:var(--accent2)}
+.ach-ico{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink3)}
+.ach-tile.got .ach-ico{color:var(--accent-strong);border-color:var(--accent2)}
+.ach-tile .an{font-size:var(--qx-fs-caption);font-weight:700;color:var(--ink);display:block;margin-top:4px}
+.ach-tile.got .an{color:var(--accent-strong)}
+.ach-tile .ad{font-size:var(--qx-fs-caption);color:var(--ink3);line-height:1.45;display:block;margin-top:2px}
+.ach-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ach-item:last-child{border-bottom:0}
+.ach-item .ach-ico{width:30px;height:30px;font-size:13px;flex:none}
+.ach-item.got .ach-ico{color:var(--accent-strong);border-color:var(--accent2);background:var(--accent-soft)}
+.ach-item .ai-main{flex:1;min-width:0}
+.ach-item .ai-main b{display:block;font-size:var(--qx-fs-sm);font-weight:600}
+.ach-item .ai-main small{display:block;font-size:var(--qx-fs-caption);color:var(--ink3);margin-top:2px}
+.ach-item .ai-prog{font-size:var(--qx-fs-caption);color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ach-item.got .ai-prog{color:var(--accent-strong);font-weight:700}
+.breath-card{padding:16px}
+.breath-stage{height:200px;display:grid;place-items:center;position:relative;margin:2px 0 4px}
+.breath-ring{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#2A8266 0%,#1F6B55 78%);background-color:#1F6B55;border:2px solid #2A8266;display:grid;place-items:center;transform:scale(.62);will-change:transform;box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 26%,transparent)}
+.breath-core{text-align:center;color:#fff}
+[data-theme="dark"] .breath-ring{background:radial-gradient(circle at 34% 28%,var(--accent2) 0%,var(--accent) 78%);background-color:var(--accent);border-color:var(--accent2)}
+[data-theme="dark"] .breath-core{color:var(--on-accent)}
+.breath-phase{font-size:var(--qx-fs-h3);font-weight:700;letter-spacing:.06em}
+.breath-count{font-size:var(--qx-fs-title);font-weight:300;font-variant-numeric:tabular-nums;margin-top:2px}
+.breath-meta{text-align:center;font-size:var(--qx-fs-caption);color:var(--ink3);margin:4px 0}
+.breath-meta b{color:var(--accent-strong)}
+.course-head{padding:14px 16px}
+.course-top{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--qx-fs-sm)}
+.course-top b{font-weight:700}
+.course-top span{font-size:var(--qx-fs-caption);color:var(--ink3)}
+.course-sub{font-size:var(--qx-fs-caption);color:var(--ink3);line-height:1.7}
+.course-today{padding:16px;margin-top:12px}
+.course-no{font-size:var(--qx-fs-caption);color:var(--accent-strong);font-weight:700;letter-spacing:.04em}
+.course-today h3{margin:4px 0 6px;font-size:var(--qx-fs-h2);font-family:var(--qx-font-serif)}
+.course-today p{margin:0;font-size:var(--qx-fs-sm);line-height:1.85;color:var(--ink2)}
+.course-task{margin-top:10px;padding:10px 12px;border-radius:var(--qx-radius-sm);background:var(--accent-soft);border:1px solid var(--accent2);font-size:var(--qx-fs-caption);line-height:1.7;color:var(--ink)}
+.course-task b{color:var(--accent-strong);margin-right:4px}
+.course-list{padding:8px 16px 12px;margin-top:12px}
+.course-list-h{font-size:var(--qx-fs-sm);font-weight:700;padding:8px 0 4px}
+.course-phase{font-size:var(--qx-fs-caption);color:var(--ink3);font-weight:600;margin:10px 0 4px}
+.course-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;border-bottom:1px solid var(--line);font-size:var(--qx-fs-caption);color:var(--ink);text-align:left}
+.course-row:last-child{border-bottom:0}
+.course-row .cd-no{width:24px;flex:none;color:var(--ink3);font-variant-numeric:tabular-nums;text-align:center}
+.course-row .cd-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.course-row .cd-s{flex:none;font-size:var(--qx-fs-caption);color:var(--ink3)}
+.course-row.done .cd-no,.course-row.done .cd-s{color:var(--accent-strong)}
+.course-row.now{font-weight:700}
+.course-row.now .cd-s{color:var(--accent-strong)}
+.course-row.lock{color:var(--ink3)}
+.course-row.lock .cd-t{opacity:.6}
+body.privacy .breath-card,body.privacy .course-list{filter:blur(7px);transition:filter .25s}
 </style>
 </head>
 <body>
@@ -777,6 +855,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
     <section class="page active" id="page-home">
       <div id="remind-banner"></div>
       <div id="risk-box"></div>
+      <div id="backup-banner"></div>
       <div class="card hero">
         <div class="hero-top">
           <div class="orb-wrap">
@@ -910,6 +989,8 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
       <div class="card chart-box" id="chart-box"></div>
       <div class="card chart-box" id="dist-box"></div>
       <div class="card insight-card" id="insight-box"></div>
+      <div class="card chart-box" id="review-box"></div>
+      <div class="card chart-box" id="stage-box"></div>
     </section>
 
     <!-- 修心 -->
@@ -918,6 +999,8 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <button class="chip active" data-v="articles">修心文章</button>
         <button class="chip" data-v="quotes">名言警句</button>
         <button class="chip" data-v="audio">静心音频</button>
+        <button class="chip" data-v="breath">呼吸练习</button>
+        <button class="chip" data-v="course">百日计划</button>
         <button class="chip" data-v="kegel">凯格尔</button>
       </div>
       <div class="audio-ctrl" id="audio-ctrl" style="display:none">
@@ -936,16 +1019,20 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
         <div class="row" id="row-icons"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><div class="r-txt">图标风格<small>4 套造型，底部导航同步更换</small></div><span class="val" id="icon-name"></span></div>
         <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div class="r-txt">手势密码锁<small>启动时需要输入 4 位数字</small></div><div class="switch" id="sw-lock"></div></div>
         <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M3 3l18 18"/></svg></div><div class="r-txt">隐私遮挡<small>临时模糊清心值、记录与图表</small></div><div class="switch" id="sw-privacy"></div></div>
-        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></div><div class="r-txt">深色模式<small>夜间使用更柔和</small></div><div class="switch" id="sw-dark"></div></div>
+        <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M8 6l1.5-2h5L16 6"/></svg></div><div class="r-txt">允许截屏<small>关闭时禁止截屏、录屏与最近任务预览</small></div><div class="switch" id="sw-shot"></div></div>
+        <div class="row" id="row-theme"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></div><div class="r-txt">外观<small>浅色 / 深色 / 跟随系统</small></div><span class="val" id="theme-val"></span></div>
+        <div class="row" id="row-bio" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 11a3 3 0 0 1 3 3v3a3 3 0 0 1-6 0v-3a3 3 0 0 1 3-3z"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M4 11h16M7 14h4M7 17h4"/></svg></div><div class="r-txt">指纹解锁<small>已开手势密码时可用指纹快速解锁</small></div><div class="switch" id="sw-bio"></div></div>
+        <div class="row" id="row-recovery" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></div><div class="r-txt">恢复码<small>忘记密码时凭恢复码保留记录</small></div><span class="val" id="recovery-val">查看</span></div>
         <div class="row" id="row-goal"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="r-txt">持戒目标<small>设定阶段目标与里程碑</small></div><span class="val" id="goal-val"></span></div>
         <div class="row"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="r-txt">每日提醒<small id="remind-desc">打开 App 时未记录则提醒</small></div><div class="switch" id="sw-remind"></div></div>
+        <div class="row" id="row-remind-time"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div class="r-txt">提醒时间<small>每天定时本地通知，无需联网</small></div><span class="val" id="remind-time-val"></span></div>
       </div>
       <div class="sec-title"><h2>数据</h2><span>本地存储 · 随时带走</span></div>
       <div class="card list-card">
-        <div class="row" id="row-export"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></div><div class="r-txt">导出备份<small>保存为 JSON 文件</small></div><span class="val">→</span></div>
+        <div class="row" id="row-export"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></div><div class="r-txt">导出备份<small id="backup-desc">保存为 JSON 文件，可选密码加密</small></div><span class="val">→</span></div>
         <div class="row" id="row-import"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v3h16v-3"/></svg></div><div class="r-txt">导入恢复<small>支持覆盖或合并备份</small></div><span class="val">→</span></div>
         <div class="row" id="row-csv"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="r-txt">导出 CSV 表格<small>方便用 Excel 自行分析</small></div><span class="val">→</span></div>
-        <div class="row" id="row-snapshot"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><div class="r-txt">自动快照恢复<small id="snap-desc">每次保存自动留一份最近快照</small></div><span class="val" id="snap-btn">→</span></div>
+        <div class="row" id="row-snapshot"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><div class="r-txt">自动快照恢复<small id="snap-desc">保留最近 3 份自动快照</small></div><span class="val" id="snap-btn">→</span></div>
         <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">清空所有记录<small>不可恢复，请先导出备份</small></div><span class="val">→</span></div>
       </div>
       <div class="card about">
@@ -976,7 +1063,8 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
   <div class="dots" id="lock-dots"><i></i><i></i><i></i><i></i></div>
   <div class="keypad" id="keypad"></div>
   <div class="lock-err" id="lock-err"></div>
-  <button class="btn-ghost" id="lock-forgot" style="margin-top:10px;font-size:var(--qx-fs-caption)">忘记密码？重置密码（记录保留）</button>
+  <button class="btn-ghost" id="lock-bio" style="margin-top:10px"><svg class="lock-bio-ico" viewBox="0 0 24 24"><path d="M12 11a3 3 0 0 1 3 3v3a3 3 0 0 1-6 0v-3a3 3 0 0 1 3-3z"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M4 11h16"/></svg>指纹解锁</button>
+  <button class="btn-ghost" id="lock-forgot" style="margin-top:10px;font-size:var(--qx-fs-caption)">忘记密码？</button>
 </div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>
@@ -986,7 +1074,7 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 (function(){
 'use strict';
 var APP_VERSION='1.1.2';
-var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1';
+var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
   {id:'keep',name:'持戒',score:6,bad:false,mode:'check'},
@@ -1129,6 +1217,133 @@ var AUDIO=[
 var state=load();
 var curPage='home', calYear, calMonth, statView='week', statItem='keep', mindTab='articles', quoteIdx=0, selDay='', calQuiet=false;
 /* 记录项图标与配色（记录页分组行、次数弹层共用） */
+var STAGES=[
+  {d:0,n:'止损期',s:'第 0–2 天',b:'前 72 小时最是反复，情绪和念头都会格外强。别和它硬碰硬，先给每天排具体的替代动作，能过完今天就算赢。',nx:'第 3 天'},
+  {d:3,n:'适应期',s:'第 3–6 天',b:'身体和情绪开始适应，精力可能起伏、容易烦躁，这很常见。规律作息、多喝水、少熬夜比硬扛更管用。',nx:'第 7 天 · 初芽'},
+  {d:7,n:'成形期',s:'第 7–20 天',b:'新节奏在成形，但冲动的惯性和旧诱因还在。把高频诱因记下来、写好 If-Then 预案，比单纯忍更省力。',nx:'第 21 天 · 三周'},
+  {d:21,n:'稳固期',s:'第 21–59 天',b:'自控越来越像一种习惯，但别急着放松。继续记录、保持替代活动，给高危时段留好出口。',nx:'第 60 天 · 双月'},
+  {d:60,n:'深耕期',s:'第 60–99 天',b:'你已经走过了最容易反复的阶段，可以给自己设 100 天目标，同时把注意力和精力投向更想做的事。',nx:'第 100 天 · 百日'},
+  {d:100,n:'长程期',s:'第 100 天起',b:'100 天是里程碑不是终点。偶尔的波动不代表前功尽弃，用复盘和预案稳住节奏，把这样的生活过成日常。',nx:'下一个周年'}
+];
+var ACHS=[
+  {n:'初芽',d:'最佳连续 7 天',k:'best',v:7},{n:'三周',d:'最佳连续 21 天',k:'best',v:21},
+  {n:'月满',d:'最佳连续 30 天',k:'best',v:30},{n:'双月',d:'最佳连续 60 天',k:'best',v:60},
+  {n:'百日',d:'最佳连续 100 天',k:'best',v:100},{n:'半年',d:'最佳连续 180 天',k:'best',v:180},
+  {n:'周年',d:'最佳连续 365 天',k:'best',v:365},{n:'写下第一笔',d:'记录 1 天',k:'days',v:1},
+  {n:'记录者',d:'累计记录 7 天',k:'days',v:7},{n:'月度坚持',d:'累计记录 30 天',k:'days',v:30},
+  {n:'第一阵风',d:'成功守住冲动 1 次',k:'win',v:1},{n:'守住十次',d:'成功守住冲动 10 次',k:'win',v:10},
+  {n:'预案生效',d:'用预案守住 1 次',k:'plan',v:1},{n:'一呼一吸',d:'完成 1 次呼吸练习',k:'breath',v:1},
+  {n:'呼吸常客',d:'累计呼吸练习 10 次',k:'breath',v:10},{n:'第一课',d:'完成百日计划 1 课',k:'course',v:1},
+  {n:'百日修心',d:'完成百日计划 100 课',k:'course',v:100},{n:'初练',d:'完成 1 组凯格尔',k:'kegel',v:1}
+];
+var BREATH_PATTERNS=[
+  {id:'478',n:'4-7-8 安神',ph:[['吸',4],['停',7],['呼',8]],d:'吸 4 秒、停 7 秒、慢慢呼 8 秒，适合睡前与冲动来临时'},
+  {id:'box',n:'箱式呼吸',ph:[['吸',4],['停',4],['呼',4],['停',4]],d:'四拍吸、停、呼、停，帮注意力回到当下'},
+  {id:'calm',n:'舒缓呼吸',ph:[['吸',4],['呼',6]],d:'吸气比呼气短一点，让身体慢慢放松'},
+  {id:'deep',n:'腹式深呼吸',ph:[['吸',5],['呼',5]],d:'节奏均匀，白天随时可以练几分钟'}
+];
+var COURSE=[
+['冲动是什么','冲动像浪，有起有落，通常十几分钟会自己退下去。你不需要立刻赶走它，只要不被它推着走。','下次起念时先只观察不行动，记下强度 1-10。'],
+['记录的力量','只是如实记录，行为就已经开始改变。写下它，比在脑子里反复想更有用。','今天完成一次打卡，不评价自己。'],
+['触发点不是命令','念头出现不等于必须照做，在念头和行动之间，你一直有半秒钟的选择。','起念时在心里说一句「我注意到了」。'],
+['破戒不是归零','一次反复是数据，不是判决；连续天数可以重来，经验不会清零。','回顾最近一次反复，写下它教会了你什么。'],
+['冲动冲浪','不赶走念头，也不跟它走，只是陪它待一会儿，看它涨起来又退下去。','完整做一次 10 分钟冲动冲浪。'],
+['给冲动打分','把强度量化，它就没那么模糊可怕，也更容易看见它在下降。','今天起念时记录强度，对比 10 分钟后的变化。'],
+['拖延十秒','在冲动和行动之间插入十秒，大脑就有机会换挡。','想打开手机前，先慢慢数十下。'],
+['你不是你的念头','念头只是大脑的天气预报，不是你的身份，也不是你的命令。','当念头冒出时，对自己说「今天有雨」。'],
+['身体先于情绪','冲动常伴随心跳快、手心热、坐不住，身体往往比想法更早报警。','起念时扫描身体，找到最紧的那个部位。'],
+['命名情绪','说出「我现在焦虑 / 无聊 / 孤独」，情绪强度往往会降一点。','今晚写下一个你最近最常有的情绪词。'],
+['羞耻会加重循环','越责备自己越容易逃回旧习惯；对自己温和一点，反而更容易守住。','用一句不指责自己的话，写下今天的坚持。'],
+['你的基线','先了解自己不是每天都一样，起念有规律可循。','把最近 7 天的状态条看一遍，找出波动。'],
+['环境影响大于意志','把手机放远，比硬扛十次都管用。','今天把手机放到另一个房间充电 30 分钟。'],
+['第一阶段回顾','你已经在观察而不是被推着走，这是最关键的一步。','写下这 14 天里你发现的最重要的一个规律。'],
+['诱因地图','记录诱因，才能提前布防。','打开统计页，看一次你最常出现的诱因。'],
+['独处的风险','独处本身没问题，但「独处 + 无聊 + 手机」很危险。','给独处设一个必做的替代动作，比如起身倒水。'],
+['深夜防线','深夜自制力最低，提前设好闹钟和放手机的位置。','今晚睡前 30 分钟把手机放在够不到的地方。'],
+['压力不是敌人','压力是信号，提醒你需要休息，而不是需要逃避。','写下最近让你有压力的一件事，以及一个 10 分钟能缓解的方法。'],
+['无聊时刻','无聊是冲动最爱的入口，给空白时间提前排练替代节目。','列 3 件无聊时能立刻做的事。'],
+['情绪低落时','低落时人容易用旧方式找安慰，先给自己别的小照顾。','低落时先喝杯温水或洗把脸，再决定做什么。'],
+['刷手机的惯性','短视频会让大脑停不下来，起身就能打断这个循环。','今天设一次 20 分钟的无手机时间。'],
+['如果…就…','提前写好事前预案，冲动来时就不用临场硬想。','在「我的 → 事前预案」里写一条。'],
+['关联诱因','给每条预案绑上具体诱因，急救时才会自动跳出来。','检查一条预案是否关联了诱因。'],
+['周末空档','空闲时间越多，越需要提前安排。','给这个周末上午排一件出门的小事。'],
+['酒后与疲惫','精力低的时候更难守住，别在这时考验自己。','今天早点睡，把疲劳当成需要照顾的信号。'],
+['高发时段','每个人都有自己的危险时段，提前在那里给自己留个出口。','看统计页的高发时段，想一个那个时段的替代动作。'],
+['复盘一次反复','不追责，只问「当时需要什么、下次可以怎么做」。','用 3 行写下下次类似情境的应对。'],
+['第二阶段回顾','你开始看懂自己的模式，这比硬扛更有力量。','写下最近最有效的 2 个方法，留在急救时用。'],
+['呼吸是开关','缓慢呼气能带动身体从紧张切回平静。','做 3 轮 4-7-8 呼吸。'],
+['规律睡眠','睡眠不足会放大冲动与情绪。','今晚试着比平时早 20 分钟躺下。'],
+['动起来','身体动起来，注意力就从念头回到当下。','快走或拉伸 10 分钟。'],
+['晒太阳','白天多见自然光，晚上更容易入睡。','午间到户外走 5 分钟。'],
+['好好吃饭','血糖大起大落会带来烦躁和冲动。','今天认真吃一顿不刷手机的饭。'],
+['喝水','很多「我想要」其实是身体在喊渴或累。','起念时先喝一杯水再决定。'],
+['冷水','冷水洗脸或冲手腕能快速把注意力拉回身体。','冲动强时试一次冷水洗脸。'],
+['静坐五分钟','不需要清空脑子，只要坐下来看见呼吸。','安静坐 5 分钟，只数呼吸。'],
+['白噪音','用稳定的声音给大脑一个安全的背景。','播放 10 分钟静心音频。'],
+['整理空间','乱糟糟的环境会拖低自控力。','花 5 分钟收桌面或床头。'],
+['减少刺激源','把容易勾起冲动的内容入口挪远一点。','清理一次首页推荐，或取关一个账号。'],
+['睡前仪式','固定的睡前动作会告诉大脑「可以休息了」。','今晚做三件小事：洗漱、调暗灯、放远手机。'],
+['专注一件事','单任务能减少焦躁和碎片化的渴望。','今天用 15 分钟只做一件事。'],
+['疲劳识别','察觉自己在累，而不是骂自己「没出息」。','今天感到累时停下来做 3 次深呼吸。'],
+['身体扫描','从头到脚慢慢留意感觉，不评判，只是知道。','睡前做一次 3 分钟身体扫描。'],
+['允许起伏','状态有好有坏，不因一天不顺就否定全部。','今天给自己一句温和的鼓励。'],
+['第三阶段回顾','你已经有了一些能立刻用的安顿方法。','把最喜欢的三招写进急救预案。'],
+['找到意义','戒掉一个习惯只是开始，生活要有更想做的事。','写下一件你想长期做好的事。'],
+['关系连接','和信任的人聊十分钟，比独自硬扛有效。','今天主动联系一个让你放松的人。'],
+['走出去','换一个场景，冲动就失去熟悉的土壤。','今天出门走 20 分钟。'],
+['新技能','用一件需要动手的事替代无意识的刷手机。','选一个 10 分钟能上手的小技能试试。'],
+['运动习惯','固定的运动不只是转移注意，也在重建自信。','今天做一组 15 个深蹲或俯卧撑。'],
+['凯格尔','每天几组骨盆底训练，顺手也练专注。','在「修心 → 凯格尔」完成一组。'],
+['阅读','读几页书能让注意力回到缓慢的节奏。','读 10 分钟你感兴趣的书。'],
+['写作','把混乱写下来，它就没那么在脑子里打转。','今晚写 3 句真实的心情。'],
+['日行一善','帮别人一个小忙，会带来踏实的价值感。','今天做一件很小的好事。'],
+['兴趣清单','提前列好「想做的事」，空闲时不至于只剩手机。','写下 5 件不靠屏幕也能开心的事。'],
+['学习一小步','每天推进一点点，比等状态好再开始更可靠。','今天为目标做 10 分钟准备工作。'],
+['金钱与时间','把原本耗掉的时间换成看得见的积累。','记下今天省下的 30 分钟用在了哪里。'],
+['建立节奏','固定的作息和计划，减少需要临场决定的事。','写下明天最重要的 3 件事。'],
+['接受不完美','计划被打乱很正常，回到轨道就行。','今天有一件事没做到，也对自己说「没关系」。'],
+['朋友的影响','多和让你变好的人待在一起。','约一个积极的朋友吃饭或散步。'],
+['独处的新方式','学会一个人也能过得充实。','独自做一件有意思的事，不碰手机。'],
+['目标拆小','大目标拆成今天就能做的一小步。','把当前目标拆出一个 10 分钟的动作。'],
+['庆祝小成功','及时肯定自己，大脑才会愿意重复。','完成一件小事后，认真夸自己一句。'],
+['觉察触发内容','察觉到被勾起时，直接关掉或转身离开。','今天遇到擦边内容时，3 秒内退出。'],
+['拒绝内耗','纠结「要不要」本身最耗能，先做替代动作。','纠结超过 1 分钟就去洗把脸。'],
+['睡眠与屏幕','睡前刷手机会把大脑重新叫醒。','今晚设一个睡前一小时不看屏幕的约定。'],
+['稳定情绪账户','每天存一点放松和成就，遇到波动才有余额。','做一件让自己放松的小事。'],
+['留意进步','不是只有连续天数才算进步，记录和觉察本身就是。','写下最近三件你做得比从前好的事。'],
+['中期回顾','走到这里，你已经不只靠意志在撑。','对照生活清单，看看哪一项最需要调整。'],
+['给未来的自己','写下想对 100 天后的自己说的话。','留一句给未来的话，记在今天的日记里。'],
+['身份转变','从「我在戒」到「我是这样的人」，选择会更轻松。','用一句话写下你想成为的人。'],
+['复发预案','提前写好反复后的恢复步骤，避免破罐破摔。','列出反复后第一步做什么。'],
+['自我关怀','像安慰朋友一样安慰失败后的自己。','反复后对自己说一句温和的话。'],
+['恢复计时','破戒不是回到原点，而是从经验里重新出发。','看一次最佳连续，提醒自己能做到。'],
+['警惕松懈','状态最好的时候也最需要保持基本盘。','今天照常完成打卡和早睡。'],
+['高风险日','知道哪些日子容易失守，提前安排好。','为即将到来的周末写一个小计划。'],
+['拒绝试探','「只看一眼」常是滑坡的开始。','今天遇到试探时直接离开场景。'],
+['复盘周期','每周花五分钟回看一次，比月底才发现好。','现在看一下近 7 天状态条。'],
+['保持记录','即使状态很好，也继续如实记录。','今天认真记一次日记。'],
+['分享与求助','不必独自扛，需要时找专业或信任的人。','想一想可以求助的人或渠道。'],
+['情绪急救包','给自己准备一份低落时能立刻用的清单。','写下 3 个属于你的急救动作。'],
+['睡眠优先','睡好是自控力最重要的后勤。','今晚争取在固定时间上床。'],
+['运动延续','不需要很猛，只需要持续。','完成一次 20 分钟的运动。'],
+['注意力管理','减少无目的刷屏，把注意力还给自己。','今天关闭一次短视频入口。'],
+['关系边界','远离让你反复旧行的人和环境。','识别一个需要远离的触发场景。'],
+['独处练习','一个人时也能安稳地待着。','安静坐 10 分钟，不拿手机。'],
+['身体反馈','留意精力、睡眠、情绪的变化，它们是你的仪表盘。','记录今天的精力状态。'],
+['小目标推进','把大目标切成可完成的小步，保持前行动力。','完成目标里的一小步。'],
+['感恩练习','每天记一件值得感谢的小事，抵消内心的匮乏感。','写下今天的一件小确幸。'],
+['应对无聊','无聊的时候，先起身做一件具体的事。','准备一个「无聊时清单」放在桌面。'],
+['处理压力','用呼吸、运动或倾诉给压力一个出口。','今天用 3 分钟深呼吸处理一次压力。'],
+['原谅自己','过去的错误不定义现在的你。','对过去的自己说一句「辛苦了」。'],
+['持续学习','每次冲动都是了解自己的机会。','记录一次最近冲动学到的规律。'],
+['稳定的日常','普通的日子里藏着最深的改变。','今天专心做好三件小事。'],
+['提前庆祝','想象达成目标的样子，让大脑有盼头。','写一句完成目标后的奖励。'],
+['里程碑','回看走到的每一个里程碑，它们都是证据。','打开成就墙看一遍。'],
+['帮助他人','你的经验可能正好帮到另一个人。','给需要的人一句友善的鼓励。'],
+['长期视角','用一年后的眼光看今天的一次冲动。','写下一年后你希望的状态。'],
+['保持弹性','偶尔失手就按预案回来，不必推倒重来。','再确认一次你的复发预案。'],
+['毕业也是开始','100 天不是终点，而是更稳的起点。','写下接下来 100 天的第一件事。']
+];
 var WD_CN=['日','一','二','三','四','五','六'];
 var ITEM_META={keep:{c:'#2f8f7a'},break:{c:'#b79ee8'},masturbate:{c:'#e59a9a'},wetdream:{c:'#7c9fd6'},urge:{c:'#ef9b7c'},good:{c:'#e57f6b'},sport:{c:'#3f9a8a'},symptom:{c:'#c9a26b'},read:{c:'#6f9fc4'},sleep:{c:'#8f92dd'},meditate:{c:'#d8ae6a'}};
 var ITEM_PATHS={
@@ -1187,6 +1402,27 @@ function normItems(arr){
     return it;
   });
 }
+function genRecovery(){
+  var cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';
+  for(var i=0;i<8;i++)s+=cs.charAt(Math.floor(Math.random()*cs.length));
+  return s.slice(0,4)+'-'+s.slice(4);
+}
+function normTheme(v){return v==='light'||v==='dark'||v==='system'?v:'system'}
+function normRemindTime(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'20:00'}
+function normBreathDays(o){
+  var out={};if(!o||typeof o!=='object')return out;
+  Object.keys(o).forEach(function(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+    var v=o[k]||{};out[k]={sessions:Math.max(0,Math.round(+v.sessions||0)),rounds:Math.max(0,Math.round(+v.rounds||0)),secs:Math.max(0,Math.round(+v.secs||0))};
+  });return out;
+}
+function normCourse(o){
+  var done={};if(o&&o.done&&typeof o.done==='object'){
+    Object.keys(o.done).forEach(function(k){var d=Math.round(+k);if(d>=1&&d<=100&&/^\d{4}-\d{2}-\d{2}$/.test(o.done[k]||''))done[d]=o.done[k]});
+  }
+  return {done:done};
+}
+function normRecovery(v){return (typeof v==='string'&&/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v))?v:''}
 function load(){
   try{
     var raw=localStorage.getItem(KEY);
@@ -1196,19 +1432,27 @@ function load(){
         records:(o.records&&typeof o.records==='object')?o.records:{},
         items:normItems(o.items),
         tags:normTagPools(o.tags),
-        theme:o.theme==='dark'?'dark':'light',
+        theme:normTheme(o.theme),
         pin:(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))?o.pin:'',
+        recovery:normRecovery(o.recovery),
+        bio:o.bio!==false,
+        allowShot:o.allowShot===true,
+        lastBackup:typeof o.lastBackup==='string'?o.lastBackup:'',
+        backupDismiss:typeof o.backupDismiss==='string'?o.backupDismiss:'',
         goal:(+o.goal>0)?Math.min(3650,Math.round(+o.goal)):30,
         remind:o.remind!==false,
+        remindTime:normRemindTime(o.remindTime),
         volume:(+o.volume>=5&&+o.volume<=100)?+o.volume:28,
         urges:Array.isArray(o.urges)?o.urges.filter(normUrge):[],
         plans:normPlans(o.plans),
         iconSet:ICONS[o.iconSet]?o.iconSet:'seal',
-        kegel:normKegel(o.kegel)
+        kegel:normKegel(o.kegel),
+        breathDays:normBreathDays(o.breathDays),
+        course:normCourse(o.course)
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),tags:normTagPools(null),theme:'light',pin:'',goal:30,remind:true,volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null)};
+  return {records:{},items:normItems(null),tags:normTagPools(null),theme:'system',pin:'',recovery:'',bio:true,allowShot:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -1233,10 +1477,23 @@ function normUrge(u){
   u.outcome=u.outcome==='relapsed'?'relapsed':'resisted';
   return true;
 }
+function pushSnap(raw){
+  try{
+    if(!raw||raw.length>300000)return;
+    localStorage.setItem(SNAP_KEY,raw);
+    var arr=[];
+    try{arr=JSON.parse(localStorage.getItem(SNAP_RING)||'[]')}catch(e){arr=[]}
+    if(!Array.isArray(arr))arr=[];
+    if(arr.length&&arr[0].d===raw)return;
+    arr.unshift({t:Date.now(),d:raw});
+    if(arr.length>3)arr.length=3;
+    localStorage.setItem(SNAP_RING,JSON.stringify(arr));
+  }catch(e){}
+}
 function save(){
   try{
     var old=localStorage.getItem(KEY);
-    if(old)localStorage.setItem(SNAP_KEY,old);
+    if(old)pushSnap(old);
     localStorage.setItem(KEY,JSON.stringify(state));
   }catch(e){toast('本地存储不可用，请及时导出备份')}
 }
@@ -1428,6 +1685,26 @@ function insightData(){
   var top=Object.keys(trig).sort(function(a,b){return trig[b]-trig[a]}).slice(0,4).map(function(t){return [t,trig[t]]});
   return {grid:grid,total:total,monthUrge:monthUrge,monthWin:monthWin,hot:hot,top:top};
 }
+function backupDays(){
+  var keys=Object.keys(state.records||{});
+  if(!keys.length)return null;
+  var today=new Date(),todayK=dkey(today);
+  var last=state.lastBackup,k;
+  if(!last){keys.sort();k=keys[0]}
+  else k=last;
+  var diff=Math.round((parseKey(todayK)-parseKey(k))/86400000);
+  if(!isFinite(diff)||diff<0)diff=0;
+  return {days:diff,never:!last};
+}
+function renderBackupBanner(){
+  var box=document.getElementById('backup-banner');if(!box)return;
+  var b=backupDays(),todayK=dkey(new Date());
+  if(!b||b.days<14||state.backupDismiss===todayK){box.innerHTML='';return}
+  var txt=b.never?('已记录 '+b.days+' 天但还没备份过，卸载或清数据会丢失全部记录'):('已 '+b.days+' 天没备份，卸载或清数据会丢失全部记录');
+  box.innerHTML='<div class="backup-banner"><b>'+txt+'</b><button id="bk-go">去备份</button><button id="bk-x">×</button></div>';
+  document.getElementById('bk-go').onclick=openExportSheet;
+  document.getElementById('bk-x').onclick=function(){state.backupDismiss=todayK;save();renderBackupBanner()};
+}
 function renderRisk(){
   var box=document.getElementById('risk-box'),d=insightData();
   if(!d.hot||d.grid[d.hot[0]][d.hot[1]]<2){box.innerHTML='';return}
@@ -1466,6 +1743,16 @@ function renderInsight(){
   html+=d.top.length?
     '<div class="pill-row">'+d.top.map(function(x){return '<span class="pill">'+esc(x[0])+' · '+x[1]+'</span>'}).join('')+'</div>':
     '<div style="font-size:var(--qx-fs-caption);color:var(--ink3)">记录几次冲动或诱因后，这里会显示高频触发点</div>';
+  var bi=breakInterval();
+  if(bi){var since=Math.max(0,Math.round((parseKey(dkey(new Date()))-parseKey(bi.lastDay))/86400000));html+='<div class="insight-note"><b>破戒间隔：</b>近 90 天共 '+bi.n+' 天反复，平均间隔 '+bi.avg+' 天（最近一次反复在 '+since+' 天前，最长 '+bi.best+' 天）。间隔变长就是进步，哪怕中间有过一次反复。</div>';}
+  var ci=corrInsights();
+  if(ci.items.length){
+    html+='<div class="insight-note"><b>生活项关联：</b>'+ci.items.map(function(x){
+      return '记录「'+esc(x.name)+'」的日子破戒率 '+Math.round(x.pr*100)+'%，没记录的日子 '+Math.round(x.ar*100)+'%（'+x.on+' 天 / '+x.off+' 天）';
+    }).join('；')+'。<span style="color:var(--ink3)">只是相关，不是因果，记录本身就在帮你保持觉察。</span></div>';
+  }else if(ci.why){
+    html+='<div class="insight-note"><b>生活项关联：</b>'+esc(ci.why)+'。</div>';
+  }
   html+='<div class="insight-note"><b>阶段提醒：</b>'+stageTip()+'</div>';
   document.getElementById('insight-box').innerHTML=html;
 }
@@ -1475,7 +1762,7 @@ function renderHome(){
   document.getElementById('hero-status').textContent=statusText(v);
   document.getElementById('hero-days').textContent=s;
   document.getElementById('waterGroup').setAttribute('transform','translate(0,'+((100-v)*1.5-75).toFixed(1)+')');
-  renderQuote();renderGoal();renderWeekCard();renderRemind();renderRisk();
+  renderQuote();renderGoal();renderWeekCard();renderRemind();renderRisk();renderBackupBanner();syncWidget();
 }
 function renderQuote(){
   var q=QUOTES[quoteIdx%QUOTES.length];
@@ -1486,6 +1773,7 @@ function renderQuote(){
 function switchPage(p){
   var old=document.getElementById('page-'+curPage),now=document.getElementById('page-'+p);
   if(!now)return;
+  var prev=curPage;
   var idxOld=['home','record','stats','mind','me'].indexOf(curPage);
   var idxNew=['home','record','stats','mind','me'].indexOf(p);
   old.classList.remove('active');old.classList.toggle('left',idxNew<idxOld);
@@ -1493,6 +1781,7 @@ function switchPage(p){
   curPage=p;
   var tabs=document.querySelectorAll('.tab');
   for(var i=0;i<tabs.length;i++)tabs[i].classList.toggle('active',tabs[i].dataset.p===p);
+  if(prev==='mind'&&p!=='mind'&&breathRun)stopBreath(true);
   if(p==='record'){renderRecord();syncCalByScroll()}
   if(p==='stats')renderStats();
   if(p==='mind')renderMind();
@@ -2103,6 +2392,320 @@ function closeSheet(){
   document.getElementById('mask').classList.remove('show');
   document.getElementById('sheet').classList.remove('show');
 }
+/* ===== v1.2 P3 函数 ===== */
+function achStats(){
+  var totalDays=0,win=0,breath=0,kegel=0;
+  Object.keys(state.records||{}).forEach(function(k){var r=state.records[k];if(r&&r.items&&r.items.length)totalDays++});
+  (state.urges||[]).forEach(function(u){if(u.outcome==='resisted')win++});
+  var plan=0;state.plans.forEach(function(p){plan+=(+p.helped||0)});
+  Object.keys(state.breathDays||{}).forEach(function(k){breath+=state.breathDays[k].sessions||0});
+  var ran=state.course&&state.course.done?Object.keys(state.course.done).length:0;
+  Object.keys((state.kegel&&state.kegel.days)||{}).forEach(function(k){kegel+=state.kegel.days[k].sessions||0});
+  return {best:bestStreak(),days:totalDays,win:win,plan:plan,breath:breath,course:ran,kegel:kegel};
+}
+var ACH_KEY_NAMES={best:'最佳连续',days:'累计记录',win:'守住冲动',plan:'预案守住',breath:'呼吸练习',course:'完成课程',kegel:'凯格尔组数'};
+function stageOf(s){
+  var cur=STAGES[0];for(var i=0;i<STAGES.length;i++)if(s>=STAGES[i].d)cur=STAGES[i];return cur;
+}
+function renderStageAch(){
+  var box=document.getElementById('stage-box');if(!box)return;
+  var s=streakDays(),st=stageOf(s),a=achStats();
+  var gotN=0;ACHS.forEach(function(x){if((a[x.k]||0)>=x.v)gotN++});
+  var html='<h3>阶段陪伴 <span style="font-weight:400;font-size:var(--qx-fs-caption);color:var(--ink3)">连续 '+s+' 天</span></h3>'+
+    '<div class="stage-name">'+esc(st.n)+'<span>'+esc(st.s)+'</span></div>'+
+    '<div class="stage-body">'+esc(st.b)+'</div>'+
+    '<div class="stage-next">下一站：'+esc(st.nx)+'</div>'+
+    '<div class="stage-divider"></div>'+
+    '<div class="mini-label" style="margin:0 0 8px">成就墙 <b>'+gotN+' / '+ACHS.length+' 已解锁</b><button id="ach-open" style="font-size:var(--qx-fs-caption);color:var(--accent-strong);font-weight:700">全部 →</button></div>'+
+    '<div class="ach-grid">'+ACHS.map(function(x){
+      var got=(a[x.k]||0)>=x.v;
+      return '<div class="ach-tile'+(got?' got':'')+'"><span class="ach-ico">'+(got?'✓':'·')+'</span><span class="an">'+esc(x.n)+'</span><span class="ad">'+esc(x.d)+'</span></div>';
+    }).join('')+'</div>';
+  box.innerHTML=html;
+  var ob=document.getElementById('ach-open');if(ob)ob.onclick=openAchSheet;
+}
+function openAchSheet(){
+  var a=achStats();
+  var html='<div class="sheet-bar"></div><h3>成就墙</h3><div class="sub">里程碑按历史最佳连续解锁，破戒不会清零；其他成就在达成当天自动点亮</div>';
+  ACHS.forEach(function(x){
+    var cur=a[x.k]||0,got=cur>=x.v;
+    var pg=got?'已达成':(Math.min(cur,x.v)+' / '+x.v);
+    html+='<div class="ach-item'+(got?' got':'')+'"><span class="ach-ico">'+(got?'✓':'·')+'</span><div class="ai-main"><b>'+esc(x.n)+'</b><small>'+esc(x.d)+'</small></div><span class="ai-prog">'+pg+'</span></div>';
+  });
+  html+='<div class="sheet-foot"><button class="btn-primary" id="ach-close">完成</button></div>';
+  openSheet(html);
+  document.getElementById('ach-close').onclick=closeSheet;
+}
+function corrInsights(){
+  var cut=dkey(shiftDay(new Date(),-90)),today=dkey(new Date());
+  var days=[],brk={};
+  Object.keys(state.records).forEach(function(k){
+    if(k<cut||k>today)return;
+    var r=state.records[k];if(!r||!r.items||!r.items.length)return;
+    if(r.items.some(isBreakItem))brk[k]=1;
+    days.push(r);
+  });
+  if(days.length<8)return {items:[],why:'再多记录几天，就能看出生活项与破戒的关联'};
+  var out=[];
+  var dayKeys=Object.keys(state.records).filter(function(k){return k>=cut&&k<=today&&state.records[k]&&state.records[k].items&&state.records[k].items.length});
+  state.items.forEach(function(it){
+    if(it.id==='keep'||it.bad||it.score<=0)return;
+    var on=0,onB=0,off=0,offB=0;
+    dayKeys.forEach(function(k){
+      var r=state.records[k],has=(r.items||[]).indexOf(it.id)>=0,b=brk[k]?1:0;
+      if(has){on++;onB+=b}else{off++;offB+=b}
+    });
+    if(on<3||off<3)return;
+    var pr=onB/on,ar=offB/off,delta=ar-pr;
+    if(delta>=0.08)out.push({id:it.id,name:itemDisplayName(it),on:on,off:off,pr:pr,ar:ar,delta:delta});
+  });
+  out.sort(function(a,b){return b.delta-a.delta});
+  return {items:out.slice(0,2),why:''};
+}
+function breakInterval(){
+  var ks=Object.keys(state.records).filter(function(k){
+    var r=state.records[k];return r&&r.items&&r.items.some(isBreakItem);
+  }).sort();
+  if(ks.length<2)return null;
+  var gaps=[],sum=0;
+  for(var i=1;i<ks.length;i++){
+    var g=Math.max(1,Math.round((parseKey(ks[i])-parseKey(ks[i-1]))/86400000));
+    gaps.push(g);sum+=g;
+  }
+  return {n:ks.length,avg:Math.round(sum/gaps.length),last:gaps[gaps.length-1],best:Math.max.apply(null,gaps),first:ks[0],lastDay:ks[ks.length-1]};
+}
+function monthStats(){
+  var now=new Date(),mk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var elapsed=now.getDate();
+  var recDays=0,breaks=0,keepDays=0,uTot=0,uWin=0,bestIn=0,cur=0,trig={},slotCount=[0,0,0,0],weekBreak=[0,0,0,0,0,0,0];
+  Object.keys(state.records).forEach(function(k){
+    if(k.slice(0,7)!==mk)return;
+    var r=state.records[k];if(!r||!r.items||!r.items.length)return;
+    recDays++;
+    if(r.items.some(isBreakItem)){
+      breaks++;weekBreak[parseKey(k).getDay()]++;
+      (r.triggers||[]).forEach(function(t){trig[t]=(trig[t]||0)+1});
+      cur=0;
+    }else{
+      if(r.items.indexOf('keep')>=0){keepDays++;cur++;if(cur>bestIn)bestIn=cur}else{cur=0}
+      (r.triggers||[]).forEach(function(t){trig[t]=(trig[t]||0)+1});
+    }
+  });
+  (state.urges||[]).forEach(function(u){
+    if(u.k.slice(0,7)!==mk)return;
+    uTot++;if(u.outcome==='resisted')uWin++;
+    slotCount[Math.min(3,Math.floor(u.t/360))]++;
+    (u.triggers||[]).forEach(function(t){trig[t]=(trig[t]||0)+1});
+  });
+  var top=Object.keys(trig).sort(function(a,b){return trig[b]-trig[a]}).slice(0,3).map(function(t){return [t,trig[t]]});
+  var hotSlot=-1,hotN=0;for(var i=0;i<4;i++)if(slotCount[i]>hotN){hotN=slotCount[i];hotSlot=i}
+  var hotWd=-1,hotWdN=0;for(var w=0;w<7;w++)if(weekBreak[w]>hotWdN){hotWdN=weekBreak[w];hotWd=w}
+  var hint;
+  if(!recDays&&!uTot)hint='这个月还没有记录，从今天开始，先记下第一笔。';
+  else if(breaks===0&&uTot===0)hint='这个月还没有反复记录，节奏很稳，继续保持作息与觉察。';
+  else if(breaks===0)hint='本月没有破戒记录，冲动来了也扛住了 '+uWin+' 次，把这些管用的办法记进预案。';
+  else if(uWin>=breaks)hint='本月虽有 '+breaks+' 天反复，但守住了 '+uWin+' 次，说明你已经有能用的应对方式；看看高频诱因，提前给它写一条预案。';
+  else hint='本月反复 '+breaks+' 天，别责怪自己；先看清触发点和时段，把下一个高危时刻提前安排好。';
+  return {mk:mk,y:now.getFullYear(),m:now.getMonth()+1,elapsed:elapsed,recDays:recDays,breaks:breaks,keepDays:keepDays,uTot:uTot,uWin:uWin,bestIn:bestIn,top:top,hotSlot:hotSlot,hotN:hotN,hotWd:hotWd,hotWdN:hotWdN,hint:hint};
+}
+function renderReview(){
+  var box=document.getElementById('review-box');if(!box)return;
+  var d=monthStats();
+  var html='<h3>本月复盘 <span style="font-weight:400;font-size:var(--qx-fs-caption);color:var(--ink3)">'+d.y+' 年 '+d.m+' 月 · 截至今天</span></h3>'+
+    '<div class="review-grid">'+
+    '<div class="review-stat"><div class="rv">'+d.recDays+'<span style="font-size:var(--qx-fs-caption);font-weight:400;color:var(--ink3)"> / '+d.elapsed+' 天</span></div><div class="rk">本月记录天数</div></div>'+
+    '<div class="review-stat"><div class="rv">'+d.breaks+'<span style="font-size:var(--qx-fs-caption);font-weight:400;color:var(--ink3)"> 天</span></div><div class="rk">本月破戒</div></div>'+
+    '<div class="review-stat"><div class="rv">'+d.uWin+'<span style="font-size:var(--qx-fs-caption);font-weight:400;color:var(--ink3)"> / '+d.uTot+' 次</span></div><div class="rk">冲动守住 / 来袭</div></div>'+
+    '<div class="review-stat"><div class="rv">'+d.bestIn+'<span style="font-size:var(--qx-fs-caption);font-weight:400;color:var(--ink3)"> 天</span></div><div class="rk">本月最长连续</div></div>'+
+    '</div>';
+  if(d.top.length)html+='<div class="review-line"><b>高频诱因：</b>'+d.top.map(function(x){return esc(x[0])+' ×'+x[1]}).join(' · ')+'</div>';
+  if(d.hotN>0)html+='<div class="review-line"><b>冲动高发时段：</b>'+SLOT_NAMES[d.hotSlot]+'（'+d.hotN+' 次）'+(d.hotWdN>0?' · 破戒较多：'+WEEK_NAMES[d.hotWd]+'（'+d.hotWdN+' 次）':'')+'</div>';
+  html+='<div class="insight-note">'+esc(d.hint)+'</div>';
+  if(d.recDays||d.uTot)html+='<button class="btn-primary" id="review-share" style="width:100%;margin-top:12px">生成长图保存</button>';
+  box.innerHTML=html;
+  var rb=document.getElementById('review-share');if(rb)rb.onclick=exportReviewImage;
+}
+function _rr(ctx,x,y,w,h,r){
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);return}
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function _wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  var line='',lines=0;
+  for(var i=0;i<text.length;i++){
+    var t=line+text.charAt(i);
+    if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;lines++;line=text.charAt(i);if(maxLines&&lines>=maxLines)return y}
+    else line=t;
+  }
+  if(line){ctx.fillText(line,x,y);y+=lh}
+  return y;
+}
+function exportReviewImage(){
+  var d=monthStats();
+  try{
+    var c=document.createElement('canvas');c.width=720;c.height=1000;var ctx=c.getContext('2d');
+    ctx.fillStyle='#eef4f0';ctx.fillRect(0,0,720,1000);
+    ctx.fillStyle='#fbfdfc';ctx.strokeStyle='#c9ded6';ctx.lineWidth=2;_rr(ctx,32,32,656,936,28);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#1f2a26';ctx.font='700 34px sans-serif';ctx.fillText('清心记 · 月度复盘',72,112);
+    ctx.fillStyle='#6b7c76';ctx.font='22px sans-serif';ctx.fillText(d.y+' 年 '+d.m+' 月 · 截至今天',72,152);
+    var stats=[['记录天数',d.recDays+' 天'],['破戒',d.breaks+' 天'],['冲动守住',d.uWin+' / '+d.uTot+' 次'],['最长连续',d.bestIn+' 天']];
+    stats.forEach(function(st,i){
+      var x=72+(i%2)*300,y=200+Math.floor(i/2)*132;
+      ctx.fillStyle='#e8f3ee';_rr(ctx,x,y,276,112,18);ctx.fill();
+      ctx.fillStyle='#6b7c76';ctx.font='20px sans-serif';ctx.fillText(st[0],x+22,y+40);
+      ctx.fillStyle='#1f2a26';ctx.font='700 38px sans-serif';ctx.fillText(st[1],x+22,y+88);
+    });
+    var y=500;
+    ctx.fillStyle='#6b7c76';ctx.font='22px sans-serif';ctx.fillText('高频诱因',72,y);y+=44;
+    ctx.fillStyle='#2f8f6f';ctx.font='700 28px sans-serif';
+    var trigTxt=d.top.length?d.top.map(function(x){return x[0]+' ×'+x[1]}).join(' · '):'本月暂无记录';
+    y=_wrapText(ctx,trigTxt,72,y,576,42,2);
+    y+=20;ctx.fillStyle='#6b7c76';ctx.font='22px sans-serif';ctx.fillText('冲动高发时段',72,y);y+=44;
+    ctx.fillStyle='#1f2a26';ctx.font='700 28px sans-serif';
+    var slotTxt=d.hotN>0?SLOT_NAMES[d.hotSlot]+'（'+d.hotN+' 次）':'本月暂无冲动记录';
+    ctx.fillText(slotTxt,72,y);
+    y+=64;ctx.fillStyle='#6b7c76';ctx.font='22px sans-serif';ctx.fillText('本月小结',72,y);y+=44;
+    ctx.fillStyle='#f4f9f7';_rr(ctx,72,y-16,576,160,18);ctx.fill();
+    ctx.fillStyle='#33433e';ctx.font='24px sans-serif';_wrapText(ctx,d.hint,96,y+26,528,40,4);
+    ctx.fillStyle='#8fa39c';ctx.font='20px sans-serif';ctx.fillText('清心记 · 无广告离线记录 · '+dkey(new Date()),72,930);
+    var b64=c.toDataURL('image/png').split(',')[1];
+    var name='清心记-月度复盘-'+d.mk+'.png';
+    try{
+      if(window.QingxinNative&&window.QingxinNative.saveImage){if(window.QingxinNative.saveImage(name,b64)){toast('复盘长图已保存：下载/清心记');return}}
+    }catch(e){}
+    var a=document.createElement('a');a.href='data:image/png;base64,'+b64;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast('复盘长图已生成');
+  }catch(e){toast('生成失败，请重试')}
+}
+function breathPatById(id){for(var i=0;i<BREATH_PATTERNS.length;i++)if(BREATH_PATTERNS[i].id===id)return BREATH_PATTERNS[i];return BREATH_PATTERNS[0]}
+var breathPat='478',breathTimer=null,breathRun=null;
+function breathSum(){
+  var s=0,sec=0,rounds=0;
+  Object.keys(state.breathDays||{}).forEach(function(k){s+=state.breathDays[k].sessions||0;sec+=state.breathDays[k].secs||0});
+  var td=state.breathDays[dkey(new Date())];
+  return {sessions:s,secs:sec,today:td?td.rounds||0:0};
+}
+function stopBreath(saveIt){
+  if(breathTimer){clearInterval(breathTimer);breathTimer=null}
+  var run=breathRun;breathRun=null;
+  if(saveIt&&run&&run.elapsed>=3){
+    var sec=Math.floor(run.elapsed),rounds=Math.floor(run.elapsed/run.pat.cyc),k=dkey(new Date());
+    var bd=state.breathDays[k]||{sessions:0,rounds:0,secs:0};
+    bd.sessions++;bd.rounds+=rounds;bd.secs+=sec;state.breathDays[k]=bd;save();
+    toast('已记录：'+rounds+' 轮 · '+sec+' 秒');
+  }
+}
+function breathPhaseAt(pat,el){
+  var within=el%pat.cyc,i=0;
+  for(i=0;i<pat.ph.length;i++){
+    if(within<pat.ph[i][1])return {name:pat.ph[i][0],left:Math.ceil(pat.ph[i][1]-within),dur:pat.ph[i][1],prog:within/pat.ph[i][1],idx:i};
+    within-=pat.ph[i][1];
+  }
+  return {name:pat.ph[0][0],left:pat.ph[0][1],dur:pat.ph[0][1],prog:0,idx:0};
+}
+function breathTick(){
+  var run=breathRun;if(!run)return;
+  var id=document.getElementById('breath-phase');if(!id)return;
+  var el=run.elapsed,pat=run.pat,ph=breathPhaseAt(pat,el);
+  document.getElementById('breath-phase').textContent=run.running?ph.name:'暂停';
+  document.getElementById('breath-count').textContent=run.running?String(ph.left):'—';
+  document.getElementById('breath-round').textContent=String(Math.floor(el/pat.cyc)+1);
+  document.getElementById('breath-secs').textContent=String(Math.floor(el));
+  var sc=0.62;
+  if(run.running&&ph.name==='吸')sc=0.62+0.38*ph.prog;
+  else if(run.running&&ph.name==='呼')sc=1-0.38*ph.prog;
+  else if(run.running){var pi=ph.idx-1;var pn=pi>=0?pat.ph[pi][0]:'呼';sc=pn==='吸'?1:0.62}
+  var ring=document.getElementById('breath-ring');
+  if(ring)ring.style.transform='scale('+sc.toFixed(3)+')';
+}
+function breathLoop(){
+  if(!breathRun||!breathRun.running)return;
+  breathRun.elapsed=(Date.now()-breathRun.t0)/1000;
+  breathTick();
+}
+function renderBreath(){
+  stopBreath(false);
+  var body=document.getElementById('mind-body');
+  var pat=breathPatById(breathPat);breathPat=pat.id;
+  var cyc=0;pat.ph.forEach(function(p){cyc+=p[1]});pat.cyc=cyc;
+  var sm=breathSum();
+  var html='<div class="card breath-card"><div class="mini-label" style="margin-top:0">选择节奏</div>'+
+    '<div class="pill-row" id="breath-pats">'+BREATH_PATTERNS.map(function(p){return '<button class="pill'+(p.id===pat.id?' on':'')+'" data-bp="'+p.id+'">'+esc(p.n)+'</button>'}).join('')+'</div>'+
+    '<div class="breath-stage"><div class="breath-ring" id="breath-ring"><div class="breath-core"><div class="breath-phase" id="breath-phase">准备</div><div class="breath-count" id="breath-count">'+pat.ph[0][1]+'</div></div></div></div>'+
+    '<div class="breath-meta">第 <b id="breath-round">1</b> 轮 · 已练 <b id="breath-secs">0</b> 秒</div>'+
+    '<div class="breath-meta">'+esc(pat.d)+'</div>'+
+    '<div class="sos-btns"><button class="btn-primary" id="breath-toggle">开始</button><button class="btn-ghost" id="breath-stop">结束并记录</button></div>'+
+    '<div class="sos-note" style="margin-bottom:0">跟着圆圈的涨落呼吸，不用刻意用力；若感到头晕，回到自然呼吸即可。</div></div>'+
+    '<div class="card about">今日已练 '+sm.today+' 轮 · 累计 '+sm.sessions+' 次 · '+Math.round(sm.secs/60*10)/10+' 分钟。练习完成会记在本机，可用于成就墙。</div>';
+  body.innerHTML=html;
+  var pats=body.querySelectorAll('[data-bp]');
+  for(var i=0;i<pats.length;i++)pats[i].onclick=function(){
+    var id=this.dataset.bp;
+    if(id===breathPat&&!breathRun)return;
+    stopBreath(true);breathPat=id;renderBreath();
+  };
+  document.getElementById('breath-toggle').onclick=function(){
+    var btn=this;
+    if(!breathRun){
+      if(breathPatById(breathPat).cyc==null){}
+      breathRun={pat:pat,elapsed:0,t0:Date.now(),running:true};
+      if(breathTimer)clearInterval(breathTimer);
+      breathTimer=setInterval(breathLoop,80);
+      btn.textContent='暂停';breathTick();
+    }else if(breathRun.running){
+      breathRun.elapsed=(Date.now()-breathRun.t0)/1000;
+      breathRun.running=false;btn.textContent='继续';breathTick();
+    }else{
+      breathRun.t0=Date.now()-breathRun.elapsed*1000;
+      breathRun.running=true;btn.textContent='暂停';breathTick();
+    }
+  };
+  document.getElementById('breath-stop').onclick=function(){
+    var wasRun=!!breathRun;stopBreath(true);renderBreath();
+    if(!wasRun)toast('先点「开始」，练习几秒后再记录');
+  };
+}
+function courseDoneCount(){return state.course&&state.course.done?Object.keys(state.course.done).length:0}
+function courseCurrent(){for(var d=1;d<=100;d++)if(!state.course.done[d])return d;return 101}
+var COURSE_PHASES=[{from:1,to:14,n:'第一阶段 · 看见冲动'},{from:15,to:28,n:'第二阶段 · 识别诱因'},{from:29,to:45,n:'第三阶段 · 安顿身心'},{from:46,to:70,n:'第四阶段 · 重建生活'},{from:71,to:100,n:'第五阶段 · 稳固与复原'}];
+function renderCourse(){
+  stopAudio();
+  var body=document.getElementById('mind-body');
+  var done=courseDoneCount(),cur=courseCurrent();
+  var html='<div class="card course-head"><div class="course-top"><b>百日修心计划</b><span>已完成 '+done+' / 100 课</span></div><div class="goal-bar" style="margin:8px 0 6px"><div class="goal-fill" style="width:'+done+'%"></div></div><div class="course-sub">每天一课，几分钟读完并做一个小任务；按顺序解锁，完成过的课随时可以回看。</div></div>';
+  if(cur<=100){
+    var L=COURSE[cur-1];
+    html+='<div class="card course-today"><div class="course-no">第 '+cur+' 课</div><h3>'+esc(L[0])+'</h3><p>'+esc(L[1])+'</p><div class="course-task"><b>今日小任务</b>'+esc(L[2])+'</div><button class="btn-primary" id="course-done" style="width:100%;margin-top:12px">完成这一课</button></div>';
+  }else{
+    html+='<div class="card course-today"><div class="course-no">全部完成</div><h3>100 课走完了</h3><p>一百天不是终点，而是更稳的起点。可以随时回来重读任何一课，把其中一个任务变成长期习惯。</p></div>';
+  }
+  html+='<div class="card course-list"><div class="course-list-h">全部课程</div>';
+  COURSE_PHASES.forEach(function(ph){
+    html+='<div class="course-phase">'+ph.n+'</div>';
+    for(var d=ph.from;d<=ph.to;d++){
+      var L=COURSE[d-1],st=state.course.done[d]?'done':(d===cur?'now':'lock');
+      html+='<button class="course-row '+st+'" data-cd="'+d+'"><span class="cd-no">'+d+'</span><span class="cd-t">'+esc(L[0])+'</span><span class="cd-s">'+(st==='done'?('✓ '+String(state.course.done[d]||'').slice(5)):(st==='now'?'当前':''))+'</span></button>';
+    }
+  });
+  html+='</div>';
+  body.innerHTML=html;
+  var btn=document.getElementById('course-done');
+  if(btn)btn.onclick=function(){
+    var d=courseCurrent();if(d>100)return;
+    state.course.done[d]=dkey(new Date());save();
+    renderCourse();renderMe();
+    var pg=document.getElementById('page-mind');if(pg)pg.scrollTop=0;
+    toast('第 '+d+' 课已完成');
+  };
+  var rows=body.querySelectorAll('[data-cd]');
+  for(var i=0;i<rows.length;i++)rows[i].onclick=function(){
+    var d=+this.dataset.cd,L=COURSE[d-1],done=state.course.done[d],cur=courseCurrent();
+    if(!done&&d!==cur){toast('先完成第 '+cur+' 课，解锁后面的内容');return}
+    if(done){
+      openSheet('<div class="sheet-bar"></div><h3>第 '+d+' 课 · '+esc(L[0])+'</h3><div class="sub">完成于 '+esc(done)+'</div><p style="font-size:var(--qx-fs-body);line-height:1.85">'+esc(L[1])+'</p><div class="course-task"><b>小任务</b>'+esc(L[2])+'</div><div class="sheet-foot"><button class="btn-primary" id="cd-close">知道了</button></div>');
+      document.getElementById('cd-close').onclick=closeSheet;
+    }
+  };
+}
 /* 统计 */
 function renderStats(){
   var seg=document.getElementById('stat-seg');
@@ -2122,7 +2725,7 @@ function renderStats(){
   if(statView==='week')box.innerHTML=weekChart();
   else if(statView==='month')box.innerHTML=monthChart();
   else box.innerHTML=yearChart();
-  bindChart();renderDist();renderInsight();
+  bindChart();renderDist();renderInsight();renderReview();renderStageAch();
 }
 function streakEvolution(){
   var keys=Object.keys(state.records).sort();
@@ -2613,6 +3216,10 @@ function renderMind(){
     }).join('')+'</div>';
   }else if(mindTab==='kegel'){
     renderKegel();
+  }else if(mindTab==='breath'){
+    renderBreath();
+  }else if(mindTab==='course'){
+    renderCourse();
   }else{
     body.innerHTML=AUDIO.map(function(a){
       var on=activeAudio===a.id;
@@ -2701,9 +3308,20 @@ function renderMe(){
   document.getElementById('plans-count').textContent=state.plans.length+' 条';
   document.getElementById('sw-lock').classList.toggle('on',!!state.pin);
   document.getElementById('sw-privacy').classList.toggle('on',document.body.classList.contains('privacy'));
-  document.getElementById('sw-dark').classList.toggle('on',state.theme==='dark');
+  document.getElementById('theme-val').textContent=state.theme==='system'?'跟随系统':(state.theme==='dark'?'深色':'浅色');
+  var bioRow=document.getElementById('row-bio');
+  if(hasBio()){bioRow.style.display='';document.getElementById('sw-bio').classList.toggle('on',!!state.bio)}
+  else bioRow.style.display='none';
+  var recRow=document.getElementById('row-recovery');
+  recRow.style.display=state.pin?'':'none';
+  document.getElementById('sw-shot').classList.toggle('on',!!state.allowShot);
   document.getElementById('sw-remind').classList.toggle('on',!!state.remind);
-  document.getElementById('remind-desc').textContent=state.remind?'打开 App 时未记录则提醒':'已关闭每日提醒';
+  document.getElementById('remind-desc').textContent=state.remind?('每天 '+state.remindTime+' 本地通知提醒'):'已关闭每日提醒';
+  document.getElementById('remind-time-val').textContent=state.remindTime;
+  var bd=backupDays(),bdesc=document.getElementById('backup-desc');
+  if(bd){
+    bdesc.textContent=bd.never?('尚未备份 · 已记录 '+bd.days+' 天'):('上次备份 '+(bd.days===0?'今天':bd.days+' 天前')+' · 可加密导出');
+  }else bdesc.textContent='保存为 JSON 文件，可选密码加密';
   checkSnapshot();
 }
 function openItemsSheet(){
@@ -2753,9 +3371,59 @@ function downloadText(text,name,type){
     return true;
   }catch(e){return false}
 }
-function exportData(){
-  if(!downloadText(JSON.stringify(state,null,2),'清心记备份-'+dkey(new Date())+'.json','application/json')){toast('导出失败，请检查存储空间后重试');return}
-  toast('备份已导出');
+function buildExport(){
+  var o=JSON.parse(JSON.stringify(state));
+  o.schema=SCHEMA;o.app=APP_VERSION;o.exportedAt=new Date().toISOString();
+  return o;
+}
+function b64u8(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
+function u8b64(s){var raw=atob(s),u8=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);return u8}
+function deriveBackupKey(pass,salt,iter,usage){
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,[usage]);
+  });
+}
+async function encryptText(text,pass){
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),enc=new TextEncoder();
+  var key=await deriveBackupKey(pass,salt,150000,'encrypt');
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode(text));
+  return JSON.stringify({qxenc:1,kdf:'PBKDF2-SHA256',iter:150000,salt:b64u8(salt),iv:b64u8(iv),data:b64u8(new Uint8Array(ct))});
+}
+async function decryptText(text,pass){
+  var o=JSON.parse(text);
+  if(!o||o.qxenc!==1||!o.salt||!o.iv||!o.data)throw new Error('bad');
+  var key=await deriveBackupKey(pass,u8b64(o.salt),+o.iter||150000,'decrypt');
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8b64(o.iv)},key,u8b64(o.data));
+  return new TextDecoder().decode(pt);
+}
+function openExportSheet(){
+  var html='<div class="sheet-bar"></div><h3>导出备份</h3>'+
+    '<div class="sub">备份包含全部记录、设置、课程与呼吸进度。可留空导出普通 JSON，也可设密码加密——加密文件即使放到网盘也不怕被看到内容。</div>'+
+    '<div class="field"><label>加密密码（可选，至少 6 位）</label><input id="ex-pass" type="password" maxlength="64" placeholder="留空则导出普通 JSON"></div>'+
+    '<div class="field"><label>再输一次（仅加密时需要）</label><input id="ex-pass2" type="password" maxlength="64" placeholder="再输一次"></div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="ex-cancel">取消</button><button class="btn-primary" id="ex-ok">导出</button></div>';
+  openSheet(html);
+  document.getElementById('ex-cancel').onclick=closeSheet;
+  document.getElementById('ex-ok').onclick=function(){
+    var p1=document.getElementById('ex-pass').value,p2=document.getElementById('ex-pass2').value;
+    if(p1||p2){
+      if(p1.length<6){toast('密码至少 6 位');return}
+      if(p1!==p2){toast('两次输入的密码不一致');return}
+    }
+    exportBackup(p1);
+  };
+}
+async function exportBackup(pass){
+  var text=JSON.stringify(buildExport(),null,2);
+  if(pass){
+    if(!(window.crypto&&crypto.subtle)){toast('当前环境不支持加密导出，可留空导出普通 JSON');return}
+    try{text=await encryptText(text,pass)}catch(e){toast('加密失败，请重试');return}
+  }
+  var name='清心记备份-'+dkey(new Date())+(pass?'-加密':'')+'.json';
+  if(!downloadText(text,name,'application/json')){toast('导出失败，请检查存储空间后重试');return}
+  state.lastBackup=dkey(new Date());save();closeSheet();renderMe();renderBackupBanner();
+  toast(pass?'已导出加密备份（忘记密码将无法恢复）':'备份已导出');
 }
 function exportCSV(){
   var rows=[['类型','日期','时间','清心值/强度','事项/诱因','日记/备注','心情','结果']];
@@ -2779,37 +3447,67 @@ function exportCSV(){
   if(!downloadText(csv,'清心记记录-'+dkey(new Date())+'.csv','text/csv;charset=utf-8')){toast('导出失败，请检查存储空间后重试');return}
   toast('CSV 已导出');
 }
+function snapList(){
+  var arr=[];
+  try{
+    arr=JSON.parse(localStorage.getItem(SNAP_RING)||'[]');
+    if(!Array.isArray(arr))arr=[];
+  }catch(e){arr=[]}
+  try{
+    var legacy=localStorage.getItem(SNAP_KEY);
+    if(legacy&&!arr.some(function(x){return x.d===legacy})){
+      var ts=0;try{ts=localStorage.getItem(KEY)?0:0}catch(e){}
+      arr.push({t:0,d:legacy});
+    }
+  }catch(e){}
+  return arr.filter(function(x){return x&&typeof x.d==='string'});
+}
 function checkSnapshot(){
   var desc=document.getElementById('snap-desc'),btn=document.getElementById('snap-btn');
-  try{
-    var raw=localStorage.getItem(SNAP_KEY);
-    if(raw){
-      var o=JSON.parse(raw),n=Object.keys(o.records||{}).length;
-      desc.innerHTML='<span class="snap-dot"></span>已留存 '+n+' 天记录的上一次快照';
-      btn.textContent='恢复';btn.style.color='var(--accent-strong)';
-    }else{desc.textContent='每次保存自动留一份最近快照';btn.textContent='—';btn.style.color='var(--ink3)'}
-  }catch(e){}
+  var arr=snapList();
+  if(arr.length){
+    var n=0;try{n=Object.keys(JSON.parse(arr[0].d).records||{}).length}catch(e){}
+    desc.innerHTML='<span class="snap-dot"></span>已留存 '+arr.length+' 份快照（最近 '+n+' 天记录）';
+    btn.textContent='查看';btn.style.color='var(--accent-strong)';
+  }else{desc.textContent='保留最近 3 份自动快照';btn.textContent='—';btn.style.color='var(--ink3)'}
 }
 function restoreSnapshot(){
-  var raw;try{raw=localStorage.getItem(SNAP_KEY)}catch(e){}
-  if(!raw){toast('暂无可用快照');return}
-  if(!confirm('恢复快照会覆盖当前数据（当前数据会自动存为新快照），确定继续？'))return;
-  try{
-    var o=JSON.parse(raw);
-    if(!o||!o.records||typeof o.records!=='object')throw new Error('格式不符');
-    state.records=o.records;
-    state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
-    if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
-    if(o.tags)state.tags=normTagPools(o.tags);
-    if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
-    if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
-    if(ICONS[o.iconSet])state.iconSet=o.iconSet;
-    if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
-    if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
-    if(typeof o.remind==='boolean')state.remind=o.remind;
-    state.kegel=normKegel(o.kegel);
-    save();applyTheme();applyIcons();refreshAll();toast('已从快照恢复');
-  }catch(e){toast('快照已损坏，无法恢复')}
+  var arr=snapList();
+  if(!arr.length){toast('暂无可用快照');return}
+  var html='<div class="sheet-bar"></div><h3>自动快照恢复</h3><div class="sub">每次保存前自动留一份，最多保留最近 3 份。恢复会覆盖当前数据，当前数据也会自动存为新快照。</div>';
+  arr.forEach(function(x,i){
+    var o;try{o=JSON.parse(x.d)}catch(e){o=null}
+    var n=o?Object.keys(o.records||{}).length:0;
+    var when=x.t?new Date(x.t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'较早版本';
+    html+='<div class="snap-item"><div class="si-main"><b>'+n+' 天记录 · '+(o&&o.urges?o.urges.length:0)+' 次冲动</b><small>'+when+'</small></div><button class="btn-ghost" data-snap="'+i+'" style="font-size:var(--qx-fs-caption);padding:8px 12px">恢复</button></div>';
+  });
+  html+='<div class="sheet-foot"><button class="btn-ghost" id="snap-cancel">取消</button></div>';
+  openSheet(html);
+  document.getElementById('snap-cancel').onclick=closeSheet;
+  var bs=document.querySelectorAll('#sheet [data-snap]');
+  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+    var idx=+this.dataset.snap,item=snapList()[idx];
+    if(!item)return;
+    if(!confirm('恢复这份快照会覆盖当前数据，确定继续？'))return;
+    try{
+      var o=JSON.parse(item.d);
+      if(!o||!o.records||typeof o.records!=='object')throw new Error('格式不符');
+      state.records=o.records;
+      state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
+      if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
+      if(o.tags)state.tags=normTagPools(o.tags);
+      if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
+      state.theme=normTheme(o.theme);
+      if(ICONS[o.iconSet])state.iconSet=o.iconSet;
+      if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
+      if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
+      if(typeof o.remind==='boolean')state.remind=o.remind;
+      state.kegel=normKegel(o.kegel);
+      state.breathDays=normBreathDays(o.breathDays);
+      state.course=normCourse(o.course);
+      save();closeSheet();applyTheme();applyIcons();refreshAll();toast('已从快照恢复');
+    }catch(e){toast('快照已损坏，无法恢复')}
+  };
 }
 function openGoalSheet(){
   openSheet('<div class="sheet-bar"></div><h3>设置持戒目标</h3><div class="sub">设定一个阶段目标，首页会显示进度与里程碑</div>'+
@@ -2905,62 +3603,100 @@ function openPlansSheet(prefill){
 function importData(){
   var f=document.getElementById('import-file');f.value='';f.click();
 }
+function handleImportObj(o){
+  if(!o||typeof o!=='object'||!o.records||typeof o.records!=='object'||Array.isArray(o.records)){toast('导入失败：备份文件格式不正确');return}
+  var schema=+o.schema||1;
+  var info='检测到 '+Object.keys(o.records).length+' 天记录、'+(Array.isArray(o.urges)?o.urges.length:0)+' 次冲动'+(o.exportedAt?'（导出于 '+String(o.exportedAt).slice(0,10)+'）':'')+(schema>SCHEMA?'；该备份来自更新版本，部分新字段可能无法识别':'')+'，请选择导入方式';
+  openSheet('<div class="sheet-bar"></div><h3>导入备份</h3><div class="sub">'+esc(info)+'</div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="imp-merge">合并补充</button><button class="btn-primary" id="imp-replace">覆盖全部</button></div>');
+  document.getElementById('imp-merge').onclick=function(){
+    var added=0;
+    Object.keys(o.records).forEach(function(k){if(!state.records[k]){state.records[k]=o.records[k];added++}});
+    var sig=function(u){return u.k+'|'+u.t+'|'+u.level+'|'+u.outcome};
+    var seen={};state.urges.forEach(function(u){seen[sig(u)]=1});
+    var uAdd=0;
+    (Array.isArray(o.urges)?o.urges:[]).forEach(function(u){
+      if(!normUrge(u))return;
+      var s=sig(u);if(!seen[s]){state.urges.push(u);seen[s]=1;uAdd++}
+    });
+    if(Array.isArray(o.plans)&&o.plans.length){
+      var ids={};state.plans.forEach(function(p){ids[p.id]=1});
+      var more=normPlans(o.plans).filter(function(p){return !ids[p.id]});
+      state.plans=state.plans.concat(more);
+    }
+    if(o.tags&&typeof o.tags==='object'){
+      Object.keys(o.tags).forEach(function(id){
+        if(!Array.isArray(o.tags[id]))return;
+        if(!state.tags[id])state.tags[id]=[];
+        o.tags[id].forEach(function(t){
+          t=String(t==null?'':t).trim().slice(0,8);
+          if(t&&state.tags[id].indexOf(t)<0&&state.tags[id].length<40)state.tags[id].push(t);
+        });
+      });
+    }
+    if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
+      var kd=normKegel(o.kegel).days;
+      Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
+    }
+    if(o.course&&o.course.done&&typeof o.course.done==='object'){
+      var nc=normCourse(o.course);
+      Object.keys(nc.done).forEach(function(d){if(!state.course.done[d])state.course.done[d]=nc.done[d]});
+    }
+    var bd=normBreathDays(o.breathDays);
+    Object.keys(bd).forEach(function(k){
+      if(!state.breathDays[k])state.breathDays[k]=bd[k];
+      else{state.breathDays[k].sessions+=bd[k].sessions;state.breathDays[k].rounds+=bd[k].rounds;state.breathDays[k].secs+=bd[k].secs}
+    });
+    save();closeSheet();refreshAll();toast('已合并 '+added+' 天记录、'+uAdd+' 次冲动');
+  };
+  document.getElementById('imp-replace').onclick=function(){
+    state.records=o.records;
+    state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
+    if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
+    if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
+    if(o.tags)state.tags=normTagPools(o.tags);
+    if(o.theme==='dark'||o.theme==='light'||o.theme==='system')state.theme=o.theme;
+    if(ICONS[o.iconSet])state.iconSet=o.iconSet;
+    if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
+    if(o.recovery)state.recovery=normRecovery(o.recovery);
+    if(typeof o.bio==='boolean')state.bio=o.bio;
+    if(typeof o.allowShot==='boolean')state.allowShot=o.allowShot;
+    if(typeof o.lastBackup==='string')state.lastBackup=o.lastBackup;
+    if(o.remindTime)state.remindTime=normRemindTime(o.remindTime);
+    if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
+    if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
+    if(typeof o.remind==='boolean')state.remind=o.remind;
+    state.kegel=normKegel(o.kegel);
+    state.breathDays=normBreathDays(o.breathDays);
+    state.course=normCourse(o.course);
+    var volEl=document.getElementById('audio-vol');if(volEl)volEl.value=state.volume;
+    save();closeSheet();applyTheme();applySecure();syncReminder();applyIcons();refreshAll();toast('已覆盖恢复');
+  };
+}
+function openImportPassSheet(encObj){
+  openSheet('<div class="sheet-bar"></div><h3>解密备份</h3><div class="sub">这是一份加密备份，请输入导出时设置的密码</div>'+
+    '<div class="field"><label>备份密码</label><input id="imp-pass" type="password" maxlength="64" placeholder="输入密码"></div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="imp-pass-cancel">取消</button><button class="btn-primary" id="imp-pass-ok">解密</button></div>');
+  document.getElementById('imp-pass-cancel').onclick=closeSheet;
+  document.getElementById('imp-pass-ok').onclick=async function(){
+    var pass=document.getElementById('imp-pass').value;
+    if(!pass){toast('请输入密码');return}
+    if(!(window.crypto&&crypto.subtle)){toast('当前环境不支持解密');return}
+    try{
+      var text=await decryptText(JSON.stringify(encObj),pass);
+      var o=JSON.parse(text);
+      handleImportObj(o);
+    }catch(e){toast('密码不正确或文件已损坏')}
+  };
+}
 document.getElementById('import-file').onchange=function(){
   var file=this.files&&this.files[0];if(!file)return;
   var rd=new FileReader();
   rd.onload=function(){
     var o;
     try{o=JSON.parse(rd.result)}catch(e){toast('导入失败：备份文件格式不正确');return}
-    if(!o||typeof o!=='object'||!o.records||typeof o.records!=='object'){toast('导入失败：备份文件格式不正确');return}
-    openSheet('<div class="sheet-bar"></div><h3>导入备份</h3><div class="sub">检测到 '+Object.keys(o.records).length+' 天记录、'+(Array.isArray(o.urges)?o.urges.length:0)+' 次冲动，请选择导入方式</div>'+
-      '<div class="sheet-foot"><button class="btn-ghost" id="imp-merge">合并补充</button><button class="btn-primary" id="imp-replace">覆盖全部</button></div>');
-    document.getElementById('imp-merge').onclick=function(){
-      var added=0;
-      Object.keys(o.records).forEach(function(k){if(!state.records[k]){state.records[k]=o.records[k];added++}});
-      var sig=function(u){return u.k+'|'+u.t+'|'+u.level+'|'+u.outcome};
-      var seen={};state.urges.forEach(function(u){seen[sig(u)]=1});
-      var uAdd=0;
-      (Array.isArray(o.urges)?o.urges:[]).forEach(function(u){
-        if(!normUrge(u))return;
-        var s=sig(u);if(!seen[s]){state.urges.push(u);seen[s]=1;uAdd++}
-      });
-      if(Array.isArray(o.plans)&&o.plans.length){
-        var ids={};state.plans.forEach(function(p){ids[p.id]=1});
-        var more=normPlans(o.plans).filter(function(p){return !ids[p.id]});
-        state.plans=state.plans.concat(more);
-      }
-      if(o.tags&&typeof o.tags==='object'){
-        Object.keys(o.tags).forEach(function(id){
-          if(!Array.isArray(o.tags[id]))return;
-          if(!state.tags[id])state.tags[id]=[];
-          o.tags[id].forEach(function(t){
-            t=String(t==null?'':t).trim().slice(0,8);
-            if(t&&state.tags[id].indexOf(t)<0&&state.tags[id].length<40)state.tags[id].push(t);
-          });
-        });
-      }
-      if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
-        var kd=normKegel(o.kegel).days;
-        Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
-      }
-      save();closeSheet();refreshAll();toast('已合并 '+added+' 天记录、'+uAdd+' 次冲动');
-    };
-    document.getElementById('imp-replace').onclick=function(){
-      state.records=o.records;
-      state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
-      if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
-      if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
-      if(o.tags)state.tags=normTagPools(o.tags);
-      if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
-      if(ICONS[o.iconSet])state.iconSet=o.iconSet;
-      if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
-      if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
-      if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
-      if(typeof o.remind==='boolean')state.remind=o.remind;
-      state.kegel=normKegel(o.kegel);
-      var volEl=document.getElementById('audio-vol');if(volEl)volEl.value=state.volume;
-      save();closeSheet();applyTheme();applyIcons();refreshAll();toast('已覆盖恢复');
-    };
+    if(o&&o.qxenc===1){openImportPassSheet(o);return}
+    handleImportObj(o);
   };
   rd.readAsText(file);
 };
@@ -2973,15 +3709,32 @@ function buildKeypad(){
   var bs=kp.querySelectorAll('button');
   for(var i=0;i<bs.length;i++)bs[i].onclick=function(){onKey(this.dataset.k)};
 }
+var bioBusy=false,bioAutoTried=false;
+function hasBio(){try{return !!(window.QingxinNative&&window.QingxinNative.hasBiometric&&window.QingxinNative.hasBiometric())}catch(e){return false}}
+function triggerBio(){
+  if(bioBusy)return;
+  if(!hasBio()){toast('本机不支持指纹解锁');return}
+  bioBusy=true;
+  try{
+    if(window.QingxinNative&&window.QingxinNative.authenticate)window.QingxinNative.authenticate();
+    else{bioBusy=false;toast('本机不支持指纹解锁')}
+  }catch(e){bioBusy=false;toast('无法唤起指纹识别')}
+}
+window.__qxBioOk=function(){bioBusy=false;hideLock()};
+window.__qxBioFail=function(){bioBusy=false;document.getElementById('lock-err').textContent='指纹未通过，请输入密码或重试'};
 function showLock(mode){
   pinMode=mode;pinBuf='';pinFirst='';pinTries=0;
   document.getElementById('lock-title').textContent=mode==='setup'?'设置手势密码':(mode==='close'?'请输入当前密码':'输入手势密码');
   document.getElementById('lock-sub').textContent=mode==='setup'?'设置 4 位数字，保护你的私人记录':'保护你的私人记录';
   document.getElementById('lock-err').textContent='';
   document.getElementById('lock-forgot').style.display=mode==='verify'?'block':'none';
+  var bioBtn=document.getElementById('lock-bio');
+  var canBio=(mode==='verify'&&state.bio&&hasBio());
+  bioBtn.classList.toggle('show',canBio);
   drawPin();document.getElementById('lock').classList.add('show');
+  if(canBio&&!bioAutoTried){bioAutoTried=true;setTimeout(function(){if(document.getElementById('lock').classList.contains('show')&&!bioBusy)triggerBio()},420)}
 }
-function hideLock(){document.getElementById('lock').classList.remove('show')}
+function hideLock(){document.getElementById('lock').classList.remove('show');bioAutoTried=false}
 function drawPin(){
   var ds=document.querySelectorAll('#lock-dots i');
   for(var i=0;i<ds.length;i++)ds[i].classList.toggle('on',i<pinBuf.length);
@@ -2996,7 +3749,7 @@ function onKey(k){
     if(pinMode==='setup'){
       if(!pinFirst){pinFirst=pinBuf;pinBuf='';drawPin();document.getElementById('lock-sub').textContent='请再输入一次确认';return}
       if(pinFirst!==pinBuf){err.textContent='两次输入不一致，请重设';pinFirst='';pinBuf='';drawPin();return}
-      state.pin=pinFirst;save();hideLock();renderMe();toast('手势密码已开启');
+      state.pin=pinFirst;if(!state.recovery)state.recovery=genRecovery();save();hideLock();renderMe();showRecovery('set');
     }else if(pinMode==='close'){
       if(pinBuf===state.pin){state.pin='';save();hideLock();renderMe();toast('手势密码已关闭')}
       else{err.textContent='密码不正确';pinBuf='';drawPin()}
@@ -3009,13 +3762,129 @@ function onKey(k){
     }
   },140);
 }
+function showRecovery(mode){
+  var code=state.recovery;if(!code)code=state.recovery=genRecovery();
+  save();
+  var html='<div class="sheet-bar"></div><h3>恢复码</h3>'+
+    '<div class="sub">'+(mode==='set'?'请抄下或截图保存这串恢复码，它只显示在这里和「我的 → 恢复码」。忘记手势密码时，凭它可以在保留全部记录的前提下解锁。':'忘记手势密码时，凭这串恢复码可以在保留全部记录的前提下解锁。')+'</div>'+
+    '<div class="rec-code" id="rec-code">'+esc(code)+'</div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="rec-copy">复制</button><button class="btn-primary" id="rec-ok">'+(mode==='set'?'我已记下':'关闭')+'</button></div>';
+  openSheet(html);
+  document.getElementById('rec-copy').onclick=function(){
+    var t=code.replace('-','');
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);toast('恢复码已复制')}
+      else{
+        var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('恢复码已复制');
+      }
+    }catch(e){toast('复制失败，请手动抄下')}
+  };
+  document.getElementById('rec-ok').onclick=function(){closeSheet()};
+}
+function clearAllRecords(){
+  state.records={};state.urges=[];state.kegel=normKegel(null);state.breathDays={};state.course={done:{}};
+  state.plans=DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))});
+  state.pin='';state.recovery='';
+  save();
+}
+function openForgotSheet(){
+  var hasRec=!!state.recovery;
+  var html='<div class="sheet-bar"></div><h3>忘记密码</h3>'+
+    '<div class="sub">'+(hasRec?'输入恢复码后可在保留全部记录的前提下解锁，解锁后请重新设置手势密码。':'此密码设置较早、没有恢复码。只能清空全部记录后重置密码。')+'</div>';
+  if(hasRec)html+='<div class="field"><label>恢复码（8 位字母数字，可带横线）</label><input id="fg-code" maxlength="12" autocapitalize="characters" placeholder="例如 AB3K7M9Q"></div>';
+  html+='<div class="sheet-foot">'+(hasRec?'<button class="btn-primary" id="fg-ok">用恢复码解锁</button>':'')+
+    '<button class="btn-ghost warn" id="fg-wipe" style="color:var(--warn-ink)">清空全部记录并重置</button></div>';
+  openSheet(html);
+  if(hasRec)document.getElementById('fg-ok').onclick=function(){
+    var v=document.getElementById('fg-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    var want=String(state.recovery||'').replace(/[^A-Z0-9]/g,'');
+    if(!v||v!==want){toast('恢复码不正确');return}
+    state.pin='';save();closeSheet();hideLock();renderMe();refreshAll();toast('恢复码正确，已解锁；如需上锁请到「我的」重新设置');
+  };
+  document.getElementById('fg-wipe').onclick=function(){
+    if(!confirm('将清空全部记录、日记、冲动与设置，且不可恢复。确定继续？'))return;
+    if(!confirm('再次确认：真的要清空所有数据并重置密码吗？'))return;
+    clearAllRecords();closeSheet();hideLock();applyTheme();applyIcons();refreshAll();toast('已清空记录并重置密码');
+  };
+}
+function effectiveDark(){
+  if(state.theme==='dark')return true;
+  if(state.theme==='light')return false;
+  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
 function applyTheme(){
-  if(state.theme==='dark')document.documentElement.dataset.theme='dark';
+  var dark=effectiveDark();
+  if(dark)document.documentElement.dataset.theme='dark';
   else delete document.documentElement.dataset.theme;
   var mt=document.querySelector('meta[name="theme-color"]');
-  if(mt)mt.setAttribute('content',state.theme==='dark'?'#101b18':'#eef4f0');
-  try{if(window.QingxinNative&&window.QingxinNative.setDark)window.QingxinNative.setDark(state.theme==='dark')}catch(e){}
+  if(mt)mt.setAttribute('content',dark?'#101b18':'#eef4f0');
+  try{if(window.QingxinNative&&window.QingxinNative.setDark)window.QingxinNative.setDark(dark)}catch(e){}
 }
+if(window.matchMedia){
+  var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+  var onSystemTheme=function(){if(state.theme==='system')applyTheme()};
+  if(mqDark.addEventListener)mqDark.addEventListener('change',onSystemTheme);
+  else if(mqDark.addListener)mqDark.addListener(onSystemTheme);
+}
+function openThemeSheet(){
+  var opts=[['system','跟随系统','随手机深浅色自动切换'],['light','浅色','白天清爽通透'],['dark','深色','夜间更柔和']];
+  var html='<div class="sheet-bar"></div><h3>外观</h3><div class="sub">选择浅色、深色，或跟随手机系统</div>';
+  opts.forEach(function(o){
+    var on=state.theme===o[0];
+    html+='<button class="plan-pick" data-theme="'+o[0]+'" style="margin-bottom:8px;'+(on?'border-color:var(--accent2);background:var(--accent-soft);':'')+'"><b>'+o[1]+(on?' ✓':'')+'</b><br>'+o[2]+'</button>';
+  });
+  html+='<div class="sheet-foot"><button class="btn-primary" id="theme-done">完成</button></div>';
+  openSheet(html);
+  var bs=document.querySelectorAll('#sheet [data-theme]');
+  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+    state.theme=this.dataset.theme;save();applyTheme();renderMe();openThemeSheet();
+  };
+  document.getElementById('theme-done').onclick=closeSheet;
+}
+function applySecure(){
+  try{if(window.QingxinNative&&window.QingxinNative.setSecure)window.QingxinNative.setSecure(!state.allowShot)}catch(e){}
+}
+function syncReminder(){
+  try{
+    if(!window.QingxinNative||!window.QingxinNative.setReminder)return;
+    var t=state.remindTime.split(':'),h=parseInt(t[0],10)||20,m=parseInt(t[1],10)||0;
+    var d=insightData(),txt='今天还没记录，花 3 秒打个卡吧';
+    if(d.hot&&d.grid[d.hot[0]][d.hot[1]]>=2)txt+='；往常 '+WEEK_NAMES[d.hot[0]]+'·'+SLOT_NAMES[d.hot[1]]+' 容易起念，提前留个出口';
+    window.QingxinNative.setReminder(!!state.remind,h,m,txt);
+  }catch(e){}
+}
+function openRemindTimeSheet(){
+  var presets=['08:00','12:00','20:00','21:00','22:00'];
+  var html='<div class="sheet-bar"></div><h3>提醒时间</h3><div class="sub">每天在设定时间发一条本地通知；不联网、不上传，通知里不会出现敏感字样</div>'+
+    '<div class="today-tags" style="padding:0 0 10px">'+presets.map(function(t){return '<button class="tag'+(state.remindTime===t?' on':'')+'" data-rt="'+t+'">'+t+'</button>'}).join('')+'</div>'+
+    '<div class="field"><label>自定义时间</label><input id="remind-time-input" type="time" value="'+esc(state.remindTime)+'"></div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="rt-cancel">取消</button><button class="btn-primary" id="rt-save">保存</button></div>';
+  openSheet(html);
+  var tags=document.querySelectorAll('#sheet [data-rt]');
+  for(var i=0;i<tags.length;i++)tags[i].onclick=function(){document.getElementById('remind-time-input').value=this.dataset.rt;for(var j=0;j<tags.length;j++)tags[j].classList.remove('on');this.classList.add('on')};
+  document.getElementById('rt-cancel').onclick=closeSheet;
+  document.getElementById('rt-save').onclick=function(){
+    var v=document.getElementById('remind-time-input').value;
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')){toast('请选择有效时间');return}
+    state.remindTime=v;state.remind=true;save();syncReminder();closeSheet();renderMe();renderHome();toast('每天 '+v+' 提醒已开启');
+  };
+}
+function syncWidget(){
+  try{
+    if(window.QingxinNative&&window.QingxinNative.updateWidget){
+      window.QingxinNative.updateWidget(streakDays(),qingxinValue(),dayRecord(dkey(new Date()))?1:0);
+    }
+  }catch(e){}
+}
+function checkLaunchAction(){
+  try{
+    if(window.QingxinNative&&window.QingxinNative.getLaunchAction){
+      var a=window.QingxinNative.getLaunchAction();
+      if(a==='sos')setTimeout(openUrgentSheet,320);
+    }
+  }catch(e){}
+}
+window.__qxAction=function(a){if(a==='sos')openUrgentSheet()};
 function iconParts(s){
   var m=s.match(/^<svg[^>]*style="([^"]*)"[^>]*>([\s\S]*)<\/svg>$/);
   return m?{style:m[1],body:m[2]}:{style:'',body:s};
@@ -3108,24 +3977,39 @@ window.addEventListener('resize',function(){
 var seg=document.getElementById('stat-seg');
 for(var s=0;s<seg.children.length;s++)seg.children[s].onclick=function(){statView=this.dataset.v;renderStats()};
 var mtabs=document.getElementById('mind-tabs');
-for(var m=0;m<mtabs.children.length;m++)mtabs.children[m].onclick=function(){mindTab=this.dataset.v;renderMind()};
+for(var m=0;m<mtabs.children.length;m++)mtabs.children[m].onclick=function(){
+  var next=this.dataset.v;
+  if(mindTab==='breath'&&next!=='breath'&&breathRun)stopBreath(true);
+  if(next!=='audio')stopAudio();
+  mindTab=next;renderMind();
+};
+document.getElementById('badges').onclick=openAchSheet;
 document.getElementById('row-items').onclick=openItemsSheet;
 document.getElementById('row-plans').onclick=function(){openPlansSheet()};
 document.getElementById('row-icons').onclick=function(){openIconSheet()};
 document.getElementById('sw-lock').onclick=function(){if(state.pin)showLock('close');else showLock('setup')};
-document.getElementById('sw-dark').onclick=function(){state.theme=state.theme==='dark'?'light':'dark';save();applyTheme();renderMe()};
-document.getElementById('row-export').onclick=exportData;
+document.getElementById('row-theme').onclick=openThemeSheet;
+document.getElementById('sw-bio').onclick=function(){
+  if(!state.pin){toast('请先开启手势密码锁');return}
+  state.bio=!state.bio;save();renderMe();toast(state.bio?'已开启指纹解锁':'已关闭指纹解锁');
+};
+document.getElementById('sw-shot').onclick=function(){
+  state.allowShot=!state.allowShot;save();applySecure();renderMe();
+  toast(state.allowShot?'已允许截屏与最近任务预览':'已禁止截屏、录屏与最近任务预览');
+};
+document.getElementById('row-recovery').onclick=function(){showRecovery('view')};
+document.getElementById('row-remind-time').onclick=openRemindTimeSheet;
+document.getElementById('lock-bio').onclick=triggerBio;
+document.getElementById('lock-forgot').onclick=openForgotSheet;
+document.getElementById('row-export').onclick=openExportSheet;
 document.getElementById('row-import').onclick=importData;
 document.getElementById('row-csv').onclick=exportCSV;
 document.getElementById('row-snapshot').onclick=restoreSnapshot;
 document.getElementById('row-goal').onclick=openGoalSheet;
 document.getElementById('btn-goal').onclick=openGoalSheet;
 document.getElementById('sw-remind').onclick=function(){
-  state.remind=!state.remind;save();renderMe();renderHome();
-  if(state.remind&&'Notification' in window&&Notification.permission==='default'){
-    try{Notification.requestPermission()}catch(e){}
-  }
-  toast(state.remind?'已开启每日提醒':'已关闭每日提醒');
+  state.remind=!state.remind;save();syncReminder();renderMe();renderHome();
+  toast(state.remind?('已开启每日提醒（每天 '+state.remindTime+'）'):'已关闭每日提醒');
 };
 document.getElementById('sw-privacy').onclick=function(){
   var on=document.body.classList.toggle('privacy');
@@ -3158,14 +4042,13 @@ document.getElementById('row-clear').onclick=function(){
   state.iconSet='seal';save();applyIcons();refreshAll();toast('已清空');
 };
 document.getElementById('mask').onclick=closeSheet;
-document.getElementById('lock-forgot').onclick=function(){
-  if(!confirm('忘记密码时可重置密码，已有记录会完整保留。确定重置？'))return;
-  state.pin='';save();hideLock();renderMe();toast('密码已重置，记录已保留');
-};
+
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
 window.closeSheet=closeSheet;
 var verEl=document.getElementById('app-ver');if(verEl)verEl.textContent='v'+APP_VERSION;
-buildKeypad();applyTheme();applyIcons();refreshAll();
+buildKeypad();applyTheme();applySecure();applyIcons();
+if(state.pin&&!state.recovery){state.recovery=genRecovery();save()}
+refreshAll();syncReminder();checkLaunchAction();
 if(state.pin)showLock('verify');
 })();
 </script>

@@ -2,20 +2,24 @@ package com.qingxinji.app;
 
 import android.app.Activity;
 import android.content.ContentValues;
+import android.content.DialogInterface;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.pm.PackageManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
-import android.view.WindowManager;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -31,25 +35,31 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executor;
 
 /**
  * 清心记 Android 壳。
  * 仅使用 Android 平台 API（不依赖 AndroidX / Kotlin），降低不同厂商 ROM 的启动风险。
+ * 注意：刻意不声明 INTERNET 权限，应用完全离线。
  */
 public class MainActivity extends Activity {
 
     private static final String TAG = "QingxinJi";
     private static final int REQ_FILE = 1001;
+    private static final int REQ_NOTIF = 1002;
+    private static final String PERM_NOTIF = "android.permission.POST_NOTIFICATIONS";
     private static final int COLOR_LIGHT_BG = 0xFFEEF4F0;
     private static final int COLOR_DARK_BG = 0xFF101B18;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private String launchAction = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try {
+            launchAction = actionFrom(getIntent());
             boot();
         } catch (Throwable t) {
             Log.e(TAG, "boot failed", t);
@@ -57,7 +67,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static String actionFrom(Intent intent) {
+        if (intent == null) return "";
+        String a = intent.getStringExtra("qx_action");
+        return "sos".equals(a) ? "sos" : "";
+    }
+
+    private void runJs(final String js) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                try {
+                    webView.evaluateJavascript(js, null);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
     private void boot() {
+        // 默认禁止截屏 / 录屏 / 最近任务预览，页面加载后会按用户设置（允许截屏）放开
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+
         webView = new WebView(this);
         setContentView(webView);
 
@@ -107,6 +137,12 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
+        try {
+            ReminderScheduler.ensureChannel(this);
+        } catch (Exception e) {
+            Log.e(TAG, "channel failed", e);
+        }
 
         webView.loadUrl("file:///android_asset/index.html");
     }
@@ -185,6 +221,115 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** 禁止（默认）或允许截屏 / 录屏 / 最近任务缩略图 */
+        @JavascriptInterface
+        public void setSecure(final boolean secure) {
+            runOnUiThread(() -> {
+                try {
+                    if (secure) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                } catch (Exception e) {
+                    Log.e(TAG, "setSecure failed", e);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasBiometric() {
+            try {
+                if (Build.VERSION.SDK_INT < 28) return false;
+                PackageManager pm = getPackageManager();
+                return pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+                        || pm.hasSystemFeature(PackageManager.FEATURE_FACE);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void authenticate() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 28 || webView == null) {
+                    runJs("window.__qxBioFail&&window.__qxBioFail()");
+                    return;
+                }
+                try {
+                    final Executor ex = getMainExecutor();
+                    BiometricPrompt bp = new BiometricPrompt.Builder(MainActivity.this)
+                            .setTitle("指纹解锁")
+                            .setSubtitle("验证后进入清心记")
+                            .setNegativeButton("使用密码", ex, new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    runJs("window.__qxBioFail&&window.__qxBioFail()");
+                                }
+                            })
+                            .build();
+                    bp.authenticate(new CancellationSignal(), ex, new BiometricPrompt.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                            runJs("window.__qxBioOk&&window.__qxBioOk()");
+                        }
+
+                        @Override
+                        public void onAuthenticationError(int errorCode, CharSequence errString) {
+                            runJs("window.__qxBioFail&&window.__qxBioFail()");
+                        }
+
+                        @Override
+                        public void onAuthenticationFailed() {
+                            runJs("window.__qxBioFail&&window.__qxBioFail()");
+                        }
+                    });
+                } catch (Exception e) {
+                    Log.e(TAG, "biometric failed", e);
+                    runJs("window.__qxBioFail&&window.__qxBioFail()");
+                }
+            });
+        }
+
+        /** 每日本地通知：enabled=false 取消；否则按 hour:minute 每日提醒 */
+        @JavascriptInterface
+        public void setReminder(final boolean enabled, final int hour, final int minute, final String text) {
+            runOnUiThread(() -> {
+                try {
+                    if (!enabled) {
+                        ReminderScheduler.cancel(MainActivity.this);
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(PERM_NOTIF) != PackageManager.PERMISSION_GRANTED) {
+                        try {
+                            requestPermissions(new String[]{PERM_NOTIF}, REQ_NOTIF);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    ReminderScheduler.schedule(MainActivity.this, hour, minute, text);
+                } catch (Exception e) {
+                    Log.e(TAG, "setReminder failed", e);
+                }
+            });
+        }
+
+        /** 首页数据同步给桌面小组件 */
+        @JavascriptInterface
+        public void updateWidget(final int days, final int score, final int recorded) {
+            runOnUiThread(() -> {
+                try {
+                    StreakWidget.update(MainActivity.this, days, score, recorded);
+                } catch (Exception e) {
+                    Log.e(TAG, "updateWidget failed", e);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getLaunchAction() {
+            String a = launchAction;
+            launchAction = "";
+            return a == null ? "" : a;
+        }
+
         @JavascriptInterface
         public boolean saveFile(String name, String content) {
             try {
@@ -192,33 +337,8 @@ public class MainActivity extends Activity {
                         : name.replaceAll("[^\\w\\u4e00-\\u9fa5.\\-]", "_");
                 byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
                 String mime = safe.endsWith(".csv") ? "text/csv" : "application/json";
-                String where;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ContentValues cv = new ContentValues();
-                    cv.put(MediaStore.Downloads.DISPLAY_NAME, safe);
-                    cv.put(MediaStore.Downloads.MIME_TYPE, mime);
-                    cv.put(MediaStore.Downloads.RELATIVE_PATH,
-                            Environment.DIRECTORY_DOWNLOADS + "/清心记");
-                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                    if (uri == null) return false;
-                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
-                        os.write(bytes);
-                    }
-                    where = "下载/清心记/" + safe;
-                } else {
-                    // Android 8.x：写入应用专属下载目录，无需存储权限
-                    File base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-                    if (base == null) return false;
-                    File dir = new File(base, "清心记");
-                    if (!dir.exists() && !dir.mkdirs()) return false;
-                    File f = new File(dir, safe);
-                    try (FileOutputStream fos = new FileOutputStream(f)) {
-                        fos.write(bytes);
-                    }
-                    MediaScannerConnection.scanFile(MainActivity.this,
-                            new String[]{f.getAbsolutePath()}, null, null);
-                    where = f.getAbsolutePath();
-                }
+                String where = writeToDownloads(safe, bytes, mime);
+                if (where == null) return false;
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
                         "已保存：" + where, Toast.LENGTH_LONG).show());
                 return true;
@@ -227,6 +347,55 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+
+        /** 保存 PNG 长图（base64，不含 data: 前缀） */
+        @JavascriptInterface
+        public boolean saveImage(String name, String base64) {
+            try {
+                String safe = name == null ? "review.png"
+                        : name.replaceAll("[^\\w\\u4e00-\\u9fa5.\\-]", "_");
+                if (!safe.endsWith(".png")) safe = safe + ".png";
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String where = writeToDownloads(safe, bytes, "image/png");
+                if (where == null) return false;
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "已保存：" + where, Toast.LENGTH_LONG).show());
+                return true;
+            } catch (Exception e) {
+                Log.e(TAG, "saveImage failed", e);
+                return false;
+            }
+        }
+    }
+
+    private String writeToDownloads(String safe, byte[] bytes, String mime) throws Exception {
+        String where;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+            cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+            cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/清心记");
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) return null;
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                os.write(bytes);
+            }
+            where = "下载/清心记/" + safe;
+        } else {
+            // Android 8.x：写入应用专属下载目录，无需存储权限
+            File base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (base == null) return null;
+            File dir = new File(base, "清心记");
+            if (!dir.exists() && !dir.mkdirs()) return null;
+            File f = new File(dir, safe);
+            try (FileOutputStream fos = new FileOutputStream(f)) {
+                fos.write(bytes);
+            }
+            MediaScannerConnection.scanFile(MainActivity.this,
+                    new String[]{f.getAbsolutePath()}, null, null);
+            where = f.getAbsolutePath();
+        }
+        return where;
     }
 
     @Override
@@ -239,6 +408,28 @@ public class MainActivity extends Activity {
         }
         filePathCallback.onReceiveValue(result);
         filePathCallback = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIF && grantResults != null && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            try {
+                ReminderScheduler.rescheduleFromPrefs(this);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if ("sos".equals(actionFrom(intent))) {
+            launchAction = "sos";
+            runJs("window.__qxAction&&window.__qxAction('sos')");
+        }
     }
 
     @Override
