@@ -1217,8 +1217,9 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 .top-pill.show:active{transform:translate(-50%,0) scale(.94);transition-duration:.12s,.12s}
 
 /* 3) 页面转场：旧页立即隐藏，新页平滑滑入，避免双页半透明重影（卡片错峰入场仅首次启动播放一次） */
-.page{opacity:1;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1)}
-.page.active{opacity:1;visibility:visible}
+/* 用 opacity 隐藏而非 visibility：子元素若显式 visibility:visible（如 .dd-clear.on）不会穿透显示 */
+.page{opacity:0;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity 0s}
+.page.active{opacity:1}
 .page.from-left{transform:translateX(-20px)}
 .page.left{transform:translateX(-20px)}
 .page.enter>*{animation:qxRise .5s cubic-bezier(.2,.8,.2,1) both}
@@ -1609,7 +1610,7 @@ html[data-bigfont] .sub-title h2{font-size:21px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.3.6';
+var APP_VERSION='1.3.7';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
