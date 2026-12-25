@@ -1,18 +1,26 @@
 # 清心记
 
-无广告、完全离线、数据只留在本机的自我记录与修心工具。
+> 无广告 · 完全离线 · 数据只留在本机的自我记录与修心工具
 
-- **网页版**：直接用浏览器打开 `app/src/main/assets/index.html`，零外链、零依赖，也可「添加到主屏幕」当 App 用。
-- **安卓版**：原生 WebView 壳打包，不申请网络权限，安装即用。
+## 下载
+
+| 形态 | 获取方式 |
+|---|---|
+| 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
+| 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
+
+当前版本：**v1.0.8**（`versionCode 9`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.0.8）**：存储键已从 `zhengqi_pure_v1` 更名为 `qingxinji_v1`，新版不再读取旧键。从旧版升级前请先到「我的 → 导出备份」保存 JSON，安装新版后再「导入恢复 → 覆盖全部」；记录项、目标、预案等都会一并恢复。
 
 ## 主要功能
 
 | 模块 | 内容 |
 |---|---|
-| 首页 | 清心值水球、连续天数、目标进度、每日提醒、隐私遮挡、冲动急救 |
+| 首页 | 清心值水球、连续天数、目标进度、每日提醒、隐私遮挡、冲动急救（冲动冲浪 10 分钟，不计入破戒） |
 | 记录 | 月度热力日历（默认展开；上滑时自动收缩并吸顶为选中周的周条，滚回顶部再展开）+ 当日分组记录（持戒 / 生活）+ 诱因、心情、日记、时间线 |
 | 统计 | 周/月/年趋势、连续纪录演变曲线、项目分布、高危时段热力图、Top 诱因 |
-| 修心 | 修心短文、名言、实时合成白噪音与定时停止；附属板块「凯格尔训练」 |
+| 修心 | 修心短文、名言警句、实时合成白噪音与定时停止；附属板块「凯格尔训练」 |
 | 我的 | 目标、提醒、自定义记录项与分值、事前预案 If-Then、4 套图标风格、深浅色、手势密码、JSON/CSV 导入导出、自动快照 |
 
 ### 凯格尔训练（附属板块）
@@ -25,27 +33,28 @@
 - 训练中保持屏幕常亮；暂停、继续、重置；附带动作要点与医疗免责声明
 - 参考开源项目：`wowayou/tigang-companion`、`ddrmv/kegel-foss`、`dorneriya/kegel-guide`
 
-设计上只记录**一天几次**，不记录具体时间点。记录方式分三类：**自慰、房事、遗精**按次数记（0–99）；**运动、症状**选标签（可多选、可添加自定义标签，不记次数）；其余项为勾选记录。破戒项重置连续天数，「欲望来袭」与「遗精」不重置。所有数据保存在浏览器/应用的 `localStorage`（键名 `zhengqi_pure_v1`，兼容旧版备份导入）。
+设计上只记录**一天几次**，不记录具体时间点。记录方式分三类：**自慰、房事、遗精**按次数记（0–99）；**运动、症状**选标签（可多选、可添加自定义标签，不记次数）；其余项为勾选记录。破戒项重置连续天数，「欲望来袭」与「遗精」不重置。连续天数与「最佳连续」同一套规则：允许偶尔漏记 1 天，连续漏记 2 天或出现破戒即重新计数。
 
-## 隐私
+## 数据与隐私
 
-- AndroidManifest **不声明 `INTERNET` 权限**，应用无法联网；仅申请 `VIBRATE` 普通权限用于凯格尔训练的震动提示（不弹授权框）。
-- HTML 内**零外链**，无统计、无广告、无 CDN。
-- `android:allowBackup="false"`，数据不参与系统云备份。
-- 导出文件默认保存到「下载/清心记」，导入通过系统文件选择器，不经过第三方服务。
+- 所有数据保存在浏览器 / 应用的 `localStorage`：主数据键 `qingxinji_v1`，自动快照键 `qingxinji_snapshot_v1`（每次保存前留一份上一次的数据，可在「我的 → 自动快照恢复」找回）。
+- AndroidManifest **不声明 `INTERNET` 权限**，应用无法联网；仅申请 `VIBRATE` 普通权限用于震动提示（不弹授权框）。
+- HTML 内**零外链**，无统计、无广告、无 CDN；静心音频与提示音全部由 `Web Audio` 实时合成。
+- `android:allowBackup="false"`，数据不参与系统云备份；导出文件保存到「下载/清心记」，导入走系统文件选择器，不经过第三方服务。
+- **卸载应用或清除浏览器站点数据会丢失全部记录**，请定期在「我的 → 导出备份」导出 JSON（并可「导出 CSV 表格」用 Excel 分析）。
 
-## 编译 APK
+## 构建 APK
 
-环境：JDK 17+、Android SDK Platform 35 + Build-Tools 35.0.0、Gradle 8.11.1。
+环境：JDK 17+、Android SDK Platform 35 + Build-Tools 35.0.0、Gradle 8.11.1（仓库自带 wrapper）。
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew assembleRelease
 ```
 
-产物：`app/build/outputs/apk/release/app-release.apk`（配置签名密钥时为正式签名包，否则为 debug 签名包）。
+产物：`app/build/outputs/apk/release/app-release.apk`。
 
-使用自有签名密钥：
+使用自有签名密钥（推荐，保证以后能覆盖升级）：
 
 ```bash
 export QXJ_KEYSTORE=/absolute/path/to/release.jks
@@ -55,16 +64,73 @@ export QXJ_KEY_PASS='...'
 ./gradlew assembleRelease
 ```
 
-签名密钥库不纳入版本控制，请自行保管；更换签名密钥会导致无法覆盖安装旧版本。
+未设置 `QXJ_KEYSTORE` 时回退为 debug 签名。debug 签名只适合自测：**换一台机器构建出的 debug 包签名不同，无法覆盖安装**，只能卸载重装（会丢本机数据，需先导出备份）。
+
+首次生成正式签名密钥：
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias qingxinji \
+  -keyalg RSA -keysize 2048 -validity 10000 \
+  -storepass '<你的密码>' -keypass '<你的密码>' -dname "CN=QingxinJi"
+```
+
+签名密钥库不纳入版本控制（`.gitignore` 已忽略 `*.jks` / `*.keystore`），请自行异地备份；**丢失密钥 = 以后无法覆盖升级**。
+
+## 发布流程
+
+版本号只在 `app/build.gradle` 的 `versionName` / `versionCode` 里定义一次；`index.html` 的 `APP_VERSION`、`README.md` 与 `CHANGELOG.md` 必须与之一致，由检查脚本强制校验。
+
+1. 改版本：`app/build.gradle`（`versionCode` +1、`versionName` 新版本）、`index.html`（`APP_VERSION`）、`README.md`（当前版本）、`CHANGELOG.md`（顶部新增 `## vX.Y.Z` 段落）。
+2. 跑检查：`node scripts/check.mjs`（零依赖；校验版本一致性、无外链、无旧键名、无 `INTERNET` 权限、内联脚本语法等）。
+3. 提交并打标签：
+   ```bash
+   git add -A && git commit -m "release: vX.Y.Z"
+   git tag vX.Y.Z && git push origin main --tags
+   ```
+4. 推送标签后，GitHub Actions 的 [Release APK](.github/workflows/release.yml) 工作流会自动：跑检查 → 构建 `assembleRelease` → 产物命名为 `qingxinji-vX.Y.Z.apk` 并生成 `.sha256` → 取 `CHANGELOG.md` 对应段落作为说明创建 GitHub Release。
+5. 到 Actions 页面确认工作流通过，再到 Releases 核对说明与 `sha256`。
+
+**签名密钥配置（一次性）**：仓库 `Settings → Secrets and variables → Actions` 添加以下 Repository secrets，发布用的 APK 才会用正式签名。缺少 `QXJ_KEYSTORE_B64` 时，打标签发布会直接失败（避免产出无法覆盖安装的 debug 签名 Release）。
+
+| Secret | 内容 |
+|---|---|
+| `QXJ_KEYSTORE_B64` | `base64 -w0 release.jks` 的输出（macOS：`base64 -i release.jks`） |
+| `QXJ_STORE_PASS` | 密钥库密码 |
+| `QXJ_KEY_ALIAS` | 密钥别名，如 `qingxinji` |
+| `QXJ_KEY_PASS` | 密钥密码 |
+
+只用 `workflow_dispatch` 手动触发、不打标签时，工作流只上传 Actions artifact，不创建 Release，可用于构建验证。
+
+### 手动发布（不用 Actions 时）
+
+```bash
+./gradlew assembleRelease
+mkdir -p dist
+cp app/build/outputs/apk/release/app-release.apk dist/qingxinji-vX.Y.Z.apk
+sha256sum dist/qingxinji-vX.Y.Z.apk > dist/qingxinji-vX.Y.Z.apk.sha256
+# 用 GitHub 网页 Releases → Draft a new release，选择标签 vX.Y.Z，粘贴 CHANGELOG 段落并上传 dist 下两个文件
+```
 
 ## 目录结构
 
 ```
-app/src/main/assets/index.html       # 完整单文件应用（网页版即此文件）
-app/src/main/java/.../MainActivity.java  # 原生壳：文件导入、导出、状态栏、返回键
-app/src/main/AndroidManifest.xml
-app/src/main/res/                    # 应用名、自适应图标、主题
+app/src/main/assets/index.html          # 完整单文件应用（网页版即此文件，含全部样式与脚本）
+app/src/main/java/com/qingxinji/app/MainActivity.java  # 原生壳：文件导入/导出、状态栏、返回键、震动、常亮
+app/src/main/AndroidManifest.xml        # 权限声明（仅 VIBRATE）
+app/src/main/res/                       # 应用名、自适应图标、主题
+app/build.gradle                        # versionName / versionCode 与签名配置
+scripts/check.mjs                       # 发布前检查（node scripts/check.mjs）
+CHANGELOG.md                            # 版本记录（GitHub Release 说明来源）
+.github/workflows/release.yml           # 打标签自动构建并发布 APK
 ```
+
+## 常见问题
+
+- **换手机怎么迁数据？** 旧机「我的 → 导出备份」得到 JSON → 把文件存到聊天或网盘 → 新机安装后「我的 → 导入恢复 → 覆盖全部」。
+- **导入时选「合并补充」还是「覆盖全部」？** 合并只补充本机没有的日期记录、去重追加冲动记录；覆盖会用备份整体替换当前数据。
+- **忘记手势密码？** 开锁页可重置密码，已有记录保留（手势密码只防旁人随手翻看，不是数据加密）。
+- **网页版和安卓版数据互通吗？** 不互通，各存各自的 `localStorage`；需要时用导出 / 导入迁移。
+- **为什么完全没网？** 这是设计目标：APK 不申请 `INTERNET` 权限，从系统层面保证应用无法联网。
 
 ## 许可
 
