@@ -52,7 +52,12 @@ ok(html.includes("localStorage.getItem('qingxinji_v1')"), '头部内联主题脚
 ok(!/zhengqi_pure/.test(html), 'index.html 中无 zhengqi_pure 旧键残留');
 
 section('离线与隐私');
-ok(!/\bhttps?:\/\//i.test(html), 'index.html 内无任何 http(s) 外链');
+// 「关于」里的项目开源地址是唯一允许的外链，其余位置不得出现 http(s)
+const htmlNoProjLink = html.replace(
+  /<a\b[^>]*href="https:\/\/github\.com\/qqq80\/qingxinji"[^>]*>[^<]*<\/a>/g, ''
+);
+ok(/\bhttps:\/\/github\.com\/qqq80\/qingxinji\b/.test(html), 'index.html「关于」包含项目开源地址');
+ok(!/\bhttps?:\/\//i.test(htmlNoProjLink), 'index.html 除项目地址外无任何 http(s) 外链');
 ok(!/<script[^>]+\bsrc\s*=/i.test(html), 'index.html 无外部脚本');
 ok(!/<link\b/i.test(html), 'index.html 无 <link> 外链资源');
 ok(!/@import/i.test(html), 'index.html 无 CSS @import');

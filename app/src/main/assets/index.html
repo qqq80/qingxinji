@@ -1194,35 +1194,14 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 
 
 /* ===================== v1.3.1 · 动效与交互（Miuix 动效语言） ===================== */
-/* 1) 底部导航：活动胶囊滑动指示器 + 上滑收缩为圆球 */
-.tabbar{
-  overflow:hidden;
-  transition:left .42s cubic-bezier(.3,1.28,.45,1),right .42s cubic-bezier(.3,1.28,.45,1),
-    bottom .42s cubic-bezier(.3,1.28,.45,1),height .42s cubic-bezier(.3,1.28,.45,1),
-    border-radius .42s cubic-bezier(.3,1.28,.45,1),padding .42s cubic-bezier(.3,1.28,.45,1),
-    background .3s ease,box-shadow .3s ease;
-}
+/* 1) 底部导航：活动胶囊滑动指示器（上滑不收缩，常驻悬浮胶囊） */
+.tabbar{overflow:hidden}
 .tab-ind{position:absolute;top:8px;left:6px;width:0;height:46px;border-radius:23px;background:var(--accent-soft);z-index:0;pointer-events:none;opacity:0;transition:left .42s cubic-bezier(.3,1.25,.45,1),width .42s cubic-bezier(.3,1.25,.45,1),opacity .2s ease}
 .tab{position:relative;z-index:1;background:transparent!important}
 .tab.active{background:transparent!important}
 .tab .ripple{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .tab.active svg{animation:tabPop .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes tabPop{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
-.tabbar.dock-mini{
-  left:calc(50% - 28px);right:calc(50% - 28px);height:56px;padding:0;
-  bottom:calc(14px + env(safe-area-inset-bottom));border-radius:28px;
-  background:color-mix(in srgb,var(--card) 82%,transparent);
-  box-shadow:0 12px 30px rgba(16,20,26,.20),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);
-}
-[data-theme="dark"] .tabbar.dock-mini{box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.07)}
-.tabbar.dock-mini .tab-ind{opacity:0}
-.tabbar.dock-mini .tab{opacity:0;pointer-events:none;transition:opacity .18s ease}
-.tabbar.dock-mini .tab.active{
-  position:absolute;inset:0;opacity:1;pointer-events:auto;
-  flex-direction:row;gap:0;font-size:0;letter-spacing:0;background:transparent!important;
-}
-.tabbar.dock-mini .tab.active svg{width:24px;height:24px;stroke-width:2;animation:dockPop .46s cubic-bezier(.34,1.56,.64,1)}
-@keyframes dockPop{0%{transform:scale(.7);opacity:.4}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 
 /* 2) 滚动后出现的玻璃胶囊标题 */
 .top-pill{
@@ -1318,6 +1297,9 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 @keyframes subIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .sub-body .list-card{margin-top:6px}
 .sub-body .about{margin-top:6px}
+.about .proj-addr{margin-top:10px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--line) 85%,transparent);font-size:var(--qx-fs-caption)}
+.about .proj-addr a{color:var(--accent-strong);font-weight:700;text-decoration:none;word-break:break-all}
+.about .proj-addr a:active{opacity:.6}
 .sub-note{margin:12px 4px 0;font-size:12px;line-height:1.75;color:var(--ink3)}
 html[data-bigfont] .sub-title h2{font-size:21px}
 @media (prefers-reduced-motion:reduce){
@@ -1593,6 +1575,7 @@ html[data-bigfont] .sub-title h2{font-size:21px}
           添加到桌面：手机浏览器菜单 →「添加到主屏幕」，即可像 App 一样全屏打开。<br>
           冲动记录与打卡分开保存，记一次冲动不会重置连续天数；成就按历史最佳连续解锁，破戒不清零。<br>
           清心值仅为自我记录的量化参考，不构成医疗或健康诊断。
+          <div class="proj-addr">项目开源地址：<a href="https://github.com/qqq80/qingxinji" target="_blank" rel="noopener">github.com/qqq80/qingxinji</a></div>
         </div>
       </div>
     </div>
@@ -1628,7 +1611,7 @@ html[data-bigfont] .sub-title h2{font-size:21px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.3.2';
+var APP_VERSION='1.3.3';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -4843,7 +4826,6 @@ function fadeSwap(el){
   clearTimeout(el._qxSwap);el._qxSwap=setTimeout(function(){el.classList.remove('swap-in')},320);
 }
 function onPageShown(prev,p,now){
-  if(dockBar)dockBar.classList.remove('dock-mini');
   if(now)now._qxLast=now.scrollTop;
   if(topPill)topPill.classList.remove('show');
   if(topPillT)topPillT.textContent=PAGE_TITLES[p]||'';
@@ -4854,13 +4836,6 @@ function handlePageScroll(pg){
   if(!pg||curPage!==pg.id.slice(5))return;
   var st=pg.scrollTop,last=pg._qxLast||0,dy=st-last;pg._qxLast=st;
   if(topPill)topPill.classList.toggle('show',st>120&&pg.id!=='page-record');
-  if(!dockBar)return;
-  if(document.getElementById('mask').classList.contains('show'))return;
-  if(st>140&&dy>4){
-    if(!dockBar.classList.contains('dock-mini'))dockBar.classList.add('dock-mini');
-  }else if(st<72||dy<-8){
-    if(dockBar.classList.contains('dock-mini'))dockBar.classList.remove('dock-mini');
-  }
 }
 (function(){
   var pgs=document.querySelectorAll('.page');
@@ -4929,12 +4904,7 @@ document.getElementById('sub-back').onclick=closeSub;
 /* 事件绑定 */
 var tabs=document.querySelectorAll('.tab');
 for(var ti=0;ti<tabs.length;ti++)tabs[ti].onclick=function(){
-  var p=this.dataset.p,bar=document.getElementById('tabbar');
-  if(bar&&bar.classList.contains('dock-mini')){
-    bar.classList.remove('dock-mini');
-    if(p===curPage)return;
-    switchPage(p);return;
-  }
+  var p=this.dataset.p;
   if(p===curPage){
     var pg=document.getElementById('page-'+curPage);
     if(pg&&pg.scrollTop>2)pg.scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});
@@ -5049,7 +5019,6 @@ document.getElementById('audio-timer').onchange=function(){if(activeAudio)setAud
 document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('.btn-primary,.btn-ghost,.btn-sos,.tab,.chip,.check-item,.play-btn,.cal-day');
   if(!t)return;
-  if(t.classList.contains('tab')&&document.getElementById('tabbar').classList.contains('dock-mini'))return;
   var r=t.getBoundingClientRect(),s=document.createElement('span');
   s.className='ripple';s.style.left=(e.clientX-r.left)+'px';s.style.top=(e.clientY-r.top)+'px';
   t.appendChild(s);setTimeout(function(){s.remove()},600);

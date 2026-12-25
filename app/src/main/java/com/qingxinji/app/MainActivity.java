@@ -117,8 +117,19 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                return !("file".equals(u.getScheme()) && u.getPath() != null
-                        && u.getPath().startsWith("/android_asset/"));
+                if ("file".equals(u.getScheme()) && u.getPath() != null
+                        && u.getPath().startsWith("/android_asset/")) {
+                    return false;
+                }
+                // 外部链接（如「关于」里的项目地址）交给系统浏览器打开
+                if ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "无法打开浏览器", Toast.LENGTH_SHORT).show();
+                    }
+                }
+                return true;
             }
         });
 
