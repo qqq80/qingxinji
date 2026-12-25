@@ -9,7 +9,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.0.8**（`versionCode 9`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.0.9**（`versionCode 10`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.0.9）**：只调整界面视觉（配色、字阶、圆角、触控热区）并修复统计月视图，数据结构与存储键不变，直接覆盖安装即可，记录不会丢。
 
 > **升级提示（v1.0.8）**：存储键已从 `zhengqi_pure_v1` 更名为 `qingxinji_v1`，新版不再读取旧键。从旧版升级前请先到「我的 → 导出备份」保存 JSON，安装新版后再「导入恢复 → 覆盖全部」；记录项、目标、预案等都会一并恢复。
 
