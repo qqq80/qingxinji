@@ -1,0 +1,137 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Check sources
+        run: node scripts/check.mjs
+
+      - name: Resolve version and verify tag
+        id: ver
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          if [ -z "${VERSION}" ]; then
+            echo "::error::无法从 app/build.gradle 读取 versionName"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "apk=qingxinji-v${VERSION}.apk" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF}" != "${GITHUB_REF#refs/tags/}" ]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            if [ "${TAG}" != "v${VERSION}" ]; then
+              echo "::error::标签 ${TAG} 与 build.gradle 的 versionName ${VERSION} 不一致"
+              exit 1
+            fi
+          fi
+          echo "版本 ${VERSION}，产物 qingxinji-v${VERSION}.apk"
+
+      - name: Prepare signing key
+        env:
+          QXJ_KEYSTORE_B64: ${{ secrets.QXJ_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${QXJ_KEYSTORE_B64:-}" ]; then
+            echo "${QXJ_KEYSTORE_B64}" | base64 -d > "${RUNNER_TEMP}/release.jks"
+            echo "QXJ_KEYSTORE=${RUNNER_TEMP}/release.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=release" >> "$GITHUB_ENV"
+            echo "使用正式签名密钥构建"
+          else
+            echo "SIGNED=debug" >> "$GITHUB_ENV"
+            echo "::warning::未配置 QXJ_KEYSTORE_B64，本次构建将回退为 debug 签名（不能用于打标签发布）"
+          fi
+
+      - name: Build release APK
+        env:
+          QXJ_STORE_PASS: ${{ secrets.QXJ_STORE_PASS }}
+          QXJ_KEY_ALIAS: ${{ secrets.QXJ_KEY_ALIAS }}
+          QXJ_KEY_PASS: ${{ secrets.QXJ_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Collect artifact
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/${{ steps.ver.outputs.apk }}"
+          cd dist
+          sha256sum "${{ steps.ver.outputs.apk }}" > "${{ steps.ver.outputs.apk }}.sha256"
+          cat "${{ steps.ver.outputs.apk }}.sha256"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qingxinji-v${{ steps.ver.outputs.version }}
+          path: dist/*
+
+      - name: Require real signing key for tag releases
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNED != 'release'
+        run: |
+          echo "::error::缺少 QXJ_KEYSTORE_B64，拒绝用 debug 签名发布 Release；本次产物仅保留在 Actions artifact。"
+          exit 1
+
+      - name: Write release notes from CHANGELOG
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VER: v${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const ver = process.env.VER;
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const out = [];
+            let on = false;
+            for (const line of lines) {
+              if (/^## /.test(line)) { on = line.trim() === "## " + ver; continue; }
+              if (on) out.push(line);
+            }
+            const body = out.join("\n").trim();
+            if (!body) { console.error("CHANGELOG.md 中找不到 " + ver); process.exit(1); }
+            fs.writeFileSync("release-notes.md", body + "\n");
+          '
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNED == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 清心记 ${{ github.ref_name }}
+          body_path: release-notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
