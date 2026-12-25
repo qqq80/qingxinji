@@ -694,6 +694,19 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .dd-add-item svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 /* 次数弹层 */
 .qty-title{display:flex;align-items:center;gap:9px;font-size:16px;margin:0 0 5px}
+/* 标签弹层（运动/症状） */
+.tag-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag-head h3{margin:0;font-size:17px}
+.tag-add-btn{font-size:12px;color:var(--accent);font-weight:600;padding:4px 2px;flex:none}
+.tag-grid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag-opt{font-size:12.5px;padding:8px 12px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--ink2);transition:all .16s}
+.tag-opt:active{transform:scale(.96)}
+.tag-opt.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;box-shadow:0 0 0 1px var(--accent) inset}
+.tag-add-row{display:flex;gap:8px;margin-top:10px}
+.tag-add-row input{flex:1;min-width:0;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px;outline:none}
+.tag-add-row input:focus{border-color:var(--accent)}
+.tag-add-row button{padding:0 15px;border-radius:9px;background:var(--accent);color:#fff;font-size:12px;font-weight:600}
+.dd-val{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qty-title .dd-ico{width:28px;height:28px}
 .qty-title .dd-ico svg{width:15px;height:15px}
 .qty-wrap{display:flex;align-items:center;justify-content:center;gap:26px;padding:16px 0 6px}
@@ -973,16 +986,24 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 var KEY='zhengqi_pure_v1',SNAP_KEY='zhengqi_pure_snapshot_v1';
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
-  {id:'keep',name:'持戒',score:6,bad:false},
-  {id:'break',name:'房事',score:-8,bad:true},
-  {id:'masturbate',name:'自慰',score:-6,bad:true},
-  {id:'urge',name:'欲望来袭',score:-1,bad:true},
-  {id:'good',name:'日行一善',score:2,bad:false},
-  {id:'sport',name:'运动',score:2,bad:false},
-  {id:'read',name:'阅读修心',score:2,bad:false},
-  {id:'sleep',name:'早睡',score:2,bad:false},
-  {id:'meditate',name:'静坐',score:2,bad:false}
+  {id:'keep',name:'持戒',score:6,bad:false,mode:'check'},
+  {id:'break',name:'房事',score:-8,bad:true,mode:'count'},
+  {id:'masturbate',name:'自慰',score:-6,bad:true,mode:'count'},
+  {id:'wetdream',name:'遗精',score:-2,bad:false,mode:'count'},
+  {id:'urge',name:'欲望来袭',score:-1,bad:true,mode:'check'},
+  {id:'good',name:'日行一善',score:2,bad:false,mode:'check'},
+  {id:'sport',name:'运动',score:2,bad:false,mode:'tags'},
+  {id:'symptom',name:'症状',score:-1,bad:false,mode:'tags'},
+  {id:'read',name:'阅读修心',score:2,bad:false,mode:'check'},
+  {id:'sleep',name:'早睡',score:2,bad:false,mode:'check'},
+  {id:'meditate',name:'静坐',score:2,bad:false,mode:'check'}
 ];
+var COUNT_IDS={break:1,masturbate:1,wetdream:1};
+var TAG_IDS={sport:1,symptom:1};
+var DEFAULT_TAG_POOLS={
+  sport:['行走','固肾功','跑步','俯卧撑','深蹲','PC','打球','手臂','胸','腹部','肩','背','腿'],
+  symptom:['头痛','腰酸','乏力','失眠']
+};
 var TRIGGERS=['看擦边','看色情','熬夜','独处','压力','无聊','情绪低落','刷手机','疲惫','酒后','周末空档','睡前'];
 var MOODS=['平静','充实','焦虑','低落','烦躁'];
 var KG_C=691.15;
@@ -1106,7 +1127,7 @@ var state=load();
 var curPage='home', calYear, calMonth, calView='month', statView='week', statItem='keep', mindTab='articles', quoteIdx=0, selDay='', calOpen=false;
 /* 记录项图标与配色（记录页分组行、次数弹层共用） */
 var WD_CN=['日','一','二','三','四','五','六'];
-var ITEM_META={keep:{c:'#2f8f7a'},break:{c:'#b79ee8'},masturbate:{c:'#e59a9a'},urge:{c:'#ef9b7c'},good:{c:'#e57f6b'},sport:{c:'#3f9a8a'},read:{c:'#6f9fc4'},sleep:{c:'#8f92dd'},meditate:{c:'#d8ae6a'}};
+var ITEM_META={keep:{c:'#2f8f7a'},break:{c:'#b79ee8'},masturbate:{c:'#e59a9a'},wetdream:{c:'#7c9fd6'},urge:{c:'#ef9b7c'},good:{c:'#e57f6b'},sport:{c:'#3f9a8a'},symptom:{c:'#c9a26b'},read:{c:'#6f9fc4'},sleep:{c:'#8f92dd'},meditate:{c:'#d8ae6a'}};
 var ITEM_PATHS={
   keep:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
   break:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -1117,6 +1138,8 @@ var ITEM_PATHS={
   read:'<path d="M2 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h7z"/>',
   sleep:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
   meditate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  wetdream:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  symptom:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
   _:'<circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/>'
 };
 var ITEM_FALLBACK_COLOR='#8ea8a2';
@@ -1135,15 +1158,39 @@ function pad(n){return n<10?'0'+n:''+n}
 function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function parseKey(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function shiftDay(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function defaultMode(id){
+  if(COUNT_IDS[id])return 'count';
+  if(TAG_IDS[id])return 'tags';
+  return 'check';
+}
+function normTagPools(src){
+  var out={};
+  Object.keys(DEFAULT_TAG_POOLS).forEach(function(id){
+    var list=(src&&Array.isArray(src[id]))?src[id]:[],seen={},arr=[];
+    list.concat(DEFAULT_TAG_POOLS[id]).forEach(function(t){
+      t=String(t==null?'':t).trim().slice(0,8);
+      if(t&&!seen[t]){seen[t]=1;arr.push(t)}
+    });
+    out[id]=arr.slice(0,40);
+  });
+  return out;
+}
 function normItems(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-  if(!list.some(function(it){return it&&it.id==='masturbate'})){
+  function ensure(id,afterId,item){
+    if(list.some(function(it){return it&&it.id===id}))return;
     var at=-1;
-    for(var i=0;i<list.length;i++)if(list[i]&&list[i].id==='break'){at=i;break}
-    var item={id:'masturbate',name:'自慰',score:-6,bad:true};
-    if(at>=0)list.splice(at+1,0,item);else list.unshift(item);
+    for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===afterId){at=i;break}
+    if(at>=0)list.splice(at+1,0,item);else if(afterId==='masturbate')list.unshift(item);else list.push(item);
   }
-  return list;
+  ensure('masturbate','break',{id:'masturbate',name:'自慰',score:-6,bad:true});
+  ensure('wetdream','masturbate',{id:'wetdream',name:'遗精',score:-2,bad:false});
+  ensure('symptom','sport',{id:'symptom',name:'症状',score:-1,bad:false});
+  return list.map(function(it){
+    if(!it||typeof it!=='object')return it;
+    it.mode=(it.mode==='count'||it.mode==='tags'||it.mode==='check')?it.mode:defaultMode(it.id);
+    return it;
+  });
 }
 function load(){
   try{
@@ -1153,6 +1200,7 @@ function load(){
       return {
         records:(o.records&&typeof o.records==='object')?o.records:{},
         items:normItems(o.items),
+        tags:normTagPools(o.tags),
         theme:o.theme==='dark'?'dark':'light',
         pin:(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))?o.pin:'',
         goal:(+o.goal>0)?Math.min(3650,Math.round(+o.goal)):30,
@@ -1165,7 +1213,7 @@ function load(){
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),theme:'light',pin:'',goal:30,remind:true,volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null)};
+  return {records:{},items:normItems(null),tags:normTagPools(null),theme:'light',pin:'',goal:30,remind:true,volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null)};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -1210,8 +1258,16 @@ function itemCount(r,id){
   var n=(r.counts&&+r.counts[id])||1;
   return Math.max(1,Math.min(99,Math.round(n)));
 }
+function itemTagsOf(r,id){
+  if(!r||!r.itemTags||!Array.isArray(r.itemTags[id]))return [];
+  return r.itemTags[id].filter(function(t){return typeof t==='string'&&t}).slice(0,20);
+}
 function itemLabel(r,id){
   var it=itemById(id),nm=it?it.name:id,n=itemCount(r,id);
+  if(it&&it.mode==='tags'){
+    var tg=itemTagsOf(r,id);
+    return tg.length?nm+'('+tg.join('、')+')':nm;
+  }
   return n>1?nm+'×'+n:nm;
 }
 function breakTotal(r){
@@ -1597,17 +1653,22 @@ function renderDayDetail(){
     '<span class="dd-seal'+(has?' on':'')+'">签</span></div>'+
     '<button class="dd-clear'+(has?' on':'')+'" id="dd-clear">删除签到</button></div>';
   var strict=[],life=[];
-  state.items.forEach(function(it){(it.bad||it.id==='keep')?strict.push(it):life.push(it)});
+  state.items.forEach(function(it){(it.bad||it.id==='keep'||it.id==='wetdream')?strict.push(it):life.push(it)});
   function rowsOf(list){
     return list.map(function(it){
-      var n=itemCount(r,it.id),val,vc='';
-      if(it.bad){
-        if(n>0){val=n+' 次';vc=' bad'}
-        else val=it.id==='urge'?'无':'0 次';
+      var n=itemCount(r,it.id),val,vc='',neg=it.bad||(Number(it.score)||0)<0;
+      if(it.mode==='tags'){
+        var tg=itemTagsOf(r,it.id);
+        if(tg.length){val=tg.length>2?tg.slice(0,2).join(' · ')+' +'+(tg.length-2):tg.join(' · ');vc=' on'}
+        else if(n>1){val=n+' 次';vc=' on'}
+        else if(n>0){val='已记录';vc=' on'}
+        else val='未记录';
+      }else if(it.mode==='count'){
+        if(n>0){val=n+' 次';vc=neg?' bad':' on'}
+        else val='0 次';
       }else{
         if(n<=0)val='未记录';
-        else if(n>1){val=n+' 次';vc=' on'}
-        else{val='已记录';vc=' on'}
+        else{val='已记录';vc=neg?' bad':' on'}
       }
       return '<button class="dd-row" data-id="'+esc(it.id)+'">'+itemIcon(it.id)+
         '<span class="dd-name">'+esc(itemDisplayName(it))+'</span>'+
@@ -1674,8 +1735,112 @@ function clearDay(k){
   if(!confirm('确定删除 '+k+' 这天的全部记录？'))return;
   delete state.records[k];save();refreshAll();toast('已删除 '+k+' 的记录');
 }
+function setItemFlag(k,id,on){
+  var old=state.records[k]||{};
+  var rec=JSON.parse(JSON.stringify(old));
+  var items=Array.isArray(rec.items)?rec.items.slice():[];
+  var at=items.indexOf(id);
+  if(on){if(at<0)items.push(id)}
+  else{
+    if(at>=0)items.splice(at,1);
+    if(rec.counts)delete rec.counts[id];
+    if(rec.itemTags)delete rec.itemTags[id];
+  }
+  rec.items=items;
+  if(rec.counts&&!Object.keys(rec.counts).length)delete rec.counts;
+  if(rec.itemTags&&!Object.keys(rec.itemTags).length)delete rec.itemTags;
+  if(!items.length&&!(rec.diary&&rec.diary.trim())&&!(rec.triggers&&rec.triggers.length)&&!rec.mood)delete state.records[k];
+  else state.records[k]=rec;
+  save();
+}
+function setItemTags(k,id,tags){
+  var clean=[],seen={};
+  (tags||[]).forEach(function(t){
+    t=String(t==null?'':t).trim().slice(0,8);
+    if(t&&!seen[t]&&clean.length<12){seen[t]=1;clean.push(t)}
+  });
+  var old=state.records[k]||{};
+  var rec=JSON.parse(JSON.stringify(old));
+  var items=Array.isArray(rec.items)?rec.items.slice():[];
+  var at=items.indexOf(id);
+  if(rec.counts)delete rec.counts[id];
+  if(clean.length){
+    if(at<0)items.push(id);
+    if(!rec.itemTags)rec.itemTags={};
+    rec.itemTags[id]=clean;
+  }else{
+    if(at>=0)items.splice(at,1);
+    if(rec.itemTags)delete rec.itemTags[id];
+  }
+  rec.items=items;
+  if(rec.counts&&!Object.keys(rec.counts).length)delete rec.counts;
+  if(rec.itemTags&&!Object.keys(rec.itemTags).length)delete rec.itemTags;
+  if(!items.length&&!(rec.diary&&rec.diary.trim())&&!(rec.triggers&&rec.triggers.length)&&!rec.mood)delete state.records[k];
+  else state.records[k]=rec;
+  save();
+}
+function openTagSheet(k,id){
+  var it=itemById(id);if(!it)return;
+  var chosen=itemTagsOf(dayRecord(k),id).slice();
+  var pool=(state.tags&&Array.isArray(state.tags[id])?state.tags[id]:[]).slice();
+  chosen.forEach(function(t){if(pool.indexOf(t)<0)pool.unshift(t)});
+  var html='<div class="sheet-bar"></div>'+
+    '<div class="tag-head"><h3>'+esc(itemDisplayName(it))+'</h3><button class="tag-add-btn" id="tag-add">添加标签</button></div>'+
+    '<div class="sub">'+k+' · 选择发生的标签，不记次数</div>'+
+    '<div class="tag-grid" id="tag-grid"></div>'+
+    '<div class="tag-add-row" id="tag-add-row" style="display:none">'+
+      '<input id="tag-new" maxlength="8" placeholder="输入新标签，最多 8 字">'+
+      '<button id="tag-new-ok">加</button></div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="tag-cancel">取消</button><button class="btn-primary" id="tag-save">确定</button></div>';
+  openSheet(html);
+  function renderGrid(){
+    var grid=document.getElementById('tag-grid');
+    grid.innerHTML=pool.length?pool.map(function(t){
+      return '<button class="tag-opt'+(chosen.indexOf(t)>=0?' on':'')+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+    }).join(''):'<div class="sub" style="margin:0">还没有标签，点右上角「添加标签」</div>';
+    var bs=grid.querySelectorAll('.tag-opt');
+    for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+      var t=this.dataset.tag,at=chosen.indexOf(t);
+      if(at>=0){chosen.splice(at,1);this.classList.remove('on')}
+      else{
+        if(chosen.length>=12){toast('一次最多选 12 个标签');return}
+        chosen.push(t);this.classList.add('on');
+      }
+    };
+  }
+  renderGrid();
+  document.getElementById('tag-add').onclick=function(){
+    var row=document.getElementById('tag-add-row');
+    row.style.display=row.style.display==='none'?'flex':'none';
+    if(row.style.display==='flex')document.getElementById('tag-new').focus();
+  };
+  function addTag(){
+    var inp=document.getElementById('tag-new'),t=inp.value.trim().slice(0,8);
+    if(!t){toast('先输入标签名');return}
+    if(pool.indexOf(t)<0){pool.push(t)}
+    if(chosen.indexOf(t)<0){if(chosen.length>=12){toast('一次最多选 12 个标签');return}chosen.push(t)}
+    inp.value='';renderGrid();
+  }
+  document.getElementById('tag-new-ok').onclick=addTag;
+  document.getElementById('tag-new').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addTag()}};
+  document.getElementById('tag-cancel').onclick=closeSheet;
+  document.getElementById('tag-save').onclick=function(){
+    if(state.tags)state.tags[id]=pool.slice(0,40);
+    setItemTags(k,id,chosen);
+    closeSheet();refreshAll();
+    toast(chosen.length?'已记录：'+itemDisplayName(it)+'（'+chosen.join('、')+'）':'已取消记录：'+itemDisplayName(it));
+  };
+}
 function openItemSheet(k,id){
   var it=itemById(id);if(!it)return;
+  if(it.mode==='tags'){openTagSheet(k,id);return}
+  if(it.mode==='check'){
+    var on=itemCount(dayRecord(k),id)>0;
+    setItemFlag(k,id,!on);
+    refreshAll();
+    toast(!on?'已记录：'+itemDisplayName(it):'已取消记录：'+itemDisplayName(it));
+    return;
+  }
   var n=itemCount(dayRecord(k),id),prev=n,sc=Number(it.score)||0;
   var html='<div class="sheet-bar"></div>'+
     '<h3 class="qty-title">'+itemIcon(id)+esc(itemDisplayName(it))+'</h3>'+
@@ -1708,10 +1873,15 @@ function openDaySheet(k){
   var kd=parseKey(k);calYear=kd.getFullYear();calMonth=kd.getMonth();
   var r=dayRecord(k)||{items:[],diary:''},items=r.items||[];
   var chosen=items.slice(),chosenTrig=(r.triggers||[]).slice(),chosenMood=r.mood||'';
-  var chosen=items.slice(),chosenTrig=(r.triggers||[]).slice(),chosenMood=r.mood||'';
-  var chosenCounts={};
+  var chosenCounts={},chosenTags={};
   if(r&&r.counts)Object.keys(r.counts).forEach(function(id){
     if(items.indexOf(id)>=0)chosenCounts[id]=Math.max(1,Math.min(99,Math.round(+r.counts[id]||1)));
+  });
+  state.items.forEach(function(it){
+    if(it.mode==='tags'){
+      var tg=itemTagsOf(r,it.id);
+      if(items.indexOf(it.id)>=0&&tg.length)chosenTags[it.id]=tg.slice();
+    }
   });
   if(!Object.keys(chosenCounts).length&&Array.isArray(r.events)){
     r.events.forEach(function(e){if(e&&items.indexOf(e.id)>=0)chosenCounts[e.id]=(chosenCounts[e.id]||0)+1});
@@ -1723,6 +1893,7 @@ function openDaySheet(k){
       '<span class="box"></span><span>'+esc(it.name)+'</span></button>';
   }
   html+='</div><div class="cnt-section" id="cnt-section" style="display:none"><div class="mini-label">当日次数 <span style="font-size:9px">多次发生可直接加减，不记具体时间</span></div><div id="cnt-rows"></div></div>';
+  html+='<div class="cnt-section" id="tag-section" style="display:none"><div class="mini-label">选择标签 <span style="font-size:9px">可多选，不记次数</span></div><div id="tag-rows"></div></div>';
   html+='<div class="mini-label">当时的诱因 <span style="font-size:9px">可选，用于复盘</span></div><div class="pill-row" id="day-trig">'+
     TRIGGERS.map(function(t){return '<button class="pill'+(chosenTrig.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>';
   html+='<div class="mini-label">今天的心情</div><div class="pill-row" id="day-mood">'+
@@ -1731,10 +1902,12 @@ function openDaySheet(k){
     '<div class="sheet-foot"><button class="btn-ghost" id="day-del">清空当天</button><button class="btn-primary" id="day-save">保存记录</button></div>';
   openSheet(html);
   function renderCounts(){
-    var rows=[];
+    var rows=[],tagRows=[];
     for(var ci=0;ci<state.items.length;ci++){
       var it=state.items[ci];
-      if(chosen.indexOf(it.id)>=0)rows.push({id:it.id,name:it.name,n:chosenCounts[it.id]||1});
+      if(chosen.indexOf(it.id)<0)continue;
+      if(it.mode==='count')rows.push({id:it.id,name:it.name,n:chosenCounts[it.id]||1});
+      else if(it.mode==='tags')tagRows.push({id:it.id,name:it.name});
     }
     var sec=document.getElementById('cnt-section');
     sec.style.display=rows.length?'block':'none';
@@ -1750,12 +1923,43 @@ function openDaySheet(k){
         renderCounts();
       };
     });
+    var tsec=document.getElementById('tag-section');
+    tsec.style.display=tagRows.length?'block':'none';
+    document.getElementById('tag-rows').innerHTML=tagRows.map(function(o){
+      var pool=state.tags&&Array.isArray(state.tags[o.id])?state.tags[o.id]:[];
+      var sel=chosenTags[o.id]||[];
+      return '<div class="day-tag-row" data-tid="'+esc(o.id)+'"><div class="mini-label" style="margin:8px 0 6px">'+esc(o.name)+'</div>'+
+        '<div class="pill-row">'+pool.map(function(t){
+          return '<button class="pill'+(sel.indexOf(t)>=0?' on':'')+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+        }).join('')+'</div></div>';
+    }).join('');
+    var tbs=document.querySelectorAll('#tag-rows .day-tag-row');
+    for(var r=0;r<tbs.length;r++){
+      (function(row){
+        var tid=row.dataset.tid;
+        var btns=row.querySelectorAll('.pill');
+        for(var b=0;b<btns.length;b++)btns[b].onclick=function(){
+          var t=this.dataset.tag;
+          if(!chosenTags[tid])chosenTags[tid]=[];
+          var at=chosenTags[tid].indexOf(t);
+          if(at>=0){chosenTags[tid].splice(at,1);this.classList.remove('on')}
+          else{chosenTags[tid].push(t);this.classList.add('on')}
+        };
+      })(tbs[r]);
+    }
   }
   var boxes=document.querySelectorAll('#sheet .check-item');
   for(var b=0;b<boxes.length;b++)boxes[b].onclick=function(){
     var id=this.dataset.id,at=chosen.indexOf(id);
-    if(at>=0){chosen.splice(at,1);delete chosenCounts[id];this.classList.remove('on','bad')}
-    else{chosen.push(id);chosenCounts[id]=1;var it=itemById(id);this.classList.add('on');if(it&&it.bad)this.classList.add('bad')}
+    if(at>=0){
+      chosen.splice(at,1);delete chosenCounts[id];delete chosenTags[id];
+      this.classList.remove('on','bad');
+    }else{
+      chosen.push(id);
+      var it=itemById(id);
+      if(it&&it.mode==='count')chosenCounts[id]=1;
+      this.classList.add('on');if(it&&it.bad)this.classList.add('bad');
+    }
     renderCounts();
   };
   renderCounts();
@@ -1773,12 +1977,27 @@ function openDaySheet(k){
   document.getElementById('day-save').onclick=function(){
     var diary=document.getElementById('day-diary').value.trim();
     var bTotal=0;
-    chosen.forEach(function(id){if(isBreakItem(id))bTotal+=chosenCounts[id]||1});
-    if(!chosen.length&&!diary&&!chosenTrig.length&&!chosenMood)delete state.records[k];
+    var finalItems=[];
+    chosen.forEach(function(id){
+      var it=itemById(id);if(!it)return;
+      if(it.mode==='tags'){if(chosenTags[id]&&chosenTags[id].length)finalItems.push(id)}
+      else{
+        finalItems.push(id);
+        if(isBreakItem(id))bTotal+=(it.mode==='count'?chosenCounts[id]:1)||1;
+      }
+    });
+    if(!finalItems.length&&!diary&&!chosenTrig.length&&!chosenMood)delete state.records[k];
     else{
-      var rec={items:chosen,diary:diary};
-      var cs={};Object.keys(chosenCounts).forEach(function(id){if(chosenCounts[id]>1)cs[id]=chosenCounts[id]});
+      var rec={items:finalItems,diary:diary};
+      var cs={};Object.keys(chosenCounts).forEach(function(id){
+        var it=itemById(id);
+        if(it&&it.mode==='count'&&finalItems.indexOf(id)>=0&&chosenCounts[id]>1)cs[id]=chosenCounts[id];
+      });
       if(Object.keys(cs).length)rec.counts=cs;
+      var tgObj={};Object.keys(chosenTags).forEach(function(id){
+        if(finalItems.indexOf(id)>=0&&chosenTags[id].length)tgObj[id]=chosenTags[id].slice(0,12);
+      });
+      if(Object.keys(tgObj).length)rec.itemTags=tgObj;
       if(chosenTrig.length)rec.triggers=chosenTrig;
       if(chosenMood)rec.mood=chosenMood;
       state.records[k]=rec;
@@ -2519,9 +2738,9 @@ function renderMe(){
   checkSnapshot();
 }
 function openItemsSheet(){
-  var html='<div class="sheet-bar"></div><h3>记录项配置</h3><div class="sub">修改名称或分值（正数加分、负数扣分），保存后自动重算清心值</div><div id="item-rows">';
+  var html='<div class="sheet-bar"></div><h3>记录项配置</h3><div class="sub">修改名称或分值（正数加分、负数扣分）。次数项按次记，标签项选标签，其余勾选</div><div id="item-rows">';
   state.items.forEach(function(it){
-    html+='<div class="row" data-row="'+esc(it.id)+'" style="padding:8px 0">'+
+    html+='<div class="row" data-row="'+esc(it.id)+'" data-mode="'+esc(it.mode||'check')+'" style="padding:8px 0">'+
       '<input class="it-name" value="'+esc(it.name)+'" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px">'+
       '<input class="it-score" type="number" value="'+it.score+'" style="width:62px;padding:8px 6px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px;text-align:center">'+
       '<button class="btn-ghost it-del" style="padding:8px 10px;color:var(--warn)">删</button></div>';
@@ -2538,7 +2757,7 @@ function openItemsSheet(){
   bindRows();
   document.getElementById('it-add').onclick=function(){
     var id='custom_'+Date.now();
-    var div=document.createElement('div');div.className='row';div.dataset.row=id;
+    var div=document.createElement('div');div.className='row';div.dataset.row=id;div.dataset.mode='check';
     div.innerHTML='<input class="it-name" value="新习惯" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px">'+
       '<input class="it-score" type="number" value="2" style="width:62px;padding:8px 6px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:12px;text-align:center">'+
       '<button class="btn-ghost it-del" style="padding:8px 10px;color:var(--warn)">删</button>';
@@ -2549,7 +2768,7 @@ function openItemsSheet(){
     for(var i=0;i<rows.length;i++){
       var nm=rows[i].querySelector('.it-name').value.trim(),sc=parseFloat(rows[i].querySelector('.it-score').value);
       if(!nm)continue;
-      next.push({id:rows[i].dataset.row,name:nm,score:isNaN(sc)?0:sc,bad:sc<=-5});
+      next.push({id:rows[i].dataset.row,name:nm,score:isNaN(sc)?0:sc,bad:sc<=-5,mode:rows[i].dataset.mode||'check'});
     }
     if(!next.length){toast('至少保留一项');return}
     state.items=next;save();closeSheet();refreshAll();toast('配置已保存');
@@ -2609,6 +2828,7 @@ function restoreSnapshot(){
     state.records=o.records;
     state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
     if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
+    if(o.tags)state.tags=normTagPools(o.tags);
     if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
     if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
     if(ICONS[o.iconSet])state.iconSet=o.iconSet;
@@ -2735,6 +2955,16 @@ document.getElementById('import-file').onchange=function(){
         var more=normPlans(o.plans).filter(function(p){return !ids[p.id]});
         state.plans=state.plans.concat(more);
       }
+      if(o.tags&&typeof o.tags==='object'){
+        Object.keys(o.tags).forEach(function(id){
+          if(!Array.isArray(o.tags[id]))return;
+          if(!state.tags[id])state.tags[id]=[];
+          o.tags[id].forEach(function(t){
+            t=String(t==null?'':t).trim().slice(0,8);
+            if(t&&state.tags[id].indexOf(t)<0&&state.tags[id].length<40)state.tags[id].push(t);
+          });
+        });
+      }
       if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
         var kd=normKegel(o.kegel).days;
         Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
@@ -2746,6 +2976,7 @@ document.getElementById('import-file').onchange=function(){
       state.urges=Array.isArray(o.urges)?o.urges.filter(normUrge):[];
       if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
       if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
+      if(o.tags)state.tags=normTagPools(o.tags);
       if(o.theme==='dark'||o.theme==='light')state.theme=o.theme;
       if(ICONS[o.iconSet])state.iconSet=o.iconSet;
       if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
