@@ -1,5 +1,5 @@
 /* ============================================================
-   清心记 · Design Tokens v1.0  (2026-12-25)
+   清心记 · Design Tokens v1.3  (2026-12-25)
    基于 v1.0.8 的 index.html 提炼：配色 / 字体层级 / 间距
    用法：整段替换 index.html 中原有的 :root{...} 与 [data-theme="dark"]{...}
    约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px
@@ -35,21 +35,21 @@
   --qx-ls-wide: 0.08em;
 
   /* ---------- 颜色 · 浅色主题 ---------- */
-  --qx-bg: #EEF4F0;
-  --qx-bg-soft: #E3EEE8;
+  --qx-bg: #F4F6F5;
+  --qx-bg-soft: #ECF1EE;
   --qx-surface: #FFFFFF;
-  --qx-surface-muted: #F7FAF8;
-  --qx-line: #DCE8E1;
-  --qx-line-strong: #C4D6CD;
+  --qx-surface-muted: #F2F5F3;
+  --qx-line: #E6ECE8;
+  --qx-line-strong: #D2DBD6;
 
-  --qx-ink: #1E332C;
-  --qx-ink-2: #405B51;
-  --qx-ink-3: #526B62;
+  --qx-ink: #151916;
+  --qx-ink-2: #4B574F;
+  --qx-ink-3: #7C8880;
 
-  --qx-accent: #2F8F6F;
-  --qx-accent-2: #65B895;
-  --qx-accent-strong: #237257;
-  --qx-accent-soft: #E3F3EB;
+  --qx-accent: #2E9E77;
+  --qx-accent-2: #67C7A0;
+  --qx-accent-strong: #1F8A64;
+  --qx-accent-soft: #E4F4EC;
   --qx-on-accent: #FFFFFF;
 
   --qx-gold: #C69B52;
@@ -57,14 +57,14 @@
   --qx-warn: #C9715B;
   --qx-warn-ink: #A34B35;
   --qx-info: #3E6F82;
-  --qx-focus: #237257;
+  --qx-focus: #1F8A64;
 
   /* ---------- 热力日历 · 浅色（0–4 档 / 破戒） ---------- */
-  --qx-hm-0: #F1F5F2;
-  --qx-hm-1: #D4EADD;
-  --qx-hm-2: #A5D8BF;
-  --qx-hm-3: #61B28E;
-  --qx-hm-4: #237257;
+  --qx-hm-0: #EEF2EF;
+  --qx-hm-1: #D5EEE1;
+  --qx-hm-2: #A8E0C5;
+  --qx-hm-3: #66C299;
+  --qx-hm-4: #2E9E77;
   --qx-hm-break: #F4DFD9;
   --qx-hm-break-ink: #A34B35;
   --qx-hm-on-strong: #FFFFFF;
@@ -95,59 +95,59 @@
   --qx-tab-h: 64px;
 
   /* ---------- 圆角（3 档 + 胶囊） ---------- */
-  --qx-radius-sm: 10px;
-  --qx-radius-md: 14px;
-  --qx-radius-lg: 20px;
+  --qx-radius-sm: 12px;
+  --qx-radius-md: 16px;
+  --qx-radius-lg: 28px;
   --qx-radius-full: 999px;
 
   /* ---------- 阴影（3 档） ---------- */
-  --qx-shadow-sm: 0 2px 8px rgba(31, 74, 58, 0.06);
-  --qx-shadow-md: 0 8px 28px rgba(31, 74, 58, 0.08);
-  --qx-shadow-lg: 0 18px 50px rgba(31, 74, 58, 0.16);
+  --qx-shadow-sm: 0 2px 8px rgba(16, 20, 26, 0.04);
+  --qx-shadow-md: 0 10px 30px rgba(16, 20, 26, 0.06);
+  --qx-shadow-lg: 0 20px 50px rgba(16, 20, 26, 0.14);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
   /* ---------- 颜色 · 深色主题 ---------- */
-  --qx-bg: #101B18;
-  --qx-bg-soft: #162522;
-  --qx-surface: #1B2B27;
-  --qx-surface-muted: #21342F;
-  --qx-line: #2B413B;
-  --qx-line-strong: #3A5149;
+  --qx-bg: #0F1210;
+  --qx-bg-soft: #141816;
+  --qx-surface: #1A1E1C;
+  --qx-surface-muted: #232825;
+  --qx-line: #2A302D;
+  --qx-line-strong: #363E3A;
 
-  --qx-ink: #E6F0EB;
-  --qx-ink-2: #AAC2B8;
-  --qx-ink-3: #8EA79D;
+  --qx-ink: #F0F2F1;
+  --qx-ink-2: #A7B2AC;
+  --qx-ink-3: #7C8882;
 
-  --qx-accent: #5CC49C;
-  --qx-accent-2: #8AD9B9;
-  --qx-accent-strong: #5CC49C;
-  --qx-accent-soft: #214037;
-  --qx-on-accent: #0C1A15;
+  --qx-accent: #4FC495;
+  --qx-accent-2: #7FD9B3;
+  --qx-accent-strong: #4FC495;
+  --qx-accent-soft: #1C3A2F;
+  --qx-on-accent: #08130E;
 
   --qx-gold: #D8B475;
   --qx-gold-ink: #D8B475;
   --qx-warn: #E08B76;
   --qx-warn-ink: #E08B76;
   --qx-info: #82BCCD;
-  --qx-focus: #8AD9B9;
+  --qx-focus: #7FD9B3;
 
   /* ---------- 热力日历 · 深色 ---------- */
-  --qx-hm-0: #23342E;
-  --qx-hm-1: #2A4B3E;
-  --qx-hm-2: #346C54;
-  --qx-hm-3: #52A785;
-  --qx-hm-4: #62C69E;
+  --qx-hm-0: #222724;
+  --qx-hm-1: #273D33;
+  --qx-hm-2: #2F5C48;
+  --qx-hm-3: #3E8C6A;
+  --qx-hm-4: #4FC495;
   --qx-hm-break: #4C312C;
   --qx-hm-break-ink: #E89A86;
-  --qx-hm-on-strong: #0C1A15;
+  --qx-hm-on-strong: #08130E;
 
   /* ---------- 阴影（深色下加重） ---------- */
-  --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
-  --qx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
-  --qx-shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --qx-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.30);
+  --qx-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.50);
 }
 
 

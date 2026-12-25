@@ -9,7 +9,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.2.2**（`versionCode 16`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.3.0**（`versionCode 17`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.3.0）**：本次为界面视觉改版，参考 Melody 的 Miuix 风格：浅灰底 + 纯白大圆角卡片、每页左上角超大标题、底部悬浮毛玻璃胶囊导航、胶囊按钮与圆角柱状图；配色仍为清心绿，深色与大字模式同步适配。数据结构与存储键不变，直接覆盖安装即可，记录不会丢。
 
 > **升级提示（v1.2.2）**：本次把统计页后半屏折叠成 5 个可展开分区，扩充名言到 130 条，调整修心标签、静心音频、月历、呼吸与凯格尔的界面细节，并新增「大字模式」。数据结构与存储键不变，直接覆盖安装即可，记录不会丢。
 
