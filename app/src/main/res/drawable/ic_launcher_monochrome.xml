@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Android 13+ 主题图标单色层：只保留双瓣莲苞，避免方印与负空间被同色填平 -->
+    <group android:scaleX="1.35" android:scaleY="1.35" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M52.3,68 C43,63 39,53 41,43 C48.5,46 52,54 52.3,61 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M55.7,68 C65,63 69,53 67,43 C59.5,46 56,54 55.7,61 Z" />
+    </group>
+</vector>

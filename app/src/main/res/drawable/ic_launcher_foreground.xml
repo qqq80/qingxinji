@@ -3,19 +3,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 图形整体收在 66dp 安全区内（坐标 21~87），任何厂商蒙版都不会裁切或偏移 -->
+    <!-- 黑曜底 + Melody 蓝方印 + 黑色负空间双瓣莲苞；整体收在 66dp 安全区内（坐标 27~81） -->
     <path
-        android:pathData="M40.08,28.48h27.84a11.6,11.6 0 0 1 11.6,11.6v27.84a11.6,11.6 0 0 1 -11.6,11.6h-27.84a11.6,11.6 0 0 1 -11.6,-11.6v-27.84a11.6,11.6 0 0 1 11.6,-11.6z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.4"
-        android:strokeAlpha="0.55" />
+        android:fillColor="#3482FF"
+        android:pathData="M42,27h24a15,15 0 0 1 15,15v24a15,15 0 0 1 -15,15h-24a15,15 0 0 1 -15,-15v-24a15,15 0 0 1 15,-15z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,37.76c-6.67,6.38 -10.15,12.47 -10.15,17.4a10.15,10.15 0 0 0 20.3,0c0,-4.93 -3.48,-11.02 -10.15,-17.4z" />
+        android:fillColor="#000000"
+        android:pathData="M52.3,68 C43,63 39,53 41,43 C48.5,46 52,54 52.3,61 Z" />
     <path
-        android:pathData="M41.24,70.24h25.52"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.8"
-        android:strokeAlpha="0.72"
-        android:strokeLineCap="round" />
+        android:fillColor="#000000"
+        android:pathData="M55.7,68 C65,63 69,53 67,43 C59.5,46 56,54 55.7,61 Z" />
 </vector>
