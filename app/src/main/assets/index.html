@@ -58,7 +58,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
   display:grid;place-items:center;box-shadow:0 4px 12px rgba(47,143,111,.28);
 }
 .brand-mark svg{width:18px;height:18px;fill:#fff}
-.brand-name{font-size:16px;font-weight:700;letter-spacing:.08em}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
 .brand-sub{font-size:10px;color:var(--ink3);margin-left:2px;letter-spacing:.05em}
 .top-actions{display:flex;gap:8px}
 .icon-btn{
@@ -152,7 +152,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .hero-cta{display:flex;gap:10px;justify-content:center}
 .hero-cta .btn-primary{flex:1;max-width:210px}
 /* 粒子画布 */
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#fx{position:absolute;inset:0;width:100%;height:100%;max-width:100vw;max-height:100vh;pointer-events:none;z-index:20}
 /* 警句 */
 .quote-card{
   margin-top:14px;padding:16px 18px;position:relative;overflow:hidden;
@@ -429,7 +429,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .audio-ctrl input[type=range]{flex:1;accent-color:var(--accent);height:4px}
 .audio-ctrl select{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:5px 6px;font-size:11px;outline:none}
 /* 隐私模式 */
-body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #dist-box{filter:blur(7px);transition:filter .25s}
+body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #day-detail,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #dist-box{filter:blur(7px);transition:filter .25s}
 .icon-btn.on{background:var(--accent-soft);border-color:var(--accent2)}
 .icon-btn.on svg{stroke:var(--accent)}
 /* 提醒横幅 */
@@ -628,6 +628,94 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .kg-tips ul{margin:0;padding-left:16px}
 .kg-tips li{margin-bottom:3px}
 .kg-tips .kg-warn{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink3);font-size:10.5px;line-height:1.7}
+/* 记录页 · 周条 */
+.wk-card{padding:14px 14px 12px;overflow:hidden}
+.wk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wk-nav{display:flex;align-items:center;gap:6px}
+.wk-nav button{width:28px;height:28px;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--ink2);line-height:1;transition:transform .16s}
+.wk-nav button:active{transform:scale(.9)}
+.wk-title{font-size:16px;font-weight:700;letter-spacing:.01em;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+.wk-cal-btn{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent2);padding:6px 10px;border-radius:99px;display:flex;align-items:center;gap:4px;transition:all .2s}
+.wk-cal-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wk-cal-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wk-weekdays,.wk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk-weekdays{margin-bottom:4px}
+.wk-wd{text-align:center;font-size:10px;color:var(--ink3);font-weight:500}
+.wk-days{gap:2px}
+.wk-day{position:relative;height:52px;min-width:0;border-radius:13px;display:flex;align-items:center;justify-content:center;border:1.5px solid transparent;color:var(--ink2);transition:background .2s,border-color .2s,transform .15s}
+.wk-day:active{transform:scale(.94)}
+.wk-day .wk-main{display:flex;align-items:center;gap:2px;line-height:1}
+.wk-num{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.wk-now{display:none;font-style:normal;font-size:9px;font-weight:700;color:var(--accent);margin-right:1px}
+.wk-day.today .wk-now{display:inline}
+.wk-mark{width:12px;height:12px;stroke:var(--accent2);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-left:1px;opacity:0;transition:opacity .2s}
+.wk-day.has .wk-mark{opacity:1}
+.wk-day.brk .wk-mark{stroke:var(--warn)}
+.wk-day.brk .wk-num{color:var(--warn)}
+.wk-day.sel{background:var(--accent-soft);border-color:var(--accent)}
+.wk-day.sel .wk-num{color:var(--accent);font-weight:700}
+.wk-day.sel.brk .wk-num{color:var(--warn)}
+.wk-day.future{opacity:.38}
+.wk-day.future:active{transform:none}
+/* 当日记录详情 */
+.dd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 16px 11px}
+.dd-title-wrap{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.dd-date{font-size:14.5px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.dd-tail{font-size:12px;color:var(--ink3)}
+.dd-today{font-size:9.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent2);border-radius:99px;padding:2px 7px}
+.dd-weekday{font-size:10.5px;color:var(--ink3)}
+.dd-seal{width:22px;height:22px;border-radius:6px;display:none;place-items:center;font-size:11px;font-weight:700;color:#fff;background:var(--accent);box-shadow:0 3px 8px rgba(47,143,111,.28);transform:rotate(-4deg)}
+.dd-seal.on{display:grid}
+.dd-clear{flex:none;font-size:11px;color:var(--accent);padding:5px 2px;visibility:hidden}
+.dd-clear.on{visibility:visible}
+.dd-body{padding:0 8px 6px}
+.dd-group{margin-bottom:2px}
+.dd-gtitle{display:flex;align-items:center;gap:10px;padding:8px 8px 6px;color:var(--ink3);font-size:10px;letter-spacing:.22em}
+.dd-gtitle::before,.dd-gtitle::after{content:"";flex:1;height:1px;background:var(--line)}
+.dd-row{width:100%;display:flex;align-items:center;gap:11px;padding:10px 8px;border-radius:13px;text-align:left;transition:background .18s}
+.dd-row:active{background:var(--card2)}
+.dd-ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dd-ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dd-name{flex:1;min-width:0;font-size:13.5px;color:var(--ink);font-weight:500}
+.dd-val{font-size:11.5px;color:var(--ink3);flex:none;font-variant-numeric:tabular-nums}
+.dd-val.on{color:var(--ink2);font-weight:600}
+.dd-val.bad{color:var(--warn);font-weight:600}
+.dd-arr{width:12px;height:12px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.65;margin-left:-2px}
+.dd-extra{padding:4px 16px 14px;border-top:1px solid var(--line);margin-top:8px}
+.dd-extra-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 7px;font-size:10.5px;color:var(--ink3);letter-spacing:.05em}
+.dd-extra-bar button{font-size:11px;color:var(--accent);font-weight:600}
+.dd-tags{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}
+.dd-tag{font-size:11px;padding:4px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+.dd-tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.dd-diary{font-size:12.5px;line-height:1.85;color:var(--ink2);white-space:pre-wrap;word-break:break-word;padding-bottom:4px}
+.dd-edit-btn{width:100%;padding:11px;border-radius:12px;border:1px dashed var(--line);color:var(--ink3);font-size:11.5px;text-align:center;background:var(--card2)}
+.dd-edit-btn:active{background:var(--accent-soft)}
+.dd-add-item{margin:10px auto 0;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);font-weight:600;padding:8px 12px}
+.dd-add-item svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+/* 次数弹层 */
+.qty-title{display:flex;align-items:center;gap:9px;font-size:16px;margin:0 0 5px}
+.qty-title .dd-ico{width:28px;height:28px}
+.qty-title .dd-ico svg{width:15px;height:15px}
+.qty-wrap{display:flex;align-items:center;justify-content:center;gap:26px;padding:16px 0 6px}
+.qty-btn{width:52px;height:52px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:24px;font-weight:500;color:var(--ink2);display:grid;place-items:center;transition:transform .15s,background .2s}
+.qty-btn:active{transform:scale(.9);background:var(--accent-soft)}
+.qty-num{min-width:88px;text-align:center;line-height:1.1}
+.qty-num b{display:block;font-size:34px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.qty-num small{font-size:10.5px;color:var(--ink3)}
+.qty-hint{text-align:center;font-size:10.5px;color:var(--ink3);padding-bottom:6px}
+@media (max-width:350px){
+  .brand-sub{display:none}
+  .wk-day .wk-main{gap:1px}
+  .wk-day .wk-now,.wk-day.today .wk-now{display:none}
+  .wk-day.today{box-shadow:inset 0 0 0 1px var(--accent2)}
+  .wk-day.today.sel{box-shadow:none}
+  .wk-num{font-size:12px}
+  .wk-mark{width:10px;height:10px;margin-left:0}
+  .dd-title-wrap{gap:4px}
+  .dd-date{font-size:13px}
+  .dd-tail{font-size:11px}
+  .dd-clear{font-size:10px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -734,7 +822,20 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 
     <!-- 记录 -->
     <section class="page" id="page-record">
-      <div class="card cal-card">
+      <div class="card wk-card">
+        <div class="wk-head">
+          <div class="wk-nav">
+            <button id="wk-prev" aria-label="上一周">‹</button>
+            <div class="wk-title" id="wk-title"></div>
+            <button id="wk-next" aria-label="下一周">›</button>
+          </div>
+          <button class="wk-cal-btn" id="wk-cal-toggle"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>月历</button>
+        </div>
+        <div class="wk-weekdays" id="wk-weekdays"></div>
+        <div class="wk-days" id="wk-days"></div>
+      </div>
+      <div id="cal-wrap" style="display:none">
+        <div class="card cal-card" style="margin-top:12px">
         <div class="cal-head">
           <div class="cal-left">
             <div class="cal-month"><span id="cal-title"></span><small id="cal-unit">月</small></div>
@@ -772,11 +873,9 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
           <i class="sw" style="background:var(--hm-br);border:1px solid var(--warn)"></i><span>破戒</span>
         </div>
       </div>
-      <div class="sec-title"><h2>今日记录</h2><span id="today-date-label"></span></div>
-      <div class="card" style="padding:14px 0 4px">
-        <div class="today-tags" id="today-tags"></div>
-        <div style="padding:0 14px 12px"><button class="btn-primary" style="width:100%" id="btn-edit-today">编辑记录与日记</button></div>
       </div>
+      <div class="sec-title" style="margin-top:16px"><h2>当日记录</h2></div>
+      <div class="card day-card" id="day-detail"></div>
       <div class="sec-title"><h2>时间线回顾</h2><span>日记 · 冲动 · 反复</span></div>
       <div class="search-box">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1004,7 +1103,31 @@ var AUDIO=[
   {id:'bowl',name:'颂钵',desc:'低频泛音 · 静坐伴音'}
 ];
 var state=load();
-var curPage='home', calYear, calMonth, calView='month', statView='week', statItem='keep', mindTab='articles', quoteIdx=0;
+var curPage='home', calYear, calMonth, calView='month', statView='week', statItem='keep', mindTab='articles', quoteIdx=0, selDay='', calOpen=false;
+/* 记录项图标与配色（记录页分组行、次数弹层共用） */
+var WD_CN=['日','一','二','三','四','五','六'];
+var ITEM_META={keep:{c:'#2f8f7a'},break:{c:'#b79ee8'},masturbate:{c:'#e59a9a'},urge:{c:'#ef9b7c'},good:{c:'#e57f6b'},sport:{c:'#3f9a8a'},read:{c:'#6f9fc4'},sleep:{c:'#8f92dd'},meditate:{c:'#d8ae6a'}};
+var ITEM_PATHS={
+  keep:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  break:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  masturbate:'<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  urge:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  good:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3 10v4M21 10v4M6.5 12h11"/>',
+  read:'<path d="M2 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h7z"/>',
+  sleep:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+  meditate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  _:'<circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/>'
+};
+var ITEM_FALLBACK_COLOR='#8ea8a2';
+function itemIcon(id){
+  var c=ITEM_META[id]?ITEM_META[id].c:ITEM_FALLBACK_COLOR;
+  return '<span class="dd-ico" style="background:'+c+'"><svg viewBox="0 0 24 24">'+(ITEM_PATHS[id]||ITEM_PATHS._)+'</svg></span>';
+}
+function itemDisplayName(it){
+  if(!it)return '';
+  return (it.id==='keep'&&it.name==='持戒')?'今日持戒':it.name;
+}
 var audioCtx=null, audioNodes=[], audioTimer=null, audioStopTimer=null, activeAudio=null;
 var pinBuf='', pinMode='', pinFirst='', pinTries=0;
 
@@ -1351,7 +1474,7 @@ function renderCalendar(){
   }
   var grid=document.getElementById('cal-grid');grid.innerHTML=html;
   var btns=grid.querySelectorAll('[data-day]');
-  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){openDaySheet(this.dataset.day)};
+  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){var d=this.dataset.day;selectDay(d);openDaySheet(d)};
 }
 function renderYearHeat(todayKey){
   var y=calYear,start=parseKey(y+'-01-01'),end=parseKey(y+'-12-31');
@@ -1382,7 +1505,7 @@ function renderYearHeat(todayKey){
   document.getElementById('cal-ym').innerHTML=ym;
   var box=document.getElementById('cal-year');box.innerHTML=html;
   var btns=box.querySelectorAll('[data-day]');
-  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){openDaySheet(this.dataset.day)};
+  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){var d=this.dataset.day;selectDay(d);openDaySheet(d)};
   var wrap=document.getElementById('cal-year-wrap');wrap.scrollLeft=wrap.scrollWidth;
 }
 var diaryQuery='';
@@ -1429,20 +1552,162 @@ function renderDiaries(){
       '</div></div>';
   }).join('')+'</div>';
 }
-function renderRecord(){
-  renderCalendar();
-  var todayKey=dkey(new Date()),r=dayRecord(todayKey);
-  document.getElementById('today-date-label').textContent=todayKey;
-  var tags=document.getElementById('today-tags'),html='';
-  for(var i=0;i<state.items.length;i++){
-    var it=state.items[i],on=r&&r.items&&r.items.indexOf(it.id)>=0;
-    html+='<span class="tag'+(on?' on':'')+(on&&it.bad?' bad':'')+'"><i class="d"></i>'+esc(r?itemLabel(r,it.id):it.name)+'</span>';
+function dayHasContent(r){
+  if(!r)return false;
+  return !!((r.items&&r.items.length)||(r.diary&&r.diary.trim())||(r.triggers&&r.triggers.length)||r.mood);
+}
+function weekStartOf(k){
+  var d=parseKey(k),wd=(d.getDay()+6)%7;
+  return shiftDay(d,-wd);
+}
+function selectDay(k){
+  var todayKey=dkey(new Date());
+  if(k>todayKey)k=todayKey;
+  selDay=k;
+  var d=parseKey(k);calYear=d.getFullYear();calMonth=d.getMonth();
+  renderRecord();
+}
+function renderWeekStrip(){
+  var todayKey=dkey(new Date()),base=weekStartOf(selDay),selD=parseKey(selDay);
+  document.getElementById('wk-title').textContent=selD.getFullYear()+'年'+(selD.getMonth()+1)+'月';
+  var wd=document.getElementById('wk-weekdays');
+  if(wd.children.length!==7)wd.innerHTML=['一','二','三','四','五','六','日'].map(function(w){return '<div class="wk-wd">'+w+'</div>'}).join('');
+  var html='';
+  for(var i=0;i<7;i++){
+    var d=shiftDay(base,i),k=dkey(d),r=dayRecord(k),cls='wk-day';
+    if(k===selDay)cls+=' sel';
+    if(k===todayKey)cls+=' today';
+    if(dayHasContent(r))cls+=' has';
+    if(r&&r.items&&r.items.some(isBreakItem))cls+=' brk';
+    if(k>todayKey)cls+=' future';
+    html+='<button class="'+cls+'" data-day="'+k+'"'+(k>todayKey?' disabled':'')+'><span class="wk-main">'+
+      '<i class="wk-now">今</i><span class="wk-num">'+d.getDate()+'</span>'+
+      '<svg class="wk-mark" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></svg></span></button>';
   }
-  tags.innerHTML=html;
+  var box=document.getElementById('wk-days');box.innerHTML=html;
+  var bs=box.querySelectorAll('[data-day]');
+  for(var b=0;b<bs.length;b++)bs[b].onclick=function(){if(this.disabled)return;selectDay(this.dataset.day)};
+}
+function renderDayDetail(){
+  var k=selDay,todayKey=dkey(new Date()),r=dayRecord(k),has=dayHasContent(r);
+  var d=parseKey(k),isToday=k===todayKey;
+  var html='<div class="dd-head"><div class="dd-title-wrap">'+
+    '<span class="dd-date">'+k+'</span><span class="dd-tail">的记录</span>'+
+    (isToday?'<span class="dd-today">今天</span>':'<span class="dd-weekday">星期'+WD_CN[d.getDay()]+'</span>')+
+    '<span class="dd-seal'+(has?' on':'')+'">签</span></div>'+
+    '<button class="dd-clear'+(has?' on':'')+'" id="dd-clear">删除签到</button></div>';
+  var strict=[],life=[];
+  state.items.forEach(function(it){(it.bad||it.id==='keep')?strict.push(it):life.push(it)});
+  function rowsOf(list){
+    return list.map(function(it){
+      var n=itemCount(r,it.id),val,vc='';
+      if(it.bad){
+        if(n>0){val=n+' 次';vc=' bad'}
+        else val=it.id==='urge'?'无':'0 次';
+      }else{
+        if(n<=0)val='未记录';
+        else if(n>1){val=n+' 次';vc=' on'}
+        else{val='已记录';vc=' on'}
+      }
+      return '<button class="dd-row" data-id="'+esc(it.id)+'">'+itemIcon(it.id)+
+        '<span class="dd-name">'+esc(itemDisplayName(it))+'</span>'+
+        '<span class="dd-val'+vc+'">'+val+'</span>'+
+        '<svg class="dd-arr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
+    }).join('');
+  }
+  html+='<div class="dd-body">';
+  if(strict.length)html+='<div class="dd-group"><div class="dd-gtitle">持戒</div>'+rowsOf(strict)+'</div>';
+  if(life.length)html+='<div class="dd-group"><div class="dd-gtitle">生活</div>'+rowsOf(life)+'</div>';
+  html+='</div>';
+  var trig=(r&&r.triggers)||[],diary=(r&&r.diary&&r.diary.trim())||'',mood=(r&&r.mood)||'';
+  html+='<div class="dd-extra">';
+  if(trig.length||mood||diary){
+    html+='<div class="dd-extra-bar"><span>诱因 · 心情 · 日记</span><button data-edit="1">编辑</button></div>';
+    if(trig.length||mood)html+='<div class="dd-tags">'+
+      trig.map(function(t){return '<span class="dd-tag warn">'+esc(t)+'</span>'}).join('')+
+      (mood?'<span class="dd-tag">心情：'+esc(mood)+'</span>':'')+'</div>';
+    if(diary)html+='<div class="dd-diary">'+esc(diary)+'</div>';
+  }else{
+    html+='<button class="dd-extra-bar" data-edit="1" style="width:100%"><span>写日记、记诱因或心情</span><span style="color:var(--accent);font-weight:600">添加 ›</span></button>';
+  }
+  html+='</div><div style="text-align:center;padding:0 0 16px"><button class="dd-add-item" id="dd-add-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>自定义记录</button></div>';
+  var box=document.getElementById('day-detail');box.innerHTML=html;
+  var rows=box.querySelectorAll('.dd-row');
+  for(var i=0;i<rows.length;i++)rows[i].onclick=function(){openItemSheet(k,this.dataset.id)};
+  var edits=box.querySelectorAll('[data-edit]');
+  for(var e=0;e<edits.length;e++)edits[e].onclick=function(){openDaySheet(k)};
+  document.getElementById('dd-clear').onclick=function(){clearDay(k)};
+  document.getElementById('dd-add-item').onclick=openItemsSheet;
+}
+function renderRecord(){
+  var todayKey=dkey(new Date());
+  if(!selDay||!/^\d{4}-\d{2}-\d{2}$/.test(selDay)||isNaN(parseKey(selDay).getTime()))selDay=todayKey;
+  if(selDay>todayKey)selDay=todayKey;
+  if(!calYear||calMonth==null){var c=parseKey(selDay);calYear=c.getFullYear();calMonth=c.getMonth()}
+  renderWeekStrip();
+  renderDayDetail();
+  if(calOpen)renderCalendar();
   renderDiaries();
 }
+function setItemCount(k,id,n){
+  var old=state.records[k]||{};
+  var rec=JSON.parse(JSON.stringify(old));
+  n=Math.max(0,Math.min(99,Math.round(+n||0)));
+  var items=Array.isArray(rec.items)?rec.items.slice():[];
+  var counts=rec.counts?JSON.parse(JSON.stringify(rec.counts)):{};
+  var at=items.indexOf(id);
+  if(n<=0){
+    if(at>=0)items.splice(at,1);
+    delete counts[id];
+  }else{
+    if(at<0)items.push(id);
+    if(n>1)counts[id]=n;else delete counts[id];
+  }
+  rec.items=items;
+  if(Object.keys(counts).length)rec.counts=counts;else delete rec.counts;
+  if(!items.length&&!(rec.diary&&rec.diary.trim())&&!(rec.triggers&&rec.triggers.length)&&!rec.mood)delete state.records[k];
+  else state.records[k]=rec;
+  save();
+}
+function clearDay(k){
+  if(!dayHasContent(dayRecord(k))){toast('这天还没有记录');return}
+  if(!confirm('确定删除 '+k+' 这天的全部记录？'))return;
+  delete state.records[k];save();refreshAll();toast('已删除 '+k+' 的记录');
+}
+function openItemSheet(k,id){
+  var it=itemById(id);if(!it)return;
+  var n=itemCount(dayRecord(k),id),prev=n,sc=Number(it.score)||0;
+  var html='<div class="sheet-bar"></div>'+
+    '<h3 class="qty-title">'+itemIcon(id)+esc(itemDisplayName(it))+'</h3>'+
+    '<div class="sub">'+k+' · 当天发生几次'+(sc?'（每次 '+(sc>0?'+':'')+sc+' 分）':'')+'</div>'+
+    '<div class="qty-wrap"><button class="qty-btn" data-step="-1">−</button>'+
+    '<div class="qty-num"><b id="qty-n">'+n+'</b><small id="qty-hint">'+(n>0?'已记录':'未记录')+'</small></div>'+
+    '<button class="qty-btn" data-step="1">+</button></div>'+
+    '<div class="qty-hint">'+(it.bad?'0 = 这天没有发生':'0 = 取消记录')+'</div>'+
+    '<div class="sheet-foot"><button class="btn-ghost" id="qty-cancel">取消</button><button class="btn-primary" id="qty-save">保存</button></div>';
+  openSheet(html);
+  function paint(){
+    document.getElementById('qty-n').textContent=n;
+    document.getElementById('qty-hint').textContent=n>0?(n>1?'共 '+n+' 次':'已记录'):'未记录';
+  }
+  var steps=document.querySelectorAll('#sheet .qty-btn');
+  for(var i=0;i<steps.length;i++)steps[i].onclick=function(){
+    n=Math.max(0,Math.min(99,n+(+this.dataset.step)));
+    paint();
+  };
+  document.getElementById('qty-cancel').onclick=closeSheet;
+  document.getElementById('qty-save').onclick=function(){
+    if(n===prev){closeSheet();return}
+    setItemCount(k,id,n);
+    closeSheet();refreshAll();
+    var vn=itemDisplayName(it);toast(n<=0?'已取消记录：'+vn:(n>1?'已记录：'+vn+' ×'+n:'已记录：'+vn));
+  };
+}
 function openDaySheet(k){
+  selDay=k;
+  var kd=parseKey(k);calYear=kd.getFullYear();calMonth=kd.getMonth();
   var r=dayRecord(k)||{items:[],diary:''},items=r.items||[];
+  var chosen=items.slice(),chosenTrig=(r.triggers||[]).slice(),chosenMood=r.mood||'';
   var chosen=items.slice(),chosenTrig=(r.triggers||[]).slice(),chosenMood=r.mood||'';
   var chosenCounts={};
   if(r&&r.counts)Object.keys(r.counts).forEach(function(id){
@@ -2602,7 +2867,22 @@ document.getElementById('cal-seg').onclick=function(e){
   var bs=this.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===b);
   renderCalendar();
 };
-document.getElementById('btn-edit-today').onclick=function(){openDaySheet(dkey(new Date()))};
+document.getElementById('wk-prev').onclick=function(){selectDay(dkey(shiftDay(parseKey(selDay||dkey(new Date())),-7)))};
+document.getElementById('wk-next').onclick=function(){
+  var t=dkey(new Date()),nk=dkey(shiftDay(parseKey(selDay||t),7));
+  selectDay(nk>t?t:nk);
+};
+document.getElementById('wk-cal-toggle').onclick=function(){
+  calOpen=!calOpen;
+  document.getElementById('cal-wrap').style.display=calOpen?'':'none';
+  this.classList.toggle('on',calOpen);
+  if(calOpen){
+    var d=parseKey(selDay||dkey(new Date()));calYear=d.getFullYear();calMonth=d.getMonth();
+    renderCalendar();
+    var wrap=document.getElementById('cal-wrap');
+    setTimeout(function(){try{wrap.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},80);
+  }
+};
 var seg=document.getElementById('stat-seg');
 for(var s=0;s<seg.children.length;s++)seg.children[s].onclick=function(){statView=this.dataset.v;renderStats()};
 var mtabs=document.getElementById('mind-tabs');
