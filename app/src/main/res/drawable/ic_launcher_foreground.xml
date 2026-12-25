@@ -3,14 +3,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 黑曜底 + Melody 蓝方印 + 黑色负空间双瓣莲苞；整体收在 66dp 安全区内（坐标 27~81） -->
+    <!-- 深墨蓝黑底 + 放大素白双瓣莲苞，去掉方印；整体收在 66dp 安全区内（坐标 30~78） -->
     <path
-        android:fillColor="#3482FF"
-        android:pathData="M42,27h24a15,15 0 0 1 15,15v24a15,15 0 0 1 -15,15h-24a15,15 0 0 1 -15,-15v-24a15,15 0 0 1 15,-15z" />
+        android:fillColor="#F2F5F7"
+        android:pathData="M52,76 C37,68 30,53 33,38 C44,42 51,54 52,64 Z" />
     <path
-        android:fillColor="#000000"
-        android:pathData="M52.3,68 C43,63 39,53 41,43 C48.5,46 52,54 52.3,61 Z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M55.7,68 C65,63 69,53 67,43 C59.5,46 56,54 55.7,61 Z" />
+        android:fillColor="#F2F5F7"
+        android:pathData="M56,76 C71,68 78,53 75,38 C64,42 57,54 56,64 Z" />
 </vector>
