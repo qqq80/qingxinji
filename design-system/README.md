@@ -5,7 +5,8 @@
 | 文件 | 作用 |
 |---|---|
 | `qingxinji-design-tokens.css` | 变量定义（`:root` 浅色 + `[data-theme="dark"]` 深色），118 条 `--qx-*` |
-| `qingxinji-design-system.html` | 规范说明页：色板与对比度、字阶、间距 / 圆角 / 阴影、落地示例（单文件，浏览器直接打开） |
+| `qingxinji-design-system.html` | 规范说明页 v1.0（旧版视觉，保留存档） |
+| `qingxinji-design-system-v2.html` | **当前规范页 v1.3**：Miuix / Melody 风格改版后的完整规范——色彩、字阶、间距 / 圆角 / 阴影、布局导航、组件活样例、动效时长与曲线、深浅色 / 大字 / 无障碍底线、Do & Don't（单文件，浏览器直接打开，支持深浅色切换与色块复制 HEX） |
 
 ## 与 `index.html` 的关系
 

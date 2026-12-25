@@ -142,14 +142,15 @@ app/build.gradle                        # versionName / versionCode 与签名配
 scripts/check.mjs                       # 发布前检查（node scripts/check.mjs）
 design-system/                          # 设计规范：--qx-* tokens 与规范说明页
 design-system/qingxinji-design-tokens.css  # 配色 / 字阶 / 间距 / 圆角 / 阴影变量（单一来源）
-design-system/qingxinji-design-system.html # 规范说明页（单文件，浏览器直接打开）
+design-system/qingxinji-design-system-v2.html # 规范说明页 v1.3（当前，单文件，浏览器直接打开）
+design-system/qingxinji-design-system.html    # 规范说明页 v1.0（存档）
 CHANGELOG.md                            # 版本记录（GitHub Release 说明来源）
 .github/workflows/release.yml           # 打标签自动构建并发布 APK
 ```
 
 ## 界面规范
 
-配色、字阶、圆角、间距、触控尺寸统一由 `design-system/qingxinji-design-tokens.css` 里的 `--qx-*` 变量驱动，规范说明见 `design-system/qingxinji-design-system.html`。`index.html` 已内嵌同一份定义，旧变量名（`--bg` / `--ink` / `--accent` 等）保留为别名自动跟随；改法、约定与同步顺序见 [design-system/README.md](design-system/README.md)。
+配色、字阶、圆角、间距、触控尺寸统一由 `design-system/qingxinji-design-tokens.css` 里的 `--qx-*` 变量驱动，规范说明见 `design-system/qingxinji-design-system-v2.html`（v1.3 视觉）。`index.html` 已内嵌同一份定义，旧变量名（`--bg` / `--ink` / `--accent` 等）保留为别名自动跟随；改法、约定与同步顺序见 [design-system/README.md](design-system/README.md)。
 
 ## 常见问题
 

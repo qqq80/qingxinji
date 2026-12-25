@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清心记 · 设计规范 v1.3</title>
+<style>
+/* ========== Tokens（与 App 内 index.html 逐项一致） ========== */
+:root{
+  color-scheme:light;
+  --qx-font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --qx-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --qx-bg:#F4F6F5; --qx-bg-soft:#ECF1EE; --qx-surface:#FFFFFF; --qx-surface-muted:#F2F5F3;
+  --qx-line:#E6ECE8; --qx-line-strong:#D2DBD6;
+  --qx-ink:#151916; --qx-ink-2:#4B574F; --qx-ink-3:#7C8880;
+  --qx-accent:#2E9E77; --qx-accent-2:#67C7A0; --qx-accent-strong:#1F8A64; --qx-accent-soft:#E4F4EC; --qx-on-accent:#FFFFFF;
+  --qx-gold:#C69B52; --qx-gold-ink:#82612B; --qx-warn:#C9715B; --qx-warn-ink:#A34B35; --qx-info:#3E6F82; --qx-focus:#1F8A64;
+  --qx-hm-0:#EEF2EF; --qx-hm-1:#D5EEE1; --qx-hm-2:#A8E0C5; --qx-hm-3:#66C299; --qx-hm-4:#2E9E77;
+  --qx-hm-break:#F4DFD9; --qx-hm-break-ink:#A34B35;
+  --qx-radius-sm:12px; --qx-radius-md:16px; --qx-radius-lg:28px; --qx-radius-full:999px;
+  --qx-shadow-sm:0 2px 8px rgba(16,20,26,.04);
+  --qx-shadow-md:0 10px 30px rgba(16,20,26,.06);
+  --qx-shadow-lg:0 20px 50px rgba(16,20,26,.14);
+  --qx-card-shadow:0 1px 2px rgba(16,20,26,.02),0 10px 30px rgba(16,20,26,.05);
+  --qx-glass-shadow:0 8px 28px rgba(16,20,26,.12),0 0 0 1px color-mix(in srgb,var(--qx-line) 70%,transparent);
+  --doc-max:1040px;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --qx-bg:#0F1210; --qx-bg-soft:#141816; --qx-surface:#1A1E1C; --qx-surface-muted:#232825;
+  --qx-line:#2A302D; --qx-line-strong:#363E3A;
+  --qx-ink:#F0F2F1; --qx-ink-2:#A7B2AC; --qx-ink-3:#7C8882;
+  --qx-accent:#4FC495; --qx-accent-2:#7FD9B3; --qx-accent-strong:#4FC495; --qx-accent-soft:#1C3A2F; --qx-on-accent:#08130E;
+  --qx-gold:#D8B475; --qx-gold-ink:#D8B475; --qx-warn:#E08B76; --qx-warn-ink:#E08B76; --qx-info:#82BCCD; --qx-focus:#7FD9B3;
+  --qx-hm-0:#222724; --qx-hm-1:#273D33; --qx-hm-2:#2F5C48; --qx-hm-3:#3E8C6A; --qx-hm-4:#4FC495;
+  --qx-hm-break:#4C312C; --qx-hm-break-ink:#E89A86;
+  --qx-shadow-sm:0 2px 8px rgba(0,0,0,.22);
+  --qx-shadow-md:0 10px 30px rgba(0,0,0,.30);
+  --qx-shadow-lg:0 20px 50px rgba(0,0,0,.50);
+  --qx-card-shadow:0 1px 2px rgba(0,0,0,.22),0 10px 30px rgba(0,0,0,.24);
+  --qx-glass-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+:focus-visible{outline:2px solid var(--qx-focus);outline-offset:2px;border-radius:6px}
+body{
+  margin:0;font-family:var(--qx-font-sans);color:var(--qx-ink);
+  background:radial-gradient(120% 50% at 50% 0%,var(--qx-bg-soft) 0%,var(--qx-bg) 55%) no-repeat,var(--qx-bg);
+  min-height:100vh;transition:background .35s ease,color .35s ease;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--doc-max);margin:0 auto;padding:0 24px 96px}
+
+/* ========== 顶栏 ========== */
+.topbar{
+  position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:12px;
+  margin:14px auto 0;padding:8px 10px 8px 18px;border-radius:999px;max-width:calc(var(--doc-max) - 48px);
+  background:color-mix(in srgb,var(--qx-surface) 78%,transparent);
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:var(--qx-glass-shadow);
+}
+.topbar .dot{width:8px;height:8px;border-radius:50%;background:var(--qx-accent);flex:none}
+.topbar .brand{font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.topbar .ver{font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3);white-space:nowrap}
+.topbar nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{
+  text-decoration:none;color:var(--qx-ink-2);font-size:12px;font-weight:600;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s;
+}
+.topbar nav a:hover{background:var(--qx-accent-soft);color:var(--qx-accent-strong)}
+.theme-btn{
+  flex:none;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  background:var(--qx-surface-muted);color:var(--qx-ink-2);transition:transform .42s cubic-bezier(.34,1.56,.64,1),background .2s;
+}
+.theme-btn:active{transform:scale(.9)}
+.theme-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[data-theme="light"] .ico-sun{display:none}
+[data-theme="dark"] .ico-moon{display:none}
+
+/* ========== 封面 ========== */
+.hero{padding:64px 6px 26px}
+.hero .kicker{font-family:var(--qx-mono);font-size:12px;letter-spacing:.14em;color:var(--qx-accent-strong);font-weight:600}
+.hero h1{margin:14px 0 0;font-size:clamp(42px,7vw,68px);line-height:1.06;font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--qx-accent-strong)}
+.hero p{margin:18px 0 0;max-width:600px;font-size:15px;line-height:1.8;color:var(--qx-ink-2)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hero .chips span{font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--qx-surface);box-shadow:var(--qx-shadow-sm);color:var(--qx-ink-2)}
+
+/* ========== 章节骨架 ========== */
+.sec{padding-top:56px;scroll-margin-top:80px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:0 2px 16px}
+.sec-head .idx{font-family:var(--qx-mono);font-size:12px;font-weight:600;color:var(--qx-accent-strong);letter-spacing:.08em}
+.sec-head h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sec-head .desc{margin-left:auto;font-size:12px;color:var(--qx-ink-3);text-align:right}
+.card{
+  background:var(--qx-surface);border-radius:30px;box-shadow:var(--qx-card-shadow);padding:26px 28px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:820px){.grid3,.grid4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.wrap{padding:0 16px 72px}.card{padding:20px 18px;border-radius:26px}.hero{padding-top:44px}}
+@media (max-width:680px){.topbar nav{display:none}.topbar{margin-left:12px;margin-right:12px;max-width:none}.theme-btn{margin-left:auto}}
+
+/* ========== 原则卡 ========== */
+.prin .num{font-family:var(--qx-mono);font-size:11px;color:var(--qx-accent-strong);font-weight:600;letter-spacing:.08em}
+.prin h3{margin:8px 0 6px;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.prin p{margin:0;font-size:13px;line-height:1.75;color:var(--qx-ink-2)}
+
+/* ========== 色板 ========== */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sw{border-radius:18px;overflow:hidden;background:var(--qx-surface-muted);cursor:pointer;border:0;padding:0;text-align:left;font-family:inherit;color:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sw:active{transform:scale(.96)}
+.sw .chip-c{height:64px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--qx-line) 80%,transparent)}
+.sw .meta{padding:9px 12px 11px}
+.sw .nm{display:block;font-size:12px;font-weight:700}
+.sw .hx{display:block;font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3);margin-top:3px}
+.sw .use{display:block;font-size:11px;color:var(--qx-ink-3);margin-top:3px;line-height:1.4}
+.sub-h{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--qx-ink-2);margin:24px 2px 10px}
+.sub-h:first-child{margin-top:0}
+.heat{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.heat .cell{height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--qx-mono);font-size:11px;font-weight:600}
+.note{margin:14px 2px 0;font-size:12px;line-height:1.7;color:var(--qx-ink-3)}
+.note b{color:var(--qx-ink-2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:12.5px;line-height:1.6}
+.kv dt{color:var(--qx-ink-3);white-space:nowrap}
+.kv dd{margin:0;color:var(--qx-ink-2)}
+
+/* ========== 字阶 ========== */
+.type-list{display:flex;flex-direction:column}
+.type-row{display:grid;grid-template-columns:150px 1fr 150px;gap:16px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--qx-line)}
+.type-row:last-child{border-bottom:0}
+.type-row .lab{font-size:12px;font-weight:700;color:var(--qx-ink-2)}
+.type-row .lab small{display:block;font-family:var(--qx-mono);font-size:11px;font-weight:400;color:var(--qx-ink-3);margin-top:3px}
+.type-row .demo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--qx-ink)}
+.type-row .spec{text-align:right;font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3);line-height:1.6}
+@media (max-width:640px){.type-row{grid-template-columns:92px 1fr;gap:10px}.type-row .spec{display:none}}
+.t-display{font-size:38px;font-weight:800;line-height:1.12;letter-spacing:-.02em}
+.t-hero{font-size:64px;font-weight:800;line-height:.92;letter-spacing:-.045em;color:var(--qx-accent-strong)}
+.t-sub{font-size:23px;font-weight:800;line-height:1.2;letter-spacing:-.015em}
+.t-stat{font-size:28px;font-weight:700;line-height:1.15}
+.t-h2{font-size:17px;font-weight:800;line-height:1.4}
+.t-quote{font-size:17px;font-weight:600;line-height:1.7;border-left:3px solid var(--qx-accent);padding-left:12px}
+.t-body{font-size:15px;line-height:1.6}
+.t-sm{font-size:13px;line-height:1.55;color:var(--qx-ink-2)}
+.t-cap{font-size:12px;line-height:1.5;color:var(--qx-ink-3)}
+.t-tab{font-size:11px;font-weight:700;letter-spacing:.02em}
+
+/* ========== 尺度示例 ========== */
+.space-demo{display:flex;flex-direction:column;gap:6px}
+.space-row{display:flex;align-items:center;gap:12px}
+.space-row .bar{height:12px;border-radius:4px;background:var(--qx-accent-2);flex:none}
+.space-row .tag{font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3);width:44px;flex:none}
+.shape-demo{height:72px;border-radius:16px;background:var(--qx-surface);box-shadow:var(--qx-card-shadow);display:grid;place-items:center;font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3)}
+.radius-demo{height:80px;background:var(--qx-surface-muted);display:grid;place-items:center;font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-2);border:0;padding:0;width:100%;cursor:pointer;font-family:var(--qx-mono);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.radius-demo:active{transform:scale(.97)}
+.shadow-demo{height:76px;border-radius:20px;background:var(--qx-surface);display:grid;place-items:center;font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3)}
+
+/* ========== 组件活样例 ========== */
+.stage{
+  border-radius:28px;padding:26px 22px;background:
+    radial-gradient(80% 60% at 20% 0%,color-mix(in srgb,var(--qx-accent) 12%,transparent),transparent 70%),
+    var(--qx-bg-soft);
+  display:flex;flex-direction:column;align-items:center;gap:14px;overflow:hidden;
+}
+.stage.tight{padding:20px 18px}
+.comp-label{font-family:var(--qx-mono);font-size:11px;color:var(--qx-ink-3);letter-spacing:.04em}
+.demo-phone{width:min(340px,100%);background:var(--qx-bg);border-radius:34px;padding:12px;box-shadow:0 20px 50px rgba(16,20,26,.12),0 0 0 1px color-mix(in srgb,var(--qx-line) 60%,transparent)}
+.demo-phone .screen{background:linear-gradient(180deg,var(--qx-bg-soft),var(--qx-bg));border-radius:24px;overflow:hidden;position:relative}
+.m-head{padding:18px 16px 2px}
+.m-head h1{margin:0;font-size:34px;font-weight:800;line-height:1.12;letter-spacing:-.02em}
+.m-head p{margin:5px 0 0;font-size:13px;color:var(--qx-ink-3)}
+.m-card{margin:12px 14px 0;background:var(--qx-surface);border-radius:28px;box-shadow:var(--qx-card-shadow);padding:18px 18px 14px}
+.m-card b{display:block;font-size:15px;font-weight:800}
+.m-card p{margin:6px 0 0;font-size:12px;color:var(--qx-ink-3);line-height:1.6}
+.orb-mini{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--qx-accent-2),var(--qx-accent) 70%);box-shadow:0 10px 20px rgba(16,20,26,.12);flex:none}
+.m-card .rowflex{display:flex;align-items:center;gap:14px}
+
+/* 真实底栏（复刻 App） */
+.tabbar{
+  position:relative;display:flex;align-items:center;width:100%;height:62px;padding:0 4px;border-radius:31px;
+  background:color-mix(in srgb,var(--qx-surface) 80%,transparent);
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:var(--qx-glass-shadow);overflow:hidden;
+}
+.tabbar .tab-ind{position:absolute;top:8px;left:6px;height:46px;border-radius:23px;background:var(--qx-accent-soft);z-index:0;pointer-events:none;transition:left .42s cubic-bezier(.3,1.25,.45,1),width .42s cubic-bezier(.3,1.25,.45,1)}
+.tabbar button{
+  position:relative;z-index:1;flex:1;height:46px;margin:0 2px;border:0;background:none;border-radius:23px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;
+  font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--qx-ink-3);
+  transition:color .2s,transform .2s;
+}
+.tabbar button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.active{color:var(--qx-accent-strong);font-weight:700}
+.tabbar button.active svg{animation:tabPop .5s cubic-bezier(.34,1.56,.64,1)}
+.tabbar button:active{transform:scale(.94)}
+@keyframes tabPop{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* 顶部玻璃页名 */
+.toppill{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px 8px 12px;border-radius:999px;
+  font-size:13px;font-weight:700;letter-spacing:.03em;
+  background:color-mix(in srgb,var(--qx-surface) 74%,transparent);
+  backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 8px 24px rgba(16,20,26,.12),0 0 0 1px color-mix(in srgb,var(--qx-line) 60%,transparent);
+}
+.toppill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--qx-accent)}
+
+/* 按钮 */
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-family:inherit;
+  background:var(--qx-accent-strong);color:var(--qx-on-accent);font-weight:700;font-size:15px;
+  min-height:48px;padding:0 26px;border-radius:24px;
+  box-shadow:0 10px 22px color-mix(in srgb,var(--qx-accent) 28%,transparent);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+}
+.btn-primary:active{transform:scale(.95);transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-family:inherit;
+  background:var(--qx-surface-muted);color:var(--qx-ink-2);font-weight:600;font-size:13px;
+  min-height:44px;padding:0 20px;border-radius:999px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-ghost:active{transform:scale(.95);transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.btn-sos{
+  display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-family:inherit;
+  background:var(--qx-surface-muted);color:var(--qx-warn-ink);font-weight:700;font-size:13.5px;
+  min-height:48px;padding:0 18px;border-radius:24px;gap:6px;
+}
+
+/* 分段 / chip / 开关 / 行 / 二级页头 / 弹层 */
+.seg{display:inline-flex;width:100%;max-width:300px;background:var(--qx-surface-muted);border-radius:999px;padding:4px;gap:2px}
+.seg button{flex:1;border:0;background:none;cursor:pointer;font-family:inherit;padding:10px 0;border-radius:999px;font-size:13px;font-weight:600;color:var(--qx-ink-3);transition:all .25s}
+.seg button.active{background:var(--qx-surface);color:var(--qx-accent-strong);font-weight:700;box-shadow:var(--qx-shadow-sm)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--qx-surface-muted);color:var(--qx-ink-2);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.chip.on{background:var(--qx-accent-strong);color:var(--qx-on-accent);font-weight:700}
+.chip:active{transform:scale(.95);transition:transform .1s}
+.switch{width:42px;height:24px;border-radius:999px;background:var(--qx-line);position:relative;transition:background .25s;flex:none;cursor:pointer;border:0;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+.switch.on{background:var(--qx-accent)}
+.switch.on::after{transform:translateX(18px)}
+.list-demo{width:100%;max-width:320px;background:var(--qx-surface);border-radius:28px;box-shadow:var(--qx-card-shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--qx-line);min-height:62px;background:transparent;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.row:last-child{border-bottom:0}
+.row:active{transform:scale(.985);transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.row .r-ico{width:34px;height:34px;border-radius:12px;background:var(--qx-accent-soft);display:grid;place-items:center;flex:none}
+.row .r-ico svg{width:18px;height:18px;fill:none;stroke:var(--qx-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row .r-txt{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+.row .r-txt small{display:block;font-size:12px;font-weight:400;color:var(--qx-ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{width:16px;height:16px;flex:none;fill:none;stroke:var(--qx-ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+.row:active .chev{transform:translateX(3px)}
+.subhead{display:flex;align-items:center;gap:13px;width:100%;max-width:320px;padding:0 2px}
+.sub-back{width:40px;height:40px;flex:none;border-radius:50%;background:var(--qx-surface);display:grid;place-items:center;color:var(--qx-ink);box-shadow:var(--qx-shadow-sm),0 0 0 1px color-mix(in srgb,var(--qx-line) 70%,transparent)}
+.sub-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.subhead h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.subhead p{margin:3px 0 0;font-size:12px;color:var(--qx-ink-3)}
+.sheet-demo{width:min(340px,100%);background:var(--qx-surface);border-radius:32px 32px 0 0;padding:12px 20px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.16)}
+.sheet-bar{width:36px;height:4px;border-radius:4px;background:var(--qx-line-strong);margin:0 auto 14px}
+.sheet-demo h3{margin:0 0 4px;font-size:17px;font-weight:800}
+.sheet-demo p{margin:0;font-size:12px;color:var(--qx-ink-3)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--qx-accent-soft);color:var(--qx-accent-strong)}
+.badge.gold{background:color-mix(in srgb,var(--qx-gold) 16%,var(--qx-surface));color:var(--qx-gold-ink)}
+.badge.warn{background:color-mix(in srgb,var(--qx-warn) 14%,var(--qx-surface));color:var(--qx-warn-ink)}
+
+/* ========== 动效表 ========== */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--qx-ink-3);letter-spacing:.04em;padding:0 12px 10px;border-bottom:1px solid var(--qx-line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--qx-line);vertical-align:top;line-height:1.6;color:var(--qx-ink-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:700;color:var(--qx-ink);white-space:nowrap}
+.tbl code{font-family:var(--qx-mono);font-size:11px;background:var(--qx-surface-muted);padding:2px 6px;border-radius:6px;color:var(--qx-ink-2);white-space:nowrap}
+.tbl-wrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.curve-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.curve{flex:1;min-width:180px;background:var(--qx-surface-muted);border-radius:16px;padding:12px 14px}
+.curve b{display:block;font-size:12px;font-weight:700}
+.curve code{display:block;font-family:var(--qx-mono);font-size:10.5px;color:var(--qx-ink-3);margin-top:4px;word-break:break-all}
+.curve span{display:block;font-size:11.5px;color:var(--qx-ink-3);margin-top:5px}
+
+/* 动效演示 */
+.motion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.motion-grid{grid-template-columns:repeat(2,1fr)}}
+.motion-tile{border-radius:20px;background:var(--qx-surface-muted);padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-height:132px}
+.motion-tile .mt-name{font-size:12px;font-weight:700}
+.motion-tile .mt-sub{font-size:11px;color:var(--qx-ink-3);line-height:1.5}
+.press-demo{border:0;cursor:pointer;font-family:inherit;background:var(--qx-accent-strong);color:var(--qx-on-accent);font-weight:700;font-size:13px;padding:10px 18px;border-radius:999px;box-shadow:0 8px 18px color-mix(in srgb,var(--qx-accent) 26%,transparent);transition:transform .42s cubic-bezier(.34,1.56,.64,1);user-select:none}
+.press-demo:active{transform:scale(.93);transition:transform .1s cubic-bezier(.2,.8,.2,1)}
+.rise-tile{border-radius:14px;background:var(--qx-surface);box-shadow:var(--qx-shadow-sm);padding:8px 12px;font-size:11px;color:var(--qx-ink-2);animation:qxRise .5s cubic-bezier(.2,.8,.2,1) both}
+.rise-tile:nth-child(2){animation-delay:.09s}
+.rise-tile:nth-child(3){animation-delay:.18s}
+@keyframes qxRise{from{opacity:0;transform:translateY(16px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+.replay{border:0;background:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;color:var(--qx-accent-strong);padding:4px 0}
+
+/* Do / Don't */
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.dodont{grid-template-columns:1fr}}
+.dd{border-radius:24px;padding:20px 22px;background:var(--qx-surface);box-shadow:var(--qx-card-shadow)}
+.dd h4{margin:0 0 10px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.dd .mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.dd.do .mk{background:var(--qx-accent-soft);color:var(--qx-accent-strong)}
+.dd.dont .mk{background:color-mix(in srgb,var(--qx-warn) 15%,var(--qx-surface));color:var(--qx-warn-ink)}
+.dd ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--qx-ink-2)}
+.dd li::marker{color:var(--qx-ink-3)}
+
+/* 复制提示 */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:99;
+  background:color-mix(in srgb,var(--qx-ink) 88%,transparent);color:var(--qx-bg);font-size:12px;font-weight:600;padding:10px 16px;border-radius:999px;
+  transition:opacity .22s ease,transform .32s cubic-bezier(.34,1.56,.64,1);backdrop-filter:blur(12px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--qx-line);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12px;color:var(--qx-ink-3)}
+footer b{color:var(--qx-ink-2)}
+footer a{color:var(--qx-accent-strong);font-weight:700;text-decoration:none}
+footer .sp{margin-left:auto}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="dot"></span>
+  <span class="brand">清心记 · 设计规范</span>
+  <span class="ver">v1.3</span>
+  <nav>
+    <a href="#principle">原则</a>
+    <a href="#color">色彩</a>
+    <a href="#type">字体</a>
+    <a href="#shape">尺度</a>
+    <a href="#layout">布局</a>
+    <a href="#component">组件</a>
+    <a href="#motion">动效</a>
+    <a href="#a11y">深色/大字</a>
+    <a href="#rules">正误</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" aria-label="切换深色模式">
+    <svg class="ico-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">DESIGN SYSTEM · 2026</div>
+    <h1>留白里的<br><em>清心</em>秩序</h1>
+    <p>清心记 v1.3 界面规范：以 Miuix / Melody 的柔和卡片语言为底，保留清心绿作为唯一强调色。所有颜色、字号、圆角与动效均取自 App 内真实令牌与样式，可直接对照落地。</p>
+    <div class="chips">
+      <span>单文件 · 离线</span>
+      <span>浅色 / 深色双主题</span>
+      <span>大字模式 +15%</span>
+      <span>4px 网格</span>
+      <span>触控 ≥ 44px</span>
+      <span>最小字号 12px</span>
+    </div>
+  </header>
+
+  <!-- 01 原则 -->
+  <section class="sec" id="principle">
+    <div class="sec-head"><span class="idx">01</span><h2>设计原则</h2><span class="desc">四条约束，决定每个界面长什么样</span></div>
+    <div class="grid2">
+      <div class="card prin">
+        <div class="num">A / SPACE</div>
+        <h3>留白优先，卡片浮起</h3>
+        <p>浅灰底上只放纯白大圆角卡片，不画描边，阴影极淡。让内容靠留白分组，而不是靠线和框；卡片之间保持 12px 的呼吸距离。</p>
+      </div>
+      <div class="card prin">
+        <div class="num">B / COLOR</div>
+        <h3>绿是唯一的强调色</h3>
+        <p>文字用墨色（ink），交互与正向反馈用清心绿（accent / accent-strong）。暖色只留给警示、破戒与 SOS，金色只留给成就与备份提醒。</p>
+      </div>
+      <div class="card prin">
+        <div class="num">C / MOTION</div>
+        <h3>动效只为解释因果</h3>
+        <p>页面从哪边来就往哪边滑，指示器跟着选中项走，按压给一点回弹。所有动效都能被「减弱动态效果」一键关闭。</p>
+      </div>
+      <div class="card prin">
+        <div class="num">D / CALM</div>
+        <h3>克制、不评判</h3>
+        <p>不用红色大叉、不用倒计时压迫感、不弹窗打扰。破戒只是浅暖色而不是警报红；清心值只给参考，不下结论。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 色彩 -->
+  <section class="sec" id="color">
+    <div class="sec-head"><span class="idx">02</span><h2>色彩系统</h2><span class="desc">点击色块可复制 HEX · 右上角切换深色</span></div>
+    <div class="card">
+      <div class="sub-h">基础与表面</div>
+      <div class="swatches" data-swatch>
+        <button class="sw" data-hex="--qx-bg"><div class="chip-c" style="background:var(--qx-bg)"></div><div class="meta"><span class="nm">页面底色 bg</span><span class="hx">见令牌</span><span class="use">浅灰底，卡片垫底</span></div></button>
+        <button class="sw" data-hex="--qx-bg-soft"><div class="chip-c" style="background:var(--qx-bg-soft)"></div><div class="meta"><span class="nm">底色渐变 bg-soft</span><span class="hx">见令牌</span><span class="use">顶部径向渐变起点</span></div></button>
+        <button class="sw" data-hex="--qx-surface"><div class="chip-c" style="background:var(--qx-surface)"></div><div class="meta"><span class="nm">卡片 surface</span><span class="hx">见令牌</span><span class="use">卡片 · 弹层 · 胶囊</span></div></button>
+        <button class="sw" data-hex="--qx-surface-muted"><div class="chip-c" style="background:var(--qx-surface-muted)"></div><div class="meta"><span class="nm">次要底 muted</span><span class="hx">见令牌</span><span class="use">分段槽 · 次按钮 · 标签</span></div></button>
+        <button class="sw" data-hex="--qx-on-accent"><div class="chip-c" style="background:var(--qx-on-accent);box-shadow:inset 0 0 0 1px var(--qx-line)"></div><div class="meta"><span class="nm">主色上文字 on-accent</span><span class="hx">见令牌</span><span class="use">深色下变为深墨绿</span></div></button>
+      </div>
+
+      <div class="sub-h">文字墨色</div>
+      <div class="swatches" data-swatch>
+        <button class="sw" data-hex="--qx-ink"><div class="chip-c" style="background:var(--qx-ink)"></div><div class="meta"><span class="nm">主文字 ink</span><span class="hx">见令牌</span><span class="use">标题 · 正文 · 主数字</span></div></button>
+        <button class="sw" data-hex="--qx-ink-2"><div class="chip-c" style="background:var(--qx-ink-2)"></div><div class="meta"><span class="nm">次文字 ink-2</span><span class="hx">见令牌</span><span class="use">正文说明 · 次按钮文字</span></div></button>
+        <button class="sw" data-hex="--qx-ink-3"><div class="chip-c" style="background:var(--qx-ink-3)"></div><div class="meta"><span class="nm">辅助文字 ink-3</span><span class="hx">见令牌</span><span class="use">副标题 · 角标 · 未选中</span></div></button>
+        <button class="sw" data-hex="--qx-line"><div class="chip-c" style="background:var(--qx-line)"></div><div class="meta"><span class="nm">分隔线 line</span><span class="hx">见令牌</span><span class="use">列表行分隔 · 轨道</span></div></button>
+      </div>
+
+      <div class="sub-h">品牌与语义</div>
+      <div class="swatches" data-swatch>
+        <button class="sw" data-hex="--qx-accent"><div class="chip-c" style="background:var(--qx-accent)"></div><div class="meta"><span class="nm">主色 accent</span><span class="hx">见令牌</span><span class="use">图形 · 图标 · 装饰</span></div></button>
+        <button class="sw" data-hex="--qx-accent-strong"><div class="chip-c" style="background:var(--qx-accent-strong)"></div><div class="meta"><span class="nm">深主色 accent-strong</span><span class="hx">见令牌</span><span class="use">文字 · 按钮底（对比达标）</span></div></button>
+        <button class="sw" data-hex="--qx-accent-2"><div class="chip-c" style="background:var(--qx-accent-2)"></div><div class="meta"><span class="nm">浅主色 accent-2</span><span class="hx">见令牌</span><span class="use">水球 · 渐变 · 焦点环</span></div></button>
+        <button class="sw" data-hex="--qx-accent-soft"><div class="chip-c" style="background:var(--qx-accent-soft)"></div><div class="meta"><span class="nm">主色柔底 accent-soft</span><span class="hx">见令牌</span><span class="use">选中底 · 图标底 · 横幅</span></div></button>
+      </div>
+      <div class="swatches" style="margin-top:10px" data-swatch>
+        <button class="sw" data-hex="--qx-gold"><div class="chip-c" style="background:var(--qx-gold)"></div><div class="meta"><span class="nm">金色 gold</span><span class="hx">见令牌</span><span class="use">成就 · 备份提醒</span></div></button>
+        <button class="sw" data-hex="--qx-gold-ink"><div class="chip-c" style="background:var(--qx-gold-ink)"></div><div class="meta"><span class="nm">金色文字 gold-ink</span><span class="hx">见令牌</span><span class="use">金色底上的文字</span></div></button>
+        <button class="sw" data-hex="--qx-warn"><div class="chip-c" style="background:var(--qx-warn)"></div><div class="meta"><span class="nm">警示 warn</span><span class="hx">见令牌</span><span class="use">破戒 · 风险 · SOS 图标</span></div></button>
+        <button class="sw" data-hex="--qx-warn-ink"><div class="chip-c" style="background:var(--qx-warn-ink)"></div><div class="meta"><span class="nm">警示文字 warn-ink</span><span class="hx">见令牌</span><span class="use">警示文字 · SOS 文案</span></div></button>
+        <button class="sw" data-hex="--qx-info"><div class="chip-c" style="background:var(--qx-info)"></div><div class="meta"><span class="nm">信息 info</span><span class="hx">见令牌</span><span class="use">中性提示 · 小标签</span></div></button>
+      </div>
+
+      <div class="sub-h">热力日历 0–4 档 + 破戒</div>
+      <div class="heat">
+        <div class="cell" style="background:var(--qx-hm-0);color:var(--qx-ink-3)">0</div>
+        <div class="cell" style="background:var(--qx-hm-1);color:var(--qx-ink-2)">1</div>
+        <div class="cell" style="background:var(--qx-hm-2);color:var(--qx-ink)">2</div>
+        <div class="cell" style="background:var(--qx-hm-3);color:var(--qx-ink)">3</div>
+        <div class="cell" style="background:var(--qx-hm-4);color:#fff">4</div>
+        <div class="cell" style="background:var(--qx-hm-break);color:var(--qx-hm-break-ink)">破</div>
+      </div>
+      <p class="note">热力档位只表达「当日状态强弱」：0 为空白，4 为满档（在深色下 4 档用主色）。<b>破戒用浅暖底色（hm-break）</b>而不是大红，配合 warn-ink 文字，保留不评判的语气。</p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="grid2">
+        <div>
+          <div class="sub-h" style="margin-top:0">对比度约定</div>
+          <dl class="kv">
+            <dt>正文 / 底色</dt><dd>≥ 4.5 : 1（用 ink / ink-2，不用 ink-3 写长文）</dd>
+            <dt>大字 / 图标</dt><dd>≥ 3 : 1（ink-3 仅用于 12px 辅助信息）</dd>
+            <dt>按钮</dt><dd>底 <code style="font-family:var(--qx-mono);font-size:11px">accent-strong</code> + 文字 <code style="font-family:var(--qx-mono);font-size:11px">on-accent</code></dd>
+            <dt>焦点环</dt><dd><code style="font-family:var(--qx-mono);font-size:11px">2px solid var(--qx-focus)</code>，偏移 2px</dd>
+          </dl>
+        </div>
+        <div>
+          <div class="sub-h" style="margin-top:0">深色主题映射</div>
+          <dl class="kv">
+            <dt>背景</dt><dd>#0F1210 墨绿黑，不是纯黑</dd>
+            <dt>卡片</dt><dd>#1A1E1C 略亮于底，靠阴影分层</dd>
+            <dt>主色</dt><dd>#4FC495 提亮，确保暗底可读</dd>
+            <dt>柔底</dt><dd>#1C3A2F 深绿，选中态仍然柔和</dd>
+            <dt>关系</dt><dd>只映射同一组语义变量，结构不改、圆角不改</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 字体 -->
+  <section class="sec" id="type">
+    <div class="sec-head"><span class="idx">03</span><h2>字体与字阶</h2><span class="desc">系统无衬线 · 十级字阶 · 下限 12px</span></div>
+    <div class="card">
+      <div class="type-list">
+        <div class="type-row"><div class="lab">页面大标题<small>.m-head h1</small></div><div class="demo t-display">清心</div><div class="spec">38px / 800 / 1.12<br>字距 -0.02em</div></div>
+        <div class="type-row"><div class="lab">首页清心值<small>.hero-score .num</small></div><div class="demo"><span class="t-hero">92</span></div><div class="spec">64px / 800 / 0.92<br>字距 -0.045em</div></div>
+        <div class="type-row"><div class="lab">二级页标题<small>.sub-title h2</small></div><div class="demo t-sub">关于清心记</div><div class="spec">23px / 800 / 1.2<br>字距 -0.015em</div></div>
+        <div class="type-row"><div class="lab">统计大数字<small>.stat-num</small></div><div class="demo"><span class="t-stat">28</span><span class="t-cap"> 天</span></div><div class="spec">28px / 700 / 1.15</div></div>
+        <div class="type-row"><div class="lab">小节标题<small>.sec-title h2</small></div><div class="demo t-h2">近 7 天记录</div><div class="spec">17px / 800 / 1.4</div></div>
+        <div class="type-row"><div class="lab">名言正文<small>.quote-text</small></div><div class="demo t-quote">心不动，则不痛。</div><div class="spec">17px / 600 / 1.7<br>左侧 3px 主色线</div></div>
+        <div class="type-row"><div class="lab">正文<small>--qx-fs-body</small></div><div class="demo t-body">记一次冲动，不会重置连续天数。</div><div class="spec">15px / 400 / 1.6</div></div>
+        <div class="type-row"><div class="lab">列表主文案<small>.row .r-txt</small></div><div class="demo t-sm" style="color:var(--qx-ink);font-weight:600">恢复码<small style="display:block;font-weight:400;font-size:12px;color:var(--qx-ink-3);margin-top:3px">用于换机后找回手势密码</small></div><div class="spec">14.5px / 600<br>副行 12px</div></div>
+        <div class="type-row"><div class="lab">辅助说明<small>--qx-fs-sm</small></div><div class="demo t-sm">所有记录只保存在本机</div><div class="spec">13px / 400 / 1.55</div></div>
+        <div class="type-row"><div class="lab">角标 / 注脚<small>--qx-fs-caption</small></div><div class="demo t-cap">数据仅保存在当前设备</div><div class="spec">12px / 400 / 1.5</div></div>
+        <div class="type-row"><div class="lab">底栏标签<small>.tab</small></div><div class="demo t-tab" style="color:var(--qx-accent-strong)">清心</div><div class="spec">11px / 700 / 0.02em</div></div>
+      </div>
+    </div>
+    <p class="note">字体栈：<b>-apple-system → PingFang SC → HarmonyOS Sans SC → Noto Sans SC → Microsoft YaHei</b>。App 内不使用任何网络字体；旧版的衬线名言字体已改为无衬线 600，与整体更统一。大字模式只放大字号阶梯（约 +15%），不加粗、不换行距规则。</p>
+  </section>
+
+  <!-- 04 尺度 -->
+  <section class="sec" id="shape">
+    <div class="sec-head"><span class="idx">04</span><h2>间距 · 圆角 · 阴影</h2><span class="desc">4px 网格为骨，大圆角为形</span></div>
+    <div class="grid3">
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">间距阶梯</div>
+        <div class="space-demo">
+          <div class="space-row"><span class="tag">4px</span><span class="bar" style="width:4px"></span></div>
+          <div class="space-row"><span class="tag">8px</span><span class="bar" style="width:8px"></span></div>
+          <div class="space-row"><span class="tag">12px</span><span class="bar" style="width:12px"></span></div>
+          <div class="space-row"><span class="tag">16px</span><span class="bar" style="width:16px"></span></div>
+          <div class="space-row"><span class="tag">20px</span><span class="bar" style="width:20px"></span></div>
+          <div class="space-row"><span class="tag">24px</span><span class="bar" style="width:24px"></span></div>
+          <div class="space-row"><span class="tag">32px</span><span class="bar" style="width:32px"></span></div>
+          <div class="space-row"><span class="tag">40px</span><span class="bar" style="width:40px"></span></div>
+        </div>
+        <p class="note">卡片间距 12；卡片内边距 20 / 18 / 16 三档；卡片区块间距 24；相邻可点元素之间至少留 8。</p>
+      </div>
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">圆角四档</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="radius-demo" style="border-radius:12px" data-copy="12px">12 小件</button>
+          <button class="radius-demo" style="border-radius:16px" data-copy="16px">16 内嵌</button>
+          <button class="radius-demo" style="border-radius:28px" data-copy="28px">28 卡片</button>
+          <button class="radius-demo" style="border-radius:999px" data-copy="999px">999 胶囊</button>
+        </div>
+        <p class="note">卡片 / 弹层 / 横幅：28–30；内嵌小组件：16–22；图标底 / 输入框：12–18；按钮、标签、底栏：胶囊。以 <b>28</b> 作为卡片基准，视觉上比旧版 20 更柔和。</p>
+      </div>
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">阴影三档</div>
+        <div style="display:grid;gap:12px">
+          <div class="shadow-demo" style="box-shadow:var(--qx-shadow-sm)">sm · 小件 / 标签</div>
+          <div class="shadow-demo" style="box-shadow:var(--qx-shadow-md)">md · 按钮 / 选中项</div>
+          <div class="shadow-demo" style="box-shadow:var(--qx-card-shadow)">card · 卡片（实际使用）</div>
+        </div>
+        <p class="note">浅色阴影用带蓝灰调的 <b>rgba(16,20,26,…)</b>，很淡；卡片不用描边，只靠阴影浮起。深色下阴影加深到 0.22–0.30，并在胶囊上补 1px 内亮边。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 布局 -->
+  <section class="sec" id="layout">
+    <div class="sec-head"><span class="idx">05</span><h2>布局与导航</h2><span class="desc">大标题页头 + 常驻悬浮胶囊底栏</span></div>
+    <div class="grid2">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="sub-h" style="margin-top:0">页面骨架</div>
+        <div class="demo-phone">
+          <div class="screen">
+            <div class="m-head"><h1>统计</h1><p>看见自己的节奏</p></div>
+            <div class="m-card" style="display:flex;gap:14px;align-items:center">
+              <div class="orb-mini"></div>
+              <div><b style="margin:0">连续 12 天</b><p>最佳 28 天 · 本周打卡 6 天</p></div>
+            </div>
+            <div class="m-card" style="padding-bottom:18px"><b>本周节奏</b><p>周一至周日 · 7 天</p>
+              <div style="display:flex;gap:5px;align-items:flex-end;height:56px;margin-top:10px">
+                <span style="flex:1;height:36%;border-radius:6px;background:var(--qx-hm-2)"></span>
+                <span style="flex:1;height:68%;border-radius:6px;background:var(--qx-accent-2)"></span>
+                <span style="flex:1;height:52%;border-radius:6px;background:var(--qx-accent-2)"></span>
+                <span style="flex:1;height:88%;border-radius:6px;background:var(--qx-accent)"></span>
+                <span style="flex:1;height:44%;border-radius:6px;background:var(--qx-accent-2)"></span>
+                <span style="flex:1;height:72%;border-radius:6px;background:var(--qx-accent)"></span>
+                <span style="flex:1;height:24%;border-radius:6px;background:var(--qx-hm-1)"></span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;padding:14px 14px 16px">
+              <div class="tabbar" id="demoTabbar">
+                <span class="tab-ind"></span>
+                <button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>清心</button>
+                <button data-t="record"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>记录</button>
+                <button class="active" data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>统计</button>
+                <button data-t="mind"><svg viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 14.5 16 18 12 21z"/></svg>修心</button>
+                <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>我的</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note">页面内边距横向 16（内容宽上限 520）；顶部 10 + 安全区；底部给底栏留出 20 + 底栏高度的空间。页头左上大标题 + 灰色副标题，不再使用传统 AppBar。</p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="sub-h" style="margin-top:0">底部悬浮胶囊（可点击体验）</div>
+        <div class="stage tight" style="border-radius:22px">
+          <div class="tabbar" id="demoTabbar2">
+            <span class="tab-ind"></span>
+            <button class="active" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>清心</button>
+            <button data-t="record"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>记录</button>
+            <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>统计</button>
+            <button data-t="mind"><svg viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 14.5 16 18 12 21z"/></svg>修心</button>
+            <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>我的</button>
+          </div>
+        </div>
+        <dl class="kv">
+          <dt>尺寸</dt><dd>左右各 14，高 62，圆角 31（全胶囊）</dd>
+          <dt>材质</dt><dd>卡片色 80% + 毛玻璃 <code style="font-family:var(--qx-mono);font-size:11px">blur(22px) saturate(1.5)</code></dd>
+          <dt>页签</dt><dd>高 46，图标 21px / 描边 1.9，文字 11px；选中用 accent-soft 底 + accent-strong 字</dd>
+          <dt>指示器</dt><dd>浅绿胶囊在页签间滑动 0.42s，弹性曲线；选中图标弹性放大</dd>
+          <dt>滚动</dt><dd>常驻悬浮，不收缩、不隐藏；再点当前页签回到顶部</dd>
+        </dl>
+        <div class="sub-h">顶部玻璃页名胶囊</div>
+        <div class="stage tight" style="border-radius:22px;background:linear-gradient(140deg,var(--qx-bg-soft),color-mix(in srgb,var(--qx-accent) 16%,var(--qx-bg-soft)))">
+          <span class="toppill">统计</span>
+        </div>
+        <p class="note">仅在页面滚动超过 120px 后浮现，展示当前页名，点击回到顶部；记录页因日历吸顶不显示。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 组件 -->
+  <section class="sec" id="component">
+    <div class="sec-head"><span class="idx">06</span><h2>组件规范</h2><span class="desc">全部按真实样式复刻，可直接点击体验</span></div>
+
+    <div class="grid2">
+      <!-- 按钮 -->
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">按钮与标签</div>
+        <div class="stage" style="border-radius:22px">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center">
+            <button class="btn-primary">开始练习</button>
+            <button class="btn-ghost">跳过这一句</button>
+            <button class="btn-sos">很急，帮帮我</button>
+          </div>
+          <div class="chips">
+            <button class="chip on">今天</button>
+            <button class="chip">本周</button>
+            <button class="chip">本月</button>
+            <button class="chip">全部</button>
+          </div>
+          <div class="chips">
+            <span class="badge">连续 7 天</span>
+            <span class="badge gold">首次备份</span>
+            <span class="badge warn">含破戒</span>
+          </div>
+        </div>
+        <p class="note">主按钮：高 48、圆角 24、主色强 + 柔影 <b>0 10px 22px accent/28%</b>；次按钮：浅底无描边胶囊；紧急入口用浅底 + warn-ink 文字，不用满屏大红。全部按压 <b>scale .95</b>，松手弹性回弹。</p>
+      </div>
+
+      <!-- 分段 / 开关 / 输入 -->
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">分段 · 开关 · 输入</div>
+        <div class="stage" style="border-radius:22px">
+          <div class="seg" id="demoSeg">
+            <button class="active">周</button>
+            <button>月</button>
+            <button>年</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;background:var(--qx-surface);border-radius:18px;padding:12px 16px;box-shadow:var(--qx-shadow-sm)">
+            <span style="font-size:13px;font-weight:600">允许截屏</span>
+            <button class="switch" id="demoSwitch" aria-label="演示开关"></button>
+          </div>
+          <div style="width:100%;max-width:300px;background:var(--qx-surface-muted);border-radius:18px;padding:14px;font-size:13px;color:var(--qx-ink-2);box-shadow:inset 0 0 0 2px transparent;text-align:left">
+            写一句此刻的感受…
+          </div>
+        </div>
+        <dl class="kv" style="margin-top:14px">
+          <dt>分段控件</dt><dd>浅底胶囊槽 padding 4，选中项白底 + accent-strong 字 + 微影</dd>
+          <dt>开关</dt><dd>42 × 24 轨道，18 圆滑块，开=accent 底；滑块 0.42s 弹性位移</dd>
+          <dt>输入框</dt><dd>无边框，浅底 18 圆角 padding 14；聚焦时 2px accent-2 光环</dd>
+        </dl>
+      </div>
+
+      <!-- 列表行与二级页 -->
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">列表行 · 二级菜单</div>
+        <div class="stage" style="border-radius:22px">
+          <div class="list-demo">
+            <button class="row">
+              <span class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 20h9M3 20h4l11-11a2.8 2.8 0 0 0-4-4L3 16z"/></svg></span>
+              <span class="r-txt">记录与目标<small>6 项记录 · 2 个预案 · 连续 30 天</small></span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <button class="row">
+              <span class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/></svg></span>
+              <span class="r-txt">外观与图标<small>跟随系统 · 默认图标 · 标准字号</small></span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <button class="row">
+              <span class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+              <span class="r-txt">隐私与安全<small>手势锁已开启 · 截屏已禁止</small></span>
+              <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <dl class="kv" style="margin-top:14px">
+          <dt>列表行</dt><dd>最小高 62（可点区 ≥ 48），左右 16，行间 1px line 分隔；图标底 34 圆角 12 用 accent-soft</dd>
+          <dt>主副文案</dt><dd>主 14.5 / 600，副 12 / ink-3 单行省略；右侧箭头 16px，按压右移 3px</dd>
+          <dt>二级页头</dt><dd>返回圆按钮 40 + 标题 23px / 800 + 副标 12px</dd>
+        </dl>
+      </div>
+
+      <!-- 二级页头 + 弹层 -->
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">二级页头 · 底部弹层</div>
+        <div class="stage" style="border-radius:22px;padding-bottom:0">
+          <div class="subhead">
+            <span class="sub-back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span>
+            <div><h2>隐私与安全</h2><p>手势锁 · 截屏保护</p></div>
+          </div>
+          <div class="sheet-demo">
+            <div class="sheet-bar"></div>
+            <h3>设置持戒目标</h3>
+            <p>目标天数只用于进度展示，不会限制你的记录。</p>
+          </div>
+        </div>
+        <p class="note">二级页从右侧整页滑入（0.38s，iOS 风格缓出曲线），卡片内容错峰淡入上移；弹层从底部滑入（0.46s，轻弹性），顶部 32 圆角 + 36×4 把手。返回、ESC、系统返回键逐级退出。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 动效 -->
+  <section class="sec" id="motion">
+    <div class="sec-head"><span class="idx">07</span><h2>动效规范</h2><span class="desc">时长 / 曲线 / 用途，全部可被减弱动态关闭</span></div>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>场景</th><th>时长</th><th>曲线</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>按压反馈</td><td><code>0.10s</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>按钮 / 标签 / 日期格 / 行缩放到 0.95–0.985；行 0.985 更轻</td></tr>
+            <tr><td>松手回弹</td><td><code>0.42s</code></td><td><code>cubic-bezier(.34,1.56,.64,1)</code></td><td>弹性过冲回位，给一点“呼吸感”</td></tr>
+            <tr><td>底栏指示器</td><td><code>0.42s</code></td><td><code>cubic-bezier(.3,1.25,.45,1)</code></td><td>胶囊在页签间位移与宽度变化</td></tr>
+            <tr><td>页切换</td><td><code>0.32s</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>按页签顺序前后移动 24px + 淡入淡出</td></tr>
+            <tr><td>卡片入场</td><td><code>0.50s</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>上移 16px + 轻缩放，子项按 45ms 错峰</td></tr>
+            <tr><td>内容切换</td><td><code>0.30s</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>分段 / 标签切换时上移 8px 淡入</td></tr>
+            <tr><td>二级页滑入</td><td><code>0.38s</code></td><td><code>cubic-bezier(.22,1,.36,1)</code></td><td>整页从右侧入，内容再上移 12px 淡入</td></tr>
+            <tr><td>底部弹层</td><td><code>0.46s</code></td><td><code>cubic-bezier(.22,1.18,.34,1)</code></td><td>轻弹性上滑；遮罩 0.3s 淡入</td></tr>
+            <tr><td>折叠展开</td><td><code>0.30s</code></td><td><code>cubic-bezier(.2,.8,.2,1)</code></td><td>内容上移 6px 淡入；箭头旋转 0.36s 弹性</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="curve-row">
+        <div class="curve"><b>标准缓出 standard</b><code>cubic-bezier(.2,.8,.2,1)</code><span>一切位移与淡入的默认选择</span></div>
+        <div class="curve"><b>弹性 spring</b><code>cubic-bezier(.34,1.56,.64,1)</code><span>回弹、图标弹跳、开关滑块</span></div>
+        <div class="curve"><b>减速缓出 decelerate</b><code>cubic-bezier(.22,1,.36,1)</code><span>整页级滑入，尾巴更长更稳</span></div>
+        <div class="curve"><b>轻弹 pop</b><code>cubic-bezier(.22,1.18,.34,1)</code><span>底部弹层，轻微过冲</span></div>
+      </div>
+
+      <div class="motion-grid" style="margin-top:18px">
+        <div class="motion-tile">
+          <div class="mt-name">按压回弹</div>
+          <button class="press-demo">按住我</button>
+          <div class="mt-sub">按压缩到 0.93–0.95，松手走 spring 过冲回来</div>
+        </div>
+        <div class="motion-tile">
+          <div class="mt-name">卡片错峰入场</div>
+          <button class="replay" id="replayRise">重播</button>
+          <div class="void" id="riseBox" style="display:flex;flex-direction:column;gap:6px;width:100%">
+            <span class="rise-tile">第一张卡片</span>
+            <span class="rise-tile">第二张卡片</span>
+            <span class="rise-tile">第三张卡片</span>
+          </div>
+          <div class="mt-sub">每项间隔 45ms</div>
+        </div>
+        <div class="motion-tile">
+          <div class="mt-name">指示器滑动</div>
+          <div class="seg" id="demoSeg2" style="max-width:100%">
+            <button class="active">一</button><button>二</button><button>三</button>
+          </div>
+          <div class="mt-sub">点上方“一 / 二 / 三”看胶囊滑动</div>
+        </div>
+        <div class="motion-tile">
+          <div class="mt-name">减弱动态</div>
+          <div style="font-size:12px;color:var(--qx-ink-2);line-height:1.7">系统开启「减弱动态效果」时，<b>所有位移 / 弹性 / 错峰入场自动关闭</b>，仅保留必要的状态切换。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 深色 / 大字 -->
+  <section class="sec" id="a11y">
+    <div class="sec-head"><span class="idx">08</span><h2>深色模式 · 大字 · 无障碍</h2><span class="desc">同一套结构，只换令牌</span></div>
+    <div class="grid3">
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">深色模式</div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--qx-ink-2)">
+          <li>背景 <b>#0F1210</b> 带绿调的墨黑，不是纯黑</li>
+          <li>卡片 <b>#1A1E1C</b>，仅比底亮一档，靠阴影分层</li>
+          <li>主色提亮为 <b>#4FC495</b>，主色上的文字改为深墨绿</li>
+          <li>柔底变 <b>#1C3A2F</b>，选中态保持低饱和</li>
+          <li>不做反色，不单独写深色样式，全部走令牌</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">大字模式</div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--qx-ink-2)">
+          <li>在 <b>html[data-bigfont]</b> 下整体字阶放大 ~15%</li>
+          <li>大标题 38 → 40，正文 15 → 17，说明 12 → 13.5</li>
+          <li>首页清心值在窄屏下自动收一档，避免溢出</li>
+          <li>只放大文字，不改卡片圆角、间距与图标</li>
+          <li>所有文本容器必须能换行或省略，不允许横向溢出</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="sub-h" style="margin-top:0">无障碍底线</div>
+        <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--qx-ink-2)">
+          <li>触控热区 <b>≥ 44px</b>（视觉可更小，用透明热区补）</li>
+          <li>正文对比度 ≥ 4.5:1，大字 ≥ 3:1</li>
+          <li>键盘可达：入口支持 Enter / 空格，焦点环 2px 主色</li>
+          <li>可交互元素带 <b>aria-label</b> 或可见文字</li>
+          <li>遵循 <b>prefers-reduced-motion</b> 与系统字体设置</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 正误 -->
+  <section class="sec" id="rules">
+    <div class="sec-head"><span class="idx">09</span><h2>做与不做</h2><span class="desc">评审时对照这 10 条</span></div>
+    <div class="dodont">
+      <div class="dd do">
+        <h4><span class="mk">✓</span>应该这样</h4>
+        <ul>
+          <li>卡片放在浅灰底上，用留白和 28 大圆角分组</li>
+          <li>用 <b>accent-strong</b> 做文字与按钮，用 <b>accent</b> 做图标和图形</li>
+          <li>列表行主文案 600，副文案 12px 灰字，单行省略</li>
+          <li>弹层、二级页都从正确的方向进来，且能被系统返回键逐级关闭</li>
+          <li>新组件优先复用现有圆角四档与三档阴影</li>
+        </ul>
+      </div>
+      <div class="dd dont">
+        <h4><span class="mk">✕</span>不要这样</h4>
+        <ul>
+          <li>给卡片加 1px 灰描边或重投影</li>
+          <li>用 <b>accent</b> 浅绿在浅底上写正文（对比度不足）</li>
+          <li>用正红 / 感叹号 / 大叉渲染破戒与失败</li>
+          <li>底栏滚动后收缩、隐藏或改变高度</li>
+          <li>写死颜色值而不走 <code style="font-family:var(--qx-mono);font-size:11px">var(--qx-*)</code> 令牌</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>清心记 · 设计规范 v1.3</b>
+    <span>对应 App v1.3.3 · 2026-12</span>
+    <span class="sp">开源地址：<a href="https://github.com/qqq80/qingxinji" target="_blank" rel="noopener">github.com/qqq80/qingxinji</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  // 主题
+  var tb=document.getElementById('themeBtn');
+  tb.onclick=function(){
+    var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('qx_spec_theme',next)}catch(e){}
+    setTimeout(fillHex,30);
+  };
+  try{var saved=localStorage.getItem('qx_spec_theme');if(saved)root.setAttribute('data-theme',saved)}catch(e){}
+
+  // 复制提示
+  var toast=document.getElementById('toast'),tt;
+  function tip(t){toast.textContent=t||'已复制';toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},1400)}
+  function copy(t){try{navigator.clipboard.writeText(t).then(function(){tip('已复制 '+t)},function(){tip(t)})}catch(e){tip(t)}}
+
+  // 色块复制当前主题实际颜色
+  function toHex(v){
+    var s=(v||'').trim();
+    if(/^#[0-9a-fA-F]{3,8}$/.test(s))return s.toUpperCase();
+    var m=s.match(/rgba?\(([^)]+)\)/);
+    if(!m)return s;
+    var p=m[1].split(',').map(function(x){return parseFloat(x)});
+    function h(n){var t=Math.max(0,Math.min(255,Math.round(n))).toString(16);return t.length<2?'0'+t:t}
+    return ('#'+h(p[0])+h(p[1])+h(p[2])).toUpperCase();
+  }
+  var sws=document.querySelectorAll('[data-swatch] .sw');
+  function fillHex(){
+    for(var i=0;i<sws.length;i++){
+      var v=sws[i].dataset.hex;
+      var c=toHex(getComputedStyle(root).getPropertyValue(v));
+      sws[i].querySelector('.hx').textContent=c;
+    }
+  }
+  fillHex();
+  for(var i=0;i<sws.length;i++)sws[i].onclick=function(){
+    var c=this.querySelector('.hx').textContent;
+    copy(c);
+  };
+  var rds=document.querySelectorAll('[data-copy]');
+  for(var j=0;j<rds.length;j++)rds[j].onclick=function(){copy(this.dataset.copy)};
+
+  // 底栏指示器
+  function initTabbar(bar){
+    if(!bar)return;
+    var ind=bar.querySelector('.tab-ind');
+    function place(btn,animate){
+      if(!animate)ind.style.transition='none';
+      ind.style.left=(btn.offsetLeft)+'px';
+      ind.style.width=(btn.offsetWidth)+'px';
+      if(!animate)requestAnimationFrame(function(){ind.style.transition=''});
+    }
+    var btns=bar.querySelectorAll('button');
+    for(var k=0;k<btns.length;k++)btns[k].onclick=function(){
+      for(var m=0;m<btns.length;m++)btns[m].classList.remove('active');
+      this.classList.add('active');
+      place(this,true);
+      var svg=this.querySelector('svg');svg.style.animation='none';void svg.offsetWidth;svg.style.animation='';
+    };
+    var act=bar.querySelector('.active')||btns[0];
+    requestAnimationFrame(function(){place(act,false)});
+    window.addEventListener('resize',function(){var a=bar.querySelector('.active');if(a)place(a,false)});
+  }
+  initTabbar(document.getElementById('demoTabbar'));
+  initTabbar(document.getElementById('demoTabbar2'));
+
+  // 分段
+  function initSeg(seg){
+    if(!seg)return;
+    var bs=seg.querySelectorAll('button');
+    for(var k=0;k<bs.length;k++)bs[k].onclick=function(){
+      for(var m=0;m<bs.length;m++)bs[m].classList.remove('active');
+      this.classList.add('active');
+    };
+  }
+  initSeg(document.getElementById('demoSeg'));
+  initSeg(document.getElementById('demoSeg2'));
+
+  // 开关
+  var sw=document.getElementById('demoSwitch');
+  if(sw)sw.onclick=function(){this.classList.toggle('on');tip(this.classList.contains('on')?'开关：开（accent 底）':'开关：关（line 底）')};
+
+  // 重播错峰入场
+  var rp=document.getElementById('replayRise'),box=document.getElementById('riseBox');
+  if(rp)rp.onclick=function(){
+    var tiles=box.querySelectorAll('.rise-tile');
+    for(var t=0;t<tiles.length;t++){tiles[t].style.animation='none';}
+    void box.offsetWidth;
+    for(var t2=0;t2<tiles.length;t2++){tiles[t2].style.animation='';}
+    tip('已重播');
+  };
+})();
+</script>
+</body>
+</html>
