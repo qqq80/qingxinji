@@ -149,3 +149,19 @@
   --qx-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.28);
   --qx-shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45);
 }
+
+
+/* ---------- 大字模式（v1.2.2） ---------- */
+/* 设置页开启大字模式时，在 <html> 上加 data-bigfont="1"；仅放大字阶，不改配色 */
+html[data-bigfont] {
+  --qx-fs-display: 38px;
+  --qx-fs-stat: 32px;
+  --qx-fs-title: 27px;
+  --qx-fs-h2: 19px;
+  --qx-fs-h3: 17px;
+  --qx-fs-body-lg: 18px;
+  --qx-fs-body: 17px;
+  --qx-fs-sm: 15px;
+  --qx-fs-caption: 13.5px;
+  --qx-fs-overline: 13.5px;
+}
