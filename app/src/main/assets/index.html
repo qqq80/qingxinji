@@ -1386,6 +1386,70 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
   .week-row{gap:0}
   .wkd::before{inset:0 -4px}
 }
+
+/* ===== v1.5.3 试点 · 底栏液态玻璃（Liquid Glass，材质分层借鉴 MIT yichen08092025/liquid-glass） ===== */
+:root{
+  --qx-lg-blur:22px; --qx-lg-sat:180%; --qx-lg-bright:1.02;
+  --qx-lg-tint:240 246 242; --qx-lg-fill:.84; --qx-lg-fill-lo:.74; --qx-lg-rim:.95; --qx-lg-sheen:.56;
+  --qx-lg-shadow:0 16px 36px -14px rgba(16,20,26,.28),0 6px 14px -8px rgba(16,20,26,.16);
+  --qx-lg-inner:inset 0 1.5px 0 rgba(255,255,255,.78),inset 0 -1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.24),inset -1px 0 0 rgba(255,255,255,.24),inset 0 -24px 36px -26px rgba(4,20,14,.24);
+}
+[data-theme="dark"]{
+  --qx-lg-blur:20px; --qx-lg-sat:180%; --qx-lg-bright:1;
+  --qx-lg-tint:18 24 21; --qx-lg-fill:.78; --qx-lg-fill-lo:.68; --qx-lg-rim:.44; --qx-lg-sheen:.34;
+  --qx-lg-shadow:0 18px 40px -14px rgba(0,0,0,.72),0 8px 18px -8px rgba(0,0,0,.5);
+  --qx-lg-inner:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.05),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.12);
+}
+.tabbar{
+  isolation:isolate;border:0;
+  background:
+    radial-gradient(120% 90% at 8% -10%,rgba(214,238,255,.22),transparent 55%),
+    radial-gradient(90% 80% at 100% 115%,rgba(255,246,222,.16),transparent 60%),
+    linear-gradient(152deg,rgb(var(--qx-lg-tint)/var(--qx-lg-fill)) 0%,rgb(var(--qx-lg-tint)/var(--qx-lg-fill-lo)) 52%,rgb(var(--qx-lg-tint)/var(--qx-lg-fill)) 100%);
+  -webkit-backdrop-filter:blur(var(--qx-lg-blur)) saturate(var(--qx-lg-sat)) brightness(var(--qx-lg-bright));
+  backdrop-filter:blur(var(--qx-lg-blur)) saturate(var(--qx-lg-sat)) brightness(var(--qx-lg-bright));
+  box-shadow:var(--qx-lg-shadow),var(--qx-lg-inner);
+}
+/* 1.5px 渐变镜面描边：左上最亮 → 中段隐去 → 右下微亮 */
+.tabbar::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:linear-gradient(154deg,
+    rgb(255 255 255 / calc(var(--qx-lg-rim) * 1)) 0%,
+    rgb(255 255 255 / calc(var(--qx-lg-rim) * .5)) 18%,
+    rgb(255 255 255 / 0) 44%,
+    rgb(255 255 255 / calc(var(--qx-lg-rim) * .14)) 74%,
+    rgb(255 255 255 / calc(var(--qx-lg-rim) * .66)) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;z-index:2;
+}
+/* 表面高光：天光 + 左上镜面光斑 */
+.tabbar::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:
+    radial-gradient(130% 85% at 50% -22%,rgba(255,255,255,.44),rgba(255,255,255,.08) 48%,transparent 68%),
+    radial-gradient(26% 18% at 14% 6%,rgba(255,255,255,.42),transparent 70%);
+  mix-blend-mode:screen;opacity:var(--qx-lg-sheen);pointer-events:none;z-index:1;
+}
+.tabbar > *{z-index:3}
+.tabbar .tab{color:var(--ink2)}
+/* Chromium 边缘折射（由内联运行时注入 --qx-lg-refract） */
+@supports (backdrop-filter: url(#qx-lg-probe)){
+  .tabbar.qx-lg-refract{
+    -webkit-backdrop-filter:blur(var(--qx-lg-blur)) saturate(var(--qx-lg-sat)) brightness(var(--qx-lg-bright));
+    backdrop-filter:var(--qx-lg-refract) blur(var(--qx-lg-blur)) saturate(var(--qx-lg-sat)) brightness(var(--qx-lg-bright));
+  }
+}
+@media (prefers-reduced-transparency:reduce){
+  .tabbar{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:var(--qx-shadow-bar)!important}
+  .tabbar::after{display:none}
+}
+@media (prefers-contrast:more){
+  .tabbar{background:color-mix(in srgb,var(--card) 92%,var(--ink))!important;backdrop-filter:blur(10px) saturate(120%)!important;-webkit-backdrop-filter:blur(10px) saturate(120%)!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .tabbar,.tab,.tab-ind{transition-duration:.001ms!important}
+}
 </style>
 </head>
 <body>
@@ -1690,7 +1754,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.2';
+var APP_VERSION='1.5.3';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -5336,6 +5400,69 @@ function syncSwitchAria(){
   mo.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 })();
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(window.qxBack)window.qxBack();else closeSheet()}});
+
+/* 底栏液态玻璃折射运行时：仅在 Chromium 且支持 SVG backdrop-filter 时启用，尺寸变化才重建位移图 */
+(function(){
+  var bar=document.getElementById('tabbar');
+  if(!bar)return;
+  var isChromium=/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent||'');
+  var can=false;
+  try{can=isChromium&&(CSS.supports('backdrop-filter','url(#qx-lg-probe)')||CSS.supports('-webkit-backdrop-filter','url(#qx-lg-probe)'))}catch(e){}
+  if(!can||(window.matchMedia&&matchMedia('(prefers-reduced-transparency:reduce)').matches))return;
+  var NS=(document.querySelector('svg')||document.documentElement).namespaceURI;
+  function sd(x,y,hw,hh,r){var qx=Math.abs(x)-(hw-r),qy=Math.abs(y)-(hh-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+  function mapUrl(w,h,r,bezel){
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var ctx=c.getContext('2d'),img=ctx.createImageData(w,h),d=img.data,i;
+    for(i=0;i<d.length;i+=4){d[i]=128;d[i+1]=128;d[i+2]=128;d[i+3]=255}
+    var hw=w/2,hh=h/2,e=1;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var sdv=sd(x+.5-hw,y+.5-hh,hw,hh,r),depth=-sdv;
+      if(depth<=0||depth>=bezel)continue;
+      var q=1-depth/bezel,m=q*q*(3-2*q);
+      if(m<.004)continue;
+      var gx=(sd(x+.5+e-hw,y+.5-hh,hw,hh,r)-sd(x+.5-e-hw,y+.5-hh,hw,hh,r))/(2*e);
+      var gy=(sd(x+.5-hw,y+.5+e-hh,hw,hh,r)-sd(x+.5-hw,y+.5-e-hh,hw,hh,r))/(2*e);
+      var len=Math.hypot(gx,gy)||1,k=(y*w+x)*4;
+      d[k]=Math.max(0,Math.min(255,128-gx/len*m*127));
+      d[k+1]=Math.max(0,Math.min(255,128-gy/len*m*127));
+    }
+    ctx.putImageData(img,0,0);return c.toDataURL('image/png');
+  }
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');
+  svg.style.cssText='position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;pointer-events:none';
+  document.body.appendChild(svg);
+  var lastKey='',filter=null;
+  function apply(){
+    var rect=bar.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);
+    if(w<10||h<10)return;
+    var cs=getComputedStyle(bar),r=Math.min(parseFloat(cs.borderTopLeftRadius)||0,Math.min(w,h)/2);
+    var bezel=Math.max(6,Math.min(20,Math.min(w,h)*.05)),key=w+'x'+h+':'+Math.round(r);
+    if(key===lastKey)return;lastKey=key;
+    var url=mapUrl(w,h,r,bezel);
+    if(!filter){
+      filter=document.createElementNS(NS,'filter');filter.setAttribute('id','qx-lg-glass-filter');
+      filter.setAttribute('filterUnits','userSpaceOnUse');filter.setAttribute('color-interpolation-filters','sRGB');
+      var fe=document.createElementNS(NS,'feImage');fe.setAttribute('preserveAspectRatio','none');fe.setAttribute('result','map');
+      var disp=document.createElementNS(NS,'feDisplacementMap');
+      disp.setAttribute('in','SourceGraphic');disp.setAttribute('in2','map');
+      disp.setAttribute('xChannelSelector','R');disp.setAttribute('yChannelSelector','G');
+      filter.appendChild(fe);filter.appendChild(disp);svg.appendChild(filter);
+    }
+    filter.setAttribute('x','0');filter.setAttribute('y','0');
+    filter.setAttribute('width',String(w));filter.setAttribute('height',String(h));
+    var fe=filter.firstChild;
+    fe.setAttribute('x','0');fe.setAttribute('y','0');fe.setAttribute('width',String(w));fe.setAttribute('height',String(h));
+    fe.setAttribute('href',url);
+    disp.setAttribute('scale',String(bezel*2.4));
+    bar.style.setProperty('--qx-lg-refract','url(#qx-lg-glass-filter)');
+    bar.classList.add('qx-lg-refract');
+  }
+  apply();
+  if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(apply)}).observe(bar);
+})();
+
 window.closeSheet=closeSheet;
 var verEl=document.getElementById('app-ver');if(verEl)verEl.textContent='v'+APP_VERSION;
 buildKeypad();applyTheme();applyBigFont();applySecure();applyIcons();initMotion();

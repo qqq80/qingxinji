@@ -1,5 +1,13 @@
 # 更新记录
 
+## v1.5.3
+
+**底栏液态玻璃试点（分支版，仅作用于底部 tab 栏）**
+- 底部 tab 栏改为液态玻璃材质：磨砂模糊 + 增色、带色半透明渐变、1.5px 渐变镜面描边、表面天光高光与内外阴影；材质分层参考 MIT 许可的 `yichen08092025/liquid-glass`，明暗主题各走独立令牌，卡片与内容区材质未改动。
+- Chromium 内核且支持 SVG `backdrop-filter: url()` 时启用边缘折射：用 SDF 生成位移图，只作用于圆角边缘 bezel，尺寸变化才重建；`prefers-reduced-transparency` 回退纯色底栏，`prefers-contrast:more` 降模糊提对比。
+- 修复试点中 `.tabbar > *{position:relative}` 误使绝对定位的 `.tab-ind` 参与 flex 导致 tab 宽度与指示器错位的问题；未选中 tab 文字改用 `--ink2`，浅色 6.2–6.6:1、深色 7.2–8.0:1。
+- 数据结构、存储键与功能未改动，直接覆盖安装即可。
+
 ## v1.5.2
 
 **统计页项目选择改为自定义底部弹层**

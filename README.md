@@ -9,7 +9,7 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.5.2**（`versionCode 31`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.5.3**（`versionCode 32`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
 
 > **升级提示（v1.5.2）**：统计页的统计项目选择不再调用系统原生下拉弹窗，改为与全应用一致的底部弹层（两列项目卡片，带图标与选中标记，支持键盘与焦点还原）；数据与存储键不变，直接覆盖安装即可。
 
