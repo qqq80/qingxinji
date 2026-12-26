@@ -151,8 +151,13 @@ design-system/qingxinji-design-tokens.css  # 配色 / 字阶 / 间距 / 圆角 /
 design-system/qingxinji-design-system-v2.html # 规范说明页 v1.4（当前，单文件，浏览器直接打开）
 design-system/qingxinji-design-system.html    # 规范说明页 v1.0（存档）
 CHANGELOG.md                            # 版本记录（GitHub Release 说明来源）
+docs/LESSONS.md                         # 开发经验与踩坑记录（改版/发版前先看）
 .github/workflows/release.yml           # 打标签自动构建并发布 APK
 ```
+
+## 开发经验
+
+开发、改版、修复与发布中踩过的坑和验证清单集中在 [docs/LESSONS.md](docs/LESSONS.md)：单文件与存储兼容、布局与热区、无障碍焦点、动效约束、统计口径、Playwright 自检矩阵与发版校验命令。动手改界面前先看一眼，能避开大部分返工。
 
 ## 界面规范
 

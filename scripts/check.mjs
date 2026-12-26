@@ -87,6 +87,7 @@ ok(html.trimEnd().endsWith('</html>'), 'index.html 以 </html> 结束');
 section('文档与发布');
 ok(exists('CHANGELOG.md'), '存在 CHANGELOG.md');
 ok(exists('scripts/check.mjs'), '存在 scripts/check.mjs');
+ok(exists('docs/LESSONS.md'), '存在开发经验文档 docs/LESSONS.md');
 ok(workflow.includes('assembleRelease'), '发布工作流执行 assembleRelease');
 ok(workflow.includes('QXJ_KEYSTORE_B64'), '发布工作流读取签名密钥 secret QXJ_KEYSTORE_B64');
 ok(workflow.includes('CHANGELOG.md'), '发布工作流从 CHANGELOG.md 取 Release 说明');
