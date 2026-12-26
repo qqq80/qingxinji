@@ -310,7 +310,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .chart-box{padding:14px 10px 10px}
 .chart-box h3{font-size:var(--qx-fs-sm);margin:0 0 10px 6px;font-weight:700}
 .chart-box svg{width:100%;height:180px;display:block;overflow:visible}
-.chart-tip{font-size:var(--qx-fs-caption);color:var(--ink3);text-align:center;margin-top:6px}
+.chart-tip{font-size:var(--qx-fs-caption);color:var(--ink3);text-align:left;margin-top:6px}
 /* 统计 · 折叠分区 */
 .stat-fold{padding:0;margin-top:10px;overflow:hidden}
 .fold-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;text-align:left}
@@ -1326,7 +1326,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.diary-input:foc
 .search-box button{min-width:var(--qx-tap-min);display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
 .btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-opt,.badges{min-height:var(--qx-tap-min);align-items:center}
 .tag-opt,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.fold-head,.kg-preset,.kg-opts-head,.kg-vol button,.kg-custom input,.sos-act,.plan-pick,.plan-review button,.plan-card .pc-act,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.course-row,.row[role="button"],.me-entry,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button,.qty-btn,.icon-opt,.tag,.audio-ctrl select,.tag-add-row input,.field input,.kegel-range{min-height:var(--qx-tap-min)}
-.btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.fold-head,.kg-preset,.kg-opts-head,.sos-act,.plan-pick,.plan-review button,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button{display:inline-flex;align-items:center;justify-content:center}
+.btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.kg-preset,.kg-opts-head,.sos-act,.plan-pick,.plan-review button,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button{display:inline-flex;align-items:center;justify-content:center}
 .tag-add-btn,.tag-add-row button,.tag-manage-bar button,.sos-act,.dd-extra-bar button,.remind-banner button,.backup-banner button,.risk-banner button,.goal-foot button{padding-left:12px;padding-right:12px}
 .remind-banner button,.backup-banner button,.risk-banner button{min-width:var(--qx-tap-min);flex:none}
 .audio-ctrl input[type=range]{height:var(--qx-tap-min)}
@@ -1680,7 +1680,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.0';
+var APP_VERSION='1.5.1';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -3702,26 +3702,31 @@ function weekChart(){
       '<text x="'+(xx+bw/2).toFixed(1)+'" y="158" text-anchor="middle" font-size="12" fill="var(--ink3)">'+x.label+'</text>';
   });
   return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 周 · <select id="stat-item" class="stat-select" aria-label="选择统计项目">'+opts+'</select></h3>'+
-    '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该周 7 天内的记录次数</div>';
+    '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该周 7 天内记录该项目的天数</div>';
 }
 function monthChart(){
-  var today=new Date(),y=today.getFullYear(),m=today.getMonth();
-  var first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate();
-  var size=38,gap=5,left=4,top=24,W=left*2+7*size+6*gap;
-  var rows=Math.ceil((start+days)/7),H=top+rows*size+(rows-1)*gap+10;
-  var cells='';
-  for(var i=0;i<7;i++)cells+='<text x="'+(left+i*(size+gap)+size/2)+'" y="14" text-anchor="middle" font-size="12" fill="var(--ink3)">'+['日','一','二','三','四','五','六'][i]+'</text>';
-  for(var d=1;d<=days;d++){
-    var k=y+'-'+pad(m+1)+'-'+pad(d),r=dayRecord(k);
-    var idx=d-1+start,row=Math.floor(idx/7),c=idx%7;
-    var x=left+c*(size+gap),yy=top+row*(size+gap);
-    var lv=heatLevel(k);
-    var fill=lv===-1?'var(--hm-br)':(lv>0?'var(--hm-keep)':'var(--card2)');
-    var txt=lv===-1?'var(--hm-br-ink)':(lv>0?'var(--hm-keep-ink)':'var(--ink)');
-    cells+='<g data-mday="'+k+'"><rect x="'+x+'" y="'+yy+'" width="'+size+'" height="'+size+'" rx="10" fill="'+fill+'" stroke="'+(k===dkey(today)?'var(--accent)':'transparent')+'" stroke-width="1.5"/>'+
-      '<text x="'+(x+size/2)+'" y="'+(yy+size/2+4.5)+'" text-anchor="middle" font-size="13" fill="'+txt+'">'+d+'</text></g>';
+  var opts=state.items.map(function(it){return '<option value="'+esc(it.id)+'"'+(it.id===statItem?' selected':'')+'>'+esc(it.name)+'</option>'}).join('');
+  var data=[],today=new Date();
+  for(var m=7;m>=0;m--){
+    var first=new Date(today.getFullYear(),today.getMonth()-m,1);
+    var y=first.getFullYear(),mo=first.getMonth(),days=new Date(y,mo+1,0).getDate();
+    var span=(m===0)?today.getDate():days,cnt=0;
+    for(var d=1;d<=span;d++){
+      var r=dayRecord(y+'-'+pad(mo+1)+'-'+pad(d));
+      if(r&&r.items&&r.items.indexOf(statItem)>=0)cnt++;
+    }
+    data.push({label:(mo+1)+'月',v:cnt,span:span});
   }
-  return '<h3>'+y+' 年 '+(m+1)+' 月 · 每日状态</h3><svg viewBox="0 0 '+W+' '+H+'" style="height:auto">'+cells+'</svg><div class="chart-tip">绿=持戒 · 红=破戒 · 灰=未记录，点击日期可补记</div>';
+  var bars='',W=320,H=170,left=26,base=140,bw=24,gap=(W-left-14-data.length*bw)/(data.length-1);
+  data.forEach(function(x,i){
+    var h=x.v/Math.max(1,x.span)*110,y=base-h,xx=left+i*(bw+gap);
+    bars+='<rect x="'+xx.toFixed(1)+'" y="'+(base-110)+'" width="'+bw+'" height="110" rx="12" fill="var(--card2)"/>'+
+      '<rect x="'+xx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+Math.max(h,2).toFixed(1)+'" rx="12" fill="var(--accent)" opacity=".88"/>'+
+      '<text x="'+(xx+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="12" fill="var(--ink2)">'+(x.v||'')+'</text>'+
+      '<text x="'+(xx+bw/2).toFixed(1)+'" y="158" text-anchor="middle" font-size="12" fill="var(--ink3)">'+x.label+'</text>';
+  });
+  return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 个月 · <select id="stat-item" class="stat-select" aria-label="选择统计项目">'+opts+'</select></h3>'+
+    '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该月内记录该项目的天数（当月统计至今天）</div>';
 }
 function yearChart(){
   var y=new Date().getFullYear(),vals=[],mx=100;
