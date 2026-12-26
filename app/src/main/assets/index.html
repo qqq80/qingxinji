@@ -1318,7 +1318,7 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 /* 焦点：键盘可见焦点环（≥ 3:1） */
 :where(button,a,input,select,textarea,[role="button"],[role="switch"],[tabindex]):focus-visible{outline:2px solid var(--qx-focus);outline-offset:2px}
 #sheet:focus{outline:none}
-input:focus-visible,textarea:focus-visible,select:focus-visible,.diary-input:focus-visible,.field input:focus-visible,.plan-form textarea:focus-visible,.tag-add-row input:focus-visible,.kg-custom input:focus-visible,.audio-ctrl select:focus-visible,.search-box input:focus-visible,.stat-select:focus-visible{outline:2px solid var(--qx-focus);outline-offset:2px;box-shadow:none}
+input:focus-visible,textarea:focus-visible,select:focus-visible,.diary-input:focus-visible,.field input:focus-visible,.plan-form textarea:focus-visible,.tag-add-row input:focus-visible,.kg-custom input:focus-visible,.audio-ctrl select:focus-visible,.search-box input:focus-visible{outline:2px solid var(--qx-focus);outline-offset:2px;box-shadow:none}
 .diary-input:focus,.field input:focus,.kg-custom input:focus,.plan-form textarea:focus{box-shadow:none}
 /* 触控热区 ≥ 44×44 */
 .search-box{min-height:var(--qx-tap-min)}
@@ -1368,8 +1368,18 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 /* 急救呼吸圈只在弹层打开时播 3 个周期，不常驻无限循环 */
 .sos-ring{animation:none}
 .sheet.show .sos-ring{animation:sosBreath 14s ease-in-out 3}
-/* 统计项目下拉：44 高胶囊 */
-.stat-select{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--accent-strong);font-weight:700;font-size:var(--qx-fs-sm);padding:8px 12px;font-family:inherit}
+/* 统计项目选择：胶囊触发 + 自定义底部弹层 */
+.stat-pick-btn{min-height:44px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--accent-strong);font-weight:700;font-size:var(--qx-fs-sm);padding:8px 12px;font-family:inherit}
+.stat-pick-btn svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.stat-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border-radius:var(--qx-radius-md);background:var(--card2);border:1.5px solid transparent;color:var(--ink);font-size:var(--qx-fs-sm);font-weight:600;text-align:left;transition:background .2s,border-color .2s,color .2s}
+.stat-opt .dd-ico{width:28px;height:28px;border-radius:9px}
+.stat-opt .dd-ico svg{width:15px;height:15px}
+.stat-opt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-opt-tick{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.stat-opt.on{background:var(--accent-soft);border-color:var(--accent-strong);color:var(--accent-strong)}
+.stat-opt.on .stat-opt-tick{opacity:1}
+.stat-opt:active{transform:scale(.97)}
 @media (max-width:350px){
   .cal-day .cal-hit{inset:-4px -6px}
   .week-card{padding-left:8px;padding-right:8px}
@@ -1680,7 +1690,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.1';
+var APP_VERSION='1.5.2';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -3680,8 +3690,14 @@ function distHtml(){
     return '<div class="dist-row"><span class="dn">'+esc(o.name)+'</span><div class="db"><span style="width:'+(o.n/max*100).toFixed(1)+'%"></span></div><span class="dv">'+o.n+'</span></div>';
   }).join('');
 }
+function statItemName(){
+  var it=itemById(statItem);
+  return esc(it?it.name:'持戒');
+}
+function statItemBtn(){
+  return '<button type="button" class="stat-pick-btn" id="stat-item-btn" aria-haspopup="dialog" aria-label="选择统计项目，当前：'+statItemName()+'"><span>'+statItemName()+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+}
 function weekChart(){
-  var opts=state.items.map(function(it){return '<option value="'+esc(it.id)+'"'+(it.id===statItem?' selected':'')+'>'+esc(it.name)+'</option>'}).join('');
   var data=[],today=new Date();
   for(var w=7;w>=0;w--){
     var end=shiftDay(today,-w*7),cnt=0;
@@ -3701,11 +3717,10 @@ function weekChart(){
       '<text x="'+(xx+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="12" fill="var(--ink2)">'+(x.v||'')+'</text>'+
       '<text x="'+(xx+bw/2).toFixed(1)+'" y="158" text-anchor="middle" font-size="12" fill="var(--ink3)">'+x.label+'</text>';
   });
-  return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 周 · <select id="stat-item" class="stat-select" aria-label="选择统计项目">'+opts+'</select></h3>'+
+  return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 周 · '+statItemBtn()+'</h3>'+
     '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该周 7 天内记录该项目的天数</div>';
 }
 function monthChart(){
-  var opts=state.items.map(function(it){return '<option value="'+esc(it.id)+'"'+(it.id===statItem?' selected':'')+'>'+esc(it.name)+'</option>'}).join('');
   var data=[],today=new Date();
   for(var m=7;m>=0;m--){
     var first=new Date(today.getFullYear(),today.getMonth()-m,1);
@@ -3725,7 +3740,7 @@ function monthChart(){
       '<text x="'+(xx+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="12" fill="var(--ink2)">'+(x.v||'')+'</text>'+
       '<text x="'+(xx+bw/2).toFixed(1)+'" y="158" text-anchor="middle" font-size="12" fill="var(--ink3)">'+x.label+'</text>';
   });
-  return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 个月 · <select id="stat-item" class="stat-select" aria-label="选择统计项目">'+opts+'</select></h3>'+
+  return '<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 个月 · '+statItemBtn()+'</h3>'+
     '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该月内记录该项目的天数（当月统计至今天）</div>';
 }
 function yearChart(){
@@ -3758,9 +3773,30 @@ function yearChart(){
     '<line x1="'+left+'" y1="'+base+'" x2="'+(W-right)+'" y2="'+base+'" stroke="var(--line)"/>'+bars+
     '</svg><div class="chart-tip">横轴 1–12 月 · 按当月有记录日期的平均分计算</div>';
 }
+function openStatItemSheet(){
+  var html='<div class="sheet-bar"></div><h3>选择统计项目</h3><div class="sub">查看该项目近 8 周与近 8 个月的记录天数</div><div class="stat-pick" role="radiogroup" aria-label="统计项目">';
+  state.items.forEach(function(it){
+    var on=it.id===statItem;
+    html+='<button type="button" class="stat-opt'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'" data-id="'+esc(it.id)+'">'+itemIcon(it.id)+'<span>'+esc(it.name)+'</span><svg class="stat-opt-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>';
+  });
+  html+='</div>';
+  openSheet(html);
+  setTimeout(function(){
+    var on=document.querySelector('#sheet .stat-opt.on');
+    if(on&&document.getElementById('sheet').classList.contains('show')){try{on.focus({preventScroll:true})}catch(e){}}
+  },60);
+  var btns=document.querySelectorAll('#sheet .stat-opt');
+  for(var i=0;i<btns.length;i++)btns[i].onclick=function(){
+    statItem=this.dataset.id;
+    closeSheet();
+    renderStats();
+    var nb=document.getElementById('stat-item-btn');
+    if(nb){try{nb.focus({preventScroll:true})}catch(e){}}
+  };
+}
 function bindChart(){
-  var sel=document.getElementById('stat-item');
-  if(sel)sel.onchange=function(){statItem=this.value;renderStats()};
+  var btn=document.getElementById('stat-item-btn');
+  if(btn)btn.onclick=openStatItemSheet;
   var md=document.querySelectorAll('[data-mday]');
   for(var i=0;i<md.length;i++)md[i].onclick=function(){openDaySheet(this.dataset.mday)};
 }
