@@ -1,5 +1,17 @@
 # 更新记录
 
+## v1.5.0
+
+**设计规范对齐（《清心记设计规范 v1.4》/ 通用规范 v1.1）**
+- 对比度：浅色次级文字 `--qx-ink-3` 由 `#67736C` 调深为 `#647069`（在日历空格、近 7 天、卡片白底与弱化底色上均 ≥ 4.5:1）；主色文字 / 主按钮 / 选中态改用 `--qx-accent-strong #187654`（白底与白字均 5.59:1，浅绿底 4.91:1），`--qx-focus`、`--qx-hm-4` 同步；修心页选中标签与统计选中按钮去掉 `accent` 直接铺底。
+- 触控热区：主按钮、胶囊按钮、分段、日历翻页、日历日期、标签与删除角标、开关、播放、返回、搜索框、统计项目下拉、急救按钮、凯格尔 / 呼吸 / 计划控件统一扩到 ≥ 44×44；视觉小件（开关、日历日期、标签删除、320px 下的星期条）用透明伪元素或命中层扩大，视觉不变。
+- 键盘与焦点：锁屏初始 `visibility:hidden` + `inert` + `aria-hidden`，不再混入 Tab 顺序，显示时背景 `inert`、焦点落到数字键盘；开关改为原生 `button role="switch"` 并同步 `aria-checked`；设置行与成就墙可 Tab 到达并用 Enter / 空格触发；搜索框及所有输入框恢复清晰焦点环（`--qx-focus`，≥ 3:1）；移除 `user-scalable=no`，恢复双指缩放。
+- 弹层与二级页：底部弹层加 `role="dialog" aria-modal="true"`、打开后焦点移入、Tab 局限在弹层内、关闭回到触发按钮；二级页打开时 `main` / 底栏 / 顶栏 `inert` 且焦点移到返回按钮，关闭还原。
+- 语义：底部 tab 补 `aria-current="page"`；统计分段与修心标签使用 `tablist` / `tab` / `aria-selected`；日历与近 7 天读屏文本包含「持戒 / 破戒 / 未记录 / 未到」；标签删除按钮移出标签按钮外部（不再嵌套按钮）；Toast 为 `role="status" aria-live="polite"`。
+- 视觉与动效：锁定成就、未来日期、底部说明等不再用低透明度弱化文字；急救呼吸圈只在弹层打开时播 3 个周期，凯格尔空闲不再无限循环（音频播放指示保留）；页切换时长 0.32s、位移 24px，入场错峰 5 项 × 45ms；页边距统一 16px（`--qx-gutter`），日历格距收紧到 3px 以保证 390px 下 44px 宽。
+- 令牌化：新增 `--qx-shadow-card / input / tile / stack / chip / bar / pill / float / sheet / keypad / knob / orb` 与呼吸圈、凯格尔球、遮罩、涟漪等材质令牌，删除全部深色组件级覆盖；删除硬编码 px 字号（唯一例外底栏 11px），全部走字阶令牌并随大字模式放大。
+- 同步更新 `design-system/qingxinji-design-tokens.css`、`design-system/qingxinji-design-system-v2.html` 与 `design-system/README.md`（含项目例外登记）。数据结构、存储键与功能未改动，直接覆盖安装即可。
+
 ## v1.4.1
 
 **功能完善**

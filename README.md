@@ -9,7 +9,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.4.1**（`versionCode 28`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.5.0**（`versionCode 29`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.5.0）**：本次按《清心记设计规范 v1.4》与通用规范 v1.1 做无障碍与对比度对齐：次级文字 / 主按钮 / 选中态对比度全部 ≥ 4.5:1，可点控件热区 ≥ 44px，键盘可达与焦点环、弹层 / 二级页焦点管理、锁屏与隐藏层不再被 Tab 穿透，日历与标签补齐读屏语义，阴影与材质全部令牌化且深色只换令牌；数据结构、存储键与功能未改动，直接覆盖安装即可。原 v1.4.1「标签管理」及更早升级提示保留在下方。
 
 > **升级提示（v1.4.1）**：运动 / 症状标签弹层新增「管理」模式，可删除预设与自定义标签并恢复默认；删除结果随备份迁移。其余功能与数据结构不变，直接覆盖安装即可。
 
@@ -142,7 +144,7 @@ app/build.gradle                        # versionName / versionCode 与签名配
 scripts/check.mjs                       # 发布前检查（node scripts/check.mjs）
 design-system/                          # 设计规范：--qx-* tokens 与规范说明页
 design-system/qingxinji-design-tokens.css  # 配色 / 字阶 / 间距 / 圆角 / 阴影变量（单一来源）
-design-system/qingxinji-design-system-v2.html # 规范说明页 v1.3（当前，单文件，浏览器直接打开）
+design-system/qingxinji-design-system-v2.html # 规范说明页 v1.4（当前，单文件，浏览器直接打开）
 design-system/qingxinji-design-system.html    # 规范说明页 v1.0（存档）
 CHANGELOG.md                            # 版本记录（GitHub Release 说明来源）
 .github/workflows/release.yml           # 打标签自动构建并发布 APK
@@ -150,7 +152,7 @@ CHANGELOG.md                            # 版本记录（GitHub Release 说明�
 
 ## 界面规范
 
-配色、字阶、圆角、间距、触控尺寸统一由 `design-system/qingxinji-design-tokens.css` 里的 `--qx-*` 变量驱动，规范说明见 `design-system/qingxinji-design-system-v2.html`（v1.3 视觉）。`index.html` 已内嵌同一份定义，旧变量名（`--bg` / `--ink` / `--accent` 等）保留为别名自动跟随；改法、约定与同步顺序见 [design-system/README.md](design-system/README.md)。
+配色、字阶、圆角、间距、触控尺寸统一由 `design-system/qingxinji-design-tokens.css` 里的 `--qx-*` 变量驱动，规范说明见 `design-system/qingxinji-design-system-v2.html`（v1.4 视觉，已与通用规范 v1.1 对齐）。`index.html` 已内嵌同一份定义，旧变量名（`--bg` / `--ink` / `--accent` 等）保留为别名自动跟随；改法、约定与同步顺序见 [design-system/README.md](design-system/README.md)。
 
 从这套视觉抽出的**通用规范**（不绑定清心记业务，`--ui-*` 令牌，可用于其它项目）单独放在 [qqq80/soft-card-design-system](https://github.com/qqq80/soft-card-design-system)，在线预览：https://qqq80.github.io/soft-card-design-system/ 。本仓库的规范页是清心记专用版，两份内容一致、语义各自独立。
 

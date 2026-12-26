@@ -1,8 +1,9 @@
 /* ============================================================
-   清心记 · Design Tokens v1.3  (2026-12-25)
-   基于 v1.0.8 的 index.html 提炼：配色 / 字体层级 / 间距
+   清心记 · Design Tokens v1.4  (2026-12-26)
+   与 index.html 和通用规范 soft-card-design-system v1.1 对齐：
+   配色 / 字阶 / 间距 / 触控 / 阴影与材质令牌（深色只换令牌，组件不再单独覆盖）
    用法：整段替换 index.html 中原有的 :root{...} 与 [data-theme="dark"]{...}
-   约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px
+   约定：颜色一律十六进制；间距按 4px 网格；最小字号 12px（仅底栏 11px 例外）
    ============================================================ */
 
 :root {
@@ -44,11 +45,11 @@
 
   --qx-ink: #151916;
   --qx-ink-2: #4B574F;
-  --qx-ink-3: #7C8880;
+  --qx-ink-3: #647069;
 
   --qx-accent: #2E9E77;
   --qx-accent-2: #67C7A0;
-  --qx-accent-strong: #1F8A64;
+  --qx-accent-strong: #187654;
   --qx-accent-soft: #E4F4EC;
   --qx-on-accent: #FFFFFF;
 
@@ -57,14 +58,14 @@
   --qx-warn: #C9715B;
   --qx-warn-ink: #A34B35;
   --qx-info: #3E6F82;
-  --qx-focus: #1F8A64;
+  --qx-focus: #187654;
 
   /* ---------- 日历三态 + 频次强度 · 浅色 ---------- */
   --qx-hm-0: #EEF2EF;
   --qx-hm-1: #D5EEE1;
   --qx-hm-2: #A8E0C5;
   --qx-hm-3: #66C299;
-  --qx-hm-4: #2E9E77;
+  --qx-hm-4: #187654;
   --qx-hm-keep: #A8E0C5;
   --qx-hm-keep-ink: #153A2C;
   --qx-hm-break: #F4DFD9;
@@ -106,6 +107,28 @@
   --qx-shadow-sm: 0 2px 8px rgba(16, 20, 26, 0.04);
   --qx-shadow-md: 0 10px 30px rgba(16, 20, 26, 0.06);
   --qx-shadow-lg: 0 20px 50px rgba(16, 20, 26, 0.14);
+
+  /* ---------- 组件阴影与材质（深色只换令牌） ---------- */
+  --qx-shadow-card: 0 1px 2px rgba(16, 20, 26, 0.02), 0 10px 30px rgba(16, 20, 26, 0.05);
+  --qx-shadow-input: 0 1px 2px rgba(16, 20, 26, 0.02), 0 6px 18px rgba(16, 20, 26, 0.04);
+  --qx-shadow-tile: 0 4px 12px rgba(16, 20, 26, 0.04);
+  --qx-shadow-stack: 0 1px 3px rgba(16, 20, 26, 0.08);
+  --qx-shadow-chip: 0 1px 2px rgba(16, 20, 26, 0.03), 0 4px 12px rgba(16, 20, 26, 0.03);
+  --qx-shadow-bar: 0 8px 28px rgba(16, 20, 26, 0.12), 0 0 0 1px color-mix(in srgb, var(--qx-line) 70%, transparent);
+  --qx-shadow-pill: 0 8px 24px rgba(16, 20, 26, 0.12), 0 0 0 1px color-mix(in srgb, var(--qx-line) 60%, transparent);
+  --qx-shadow-float: 0 10px 22px color-mix(in srgb, var(--qx-accent-strong) 28%, transparent);
+  --qx-shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.16);
+  --qx-shadow-keypad: 0 6px 18px rgba(16, 20, 26, 0.08);
+  --qx-shadow-knob: 0 2px 5px rgba(0, 0, 0, 0.15);
+  --qx-shadow-orb: 0 10px 20px rgba(16, 20, 26, 0.10);
+  --qx-knob: #FFFFFF;
+  --qx-mask: rgba(8, 12, 10, 0.38);
+  --qx-ripple: rgba(255, 255, 255, 0.55);
+  --qx-ripple-soft: color-mix(in srgb, var(--qx-accent) 22%, transparent);
+  --qx-breath-grad: radial-gradient(circle at 34% 28%, var(--qx-accent-2) 0%, var(--qx-accent-strong) 78%);
+  --qx-breath-ink: #FFFFFF;
+  --qx-kg-orb-image: radial-gradient(circle at 34% 28%, var(--qx-accent) 0%, var(--qx-accent-strong) 24%);
+  --qx-kg-orb-shadow: 0 16px 40px color-mix(in srgb, var(--qx-accent) 36%, transparent), inset 0 4px 12px rgba(255, 255, 255, 0.45), inset 0 -12px 22px rgba(0, 0, 0, 0.10);
 }
 
 [data-theme="dark"] {
@@ -121,7 +144,7 @@
 
   --qx-ink: #F0F2F1;
   --qx-ink-2: #A7B2AC;
-  --qx-ink-3: #7C8882;
+  --qx-ink-3: #8B9690;
 
   --qx-accent: #4FC495;
   --qx-accent-2: #7FD9B3;
@@ -140,7 +163,7 @@
   --qx-hm-0: #222724;
   --qx-hm-1: #273D33;
   --qx-hm-2: #2F5C48;
-  --qx-hm-3: #3E8C6A;
+  --qx-hm-3: #35795B;
   --qx-hm-4: #4FC495;
   --qx-hm-keep: #2F5C48;
   --qx-hm-keep-ink: #DCF2E6;
@@ -152,6 +175,24 @@
   --qx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
   --qx-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.30);
   --qx-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.50);
+  --qx-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 10px 30px rgba(0, 0, 0, 0.24);
+  --qx-shadow-input: 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 18px rgba(0, 0, 0, 0.20);
+  --qx-shadow-tile: 0 4px 12px rgba(0, 0, 0, 0.20);
+  --qx-shadow-stack: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --qx-shadow-chip: 0 1px 2px rgba(0, 0, 0, 0.20), 0 4px 12px rgba(0, 0, 0, 0.20);
+  --qx-shadow-bar: 0 8px 28px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --qx-shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --qx-shadow-float: 0 10px 22px rgba(0, 0, 0, 0.35);
+  --qx-shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.42);
+  --qx-shadow-keypad: 0 6px 18px rgba(0, 0, 0, 0.30);
+  --qx-shadow-knob: 0 2px 5px rgba(0, 0, 0, 0.35);
+  --qx-shadow-orb: 0 10px 20px rgba(0, 0, 0, 0.35);
+  --qx-mask: rgba(0, 0, 0, 0.55);
+  --qx-ripple: rgba(255, 255, 255, 0.28);
+  --qx-breath-grad: radial-gradient(circle at 34% 28%, var(--qx-accent-2) 0%, var(--qx-accent) 78%);
+  --qx-breath-ink: #08130E;
+  --qx-kg-orb-image: radial-gradient(circle at 34% 28%, #D9F5E8 0%, var(--qx-accent-strong) 55%, var(--qx-accent) 100%);
+  --qx-kg-orb-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 4px 12px rgba(255, 255, 255, 0.18), inset 0 -12px 22px rgba(0, 0, 0, 0.28);
 }
 
 

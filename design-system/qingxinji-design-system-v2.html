@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>清心记 · 设计规范 v1.3</title>
+<title>清心记 · 设计规范 v1.4</title>
 <style>
 /* ========== Tokens（与 App 内 index.html 逐项一致） ========== */
 :root{
@@ -12,10 +12,10 @@
   --qx-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --qx-bg:#F4F6F5; --qx-bg-soft:#ECF1EE; --qx-surface:#FFFFFF; --qx-surface-muted:#F2F5F3;
   --qx-line:#E6ECE8; --qx-line-strong:#D2DBD6;
-  --qx-ink:#151916; --qx-ink-2:#4B574F; --qx-ink-3:#7C8880;
-  --qx-accent:#2E9E77; --qx-accent-2:#67C7A0; --qx-accent-strong:#1F8A64; --qx-accent-soft:#E4F4EC; --qx-on-accent:#FFFFFF;
-  --qx-gold:#C69B52; --qx-gold-ink:#82612B; --qx-warn:#C9715B; --qx-warn-ink:#A34B35; --qx-info:#3E6F82; --qx-focus:#1F8A64;
-  --qx-hm-0:#EEF2EF; --qx-hm-1:#D5EEE1; --qx-hm-2:#A8E0C5; --qx-hm-3:#66C299; --qx-hm-4:#2E9E77;
+  --qx-ink:#151916; --qx-ink-2:#4B574F; --qx-ink-3:#647069;
+  --qx-accent:#2E9E77; --qx-accent-2:#67C7A0; --qx-accent-strong:#187654; --qx-accent-soft:#E4F4EC; --qx-on-accent:#FFFFFF;
+  --qx-gold:#C69B52; --qx-gold-ink:#82612B; --qx-warn:#C9715B; --qx-warn-ink:#A34B35; --qx-info:#3E6F82; --qx-focus:#187654;
+  --qx-hm-0:#EEF2EF; --qx-hm-1:#D5EEE1; --qx-hm-2:#A8E0C5; --qx-hm-3:#66C299; --qx-hm-4:#187654;
   --qx-hm-break:#F4DFD9; --qx-hm-break-ink:#A34B35;
   --qx-radius-sm:12px; --qx-radius-md:16px; --qx-radius-lg:28px; --qx-radius-full:999px;
   --qx-shadow-sm:0 2px 8px rgba(16,20,26,.04);
@@ -29,10 +29,10 @@
   color-scheme:dark;
   --qx-bg:#0F1210; --qx-bg-soft:#141816; --qx-surface:#1A1E1C; --qx-surface-muted:#232825;
   --qx-line:#2A302D; --qx-line-strong:#363E3A;
-  --qx-ink:#F0F2F1; --qx-ink-2:#A7B2AC; --qx-ink-3:#7C8882;
+  --qx-ink:#F0F2F1; --qx-ink-2:#A7B2AC; --qx-ink-3:#8B9690;
   --qx-accent:#4FC495; --qx-accent-2:#7FD9B3; --qx-accent-strong:#4FC495; --qx-accent-soft:#1C3A2F; --qx-on-accent:#08130E;
   --qx-gold:#D8B475; --qx-gold-ink:#D8B475; --qx-warn:#E08B76; --qx-warn-ink:#E08B76; --qx-info:#82BCCD; --qx-focus:#7FD9B3;
-  --qx-hm-0:#222724; --qx-hm-1:#273D33; --qx-hm-2:#2F5C48; --qx-hm-3:#3E8C6A; --qx-hm-4:#4FC495;
+  --qx-hm-0:#222724; --qx-hm-1:#273D33; --qx-hm-2:#2F5C48; --qx-hm-3:#35795B; --qx-hm-4:#4FC495;
   --qx-hm-break:#4C312C; --qx-hm-break-ink:#E89A86;
   --qx-shadow-sm:0 2px 8px rgba(0,0,0,.22);
   --qx-shadow-md:0 10px 30px rgba(0,0,0,.30);
@@ -323,7 +323,7 @@ footer .sp{margin-left:auto}
 <div class="topbar">
   <span class="dot"></span>
   <span class="brand">清心记 · 设计规范</span>
-  <span class="ver">v1.3</span>
+  <span class="ver">v1.4</span>
   <nav>
     <a href="#principle">原则</a>
     <a href="#color">色彩</a>
@@ -346,7 +346,7 @@ footer .sp{margin-left:auto}
   <header class="hero">
     <div class="kicker">DESIGN SYSTEM · 2026</div>
     <h1>留白里的<br><em>清心</em>秩序</h1>
-    <p>清心记 v1.3 界面规范：以 Miuix / Melody 的柔和卡片语言为底，保留清心绿作为唯一强调色。所有颜色、字号、圆角与动效均取自 App 内真实令牌与样式，可直接对照落地。</p>
+    <p>清心记 v1.4 界面规范：以 Miuix / Melody 的柔和卡片语言为底，保留清心绿作为唯一强调色，并与通用规范 v1.1 的对比度、触控、焦点、字阶与动效参数对齐。所有颜色、字号、圆角与动效均取自 App 内真实令牌与样式，可直接对照落地。</p>
     <div class="chips">
       <span>单文件 · 离线</span>
       <span>浅色 / 深色双主题</span>
