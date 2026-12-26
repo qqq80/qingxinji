@@ -1,0 +1,129 @@
+name: Dev Test APK
+
+# 仅测试用途：dev 分支每次推送（或手动触发）出一个可覆盖安装的测试 APK。
+# 沿用正式 versionCode 与同一套签名，版本名追加 -dev.<构建号>；
+# 不升正式版本号、不打 v* tag、不触发正式 Release。
+# 产物挂在滚动预发布「dev-latest」上，手机浏览器打开即可下载安装。
+on:
+  push:
+    branches: ["dev"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dev-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 计算测试版本号
+        id: meta
+        run: |
+          set -euo pipefail
+          CODE=$(sed -n "s/.*versionCode \([0-9][0-9]*\).*/\1/p" app/build.gradle)
+          NAME=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
+          if [ -z "$CODE" ] || [ -z "$NAME" ]; then
+            echo "::error::无法从 app/build.gradle 读取 versionCode / versionName"
+            exit 1
+          fi
+          SHORT="$(git rev-parse --short HEAD)"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=${NAME}-dev.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+
+      - name: 检查源码一致性
+        run: node scripts/check.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: 写入签名密钥（仓库 Secrets）
+        env:
+          KEYSTORE_B64: ${{ secrets.QXJ_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::error::缺少仓库 Secrets：QXJ_KEYSTORE_B64"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "${RUNNER_TEMP}/release.jks"
+          echo "QXJ_KEYSTORE=${RUNNER_TEMP}/release.jks" >> "$GITHUB_ENV"
+          echo "SIGNED=release" >> "$GITHUB_ENV"
+
+      - name: 写入测试版本名并构建 APK
+        env:
+          NAME: ${{ steps.meta.outputs.name }}
+          QXJ_STORE_PASS: ${{ secrets.QXJ_STORE_PASS }}
+          QXJ_KEY_ALIAS: ${{ secrets.QXJ_KEY_ALIAS }}
+          QXJ_KEY_PASS: ${{ secrets.QXJ_KEY_PASS }}
+        run: |
+          set -euo pipefail
+          sed -i "s/versionName '[^']*'/versionName '${NAME}'/" app/build.gradle
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: 校验签名指纹
+        env:
+          NAME: ${{ steps.meta.outputs.name }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee certs.txt
+          EXPECT="dd634bf09679feb818275ceab226598276e408b546edd52edf3c58f15d4ad1ac"
+          GOT="$(grep -i 'certificate SHA-256 digest' certs.txt | head -1 | awk '{print $NF}' | tr -d ':' | tr 'a-f' 'A-F')"
+          if [ "$GOT" != "$EXPECT" ]; then
+            echo "::error::签名指纹不匹配：$GOT"
+            exit 1
+          fi
+          cp "$APK" "qingxinji-${NAME}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev-apk-${{ github.run_number }}
+          path: qingxinji-${{ steps.meta.outputs.name }}.apk
+          if-no-files-found: error
+
+      - name: 更新滚动预发布 dev-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NAME: ${{ steps.meta.outputs.name }}
+          SHORT: ${{ steps.meta.outputs.short }}
+        run: |
+          set -euo pipefail
+          APK="qingxinji-dev-latest.apk"
+          mv "qingxinji-${NAME}.apk" "$APK"
+          {
+            printf 'dev 分支测试包 · 版本名 %s · commit %s\n\n' "$NAME" "$SHORT"
+            printf '%s\n' '- 仅用于测试，未升正式版本号、未打 v* tag、未发布正式 Release。'
+            printf '%s\n' '- 与正式包同签名、同 versionCode，可直接覆盖安装，数据保留。'
+            printf '%s\n' '- 资产文件名固定为 qingxinji-dev-latest.apk，每次构建覆盖更新。'
+            printf '%s\n' '- 正式发版由 Release APK 工作流负责。'
+          } > note.md
+          if gh release view dev-latest >/dev/null 2>&1; then
+            gh release upload dev-latest "$APK" --clobber
+            gh release edit dev-latest --title "清心记 · 测试包 (dev)" --notes-file note.md --prerelease >/dev/null
+          else
+            gh release create dev-latest "$APK" \
+              --title "清心记 · 测试包 (dev)" \
+              --notes-file note.md --prerelease --target "$(git rev-parse HEAD)"
+          fi
+          echo "下载页: https://github.com/${{ github.repository }}/releases/tag/dev-latest"
