@@ -88,7 +88,7 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee certs.txt
-          EXPECT="dd634bf09679feb818275ceab226598276e408b546edd52edf3c58f15d4ad1ac"
+          EXPECT="DD634BF09679FEB818275CEAB226598276E408B546EDD52EDF3C58F15D4AD1AC"
           GOT="$(grep -i 'certificate SHA-256 digest' certs.txt | head -1 | awk '{print $NF}' | tr -d ':' | tr 'a-f' 'A-F')"
           if [ "$GOT" != "$EXPECT" ]; then
             echo "::error::签名指纹不匹配：$GOT"
