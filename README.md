@@ -2,6 +2,15 @@
 
 > 无广告 · 完全离线 · 数据只留在本机的自我记录与修心工具
 
+## 界面预览
+
+| | | |
+|---|---|---|
+| ![首页](docs/img/screen-home.png) | ![记录](docs/img/screen-record.png) | ![统计](docs/img/screen-stats.png) |
+| ![冲动急救](docs/img/screen-sos.png) | ![凯格尔](docs/img/screen-kegel.png) | ![我的](docs/img/screen-me.png) |
+
+首页一屏呈现连续持戒、清心值与高危时段提示；记录页是月度三态日历；统计页提供周频率、月视图与年度回顾；冲动急救内置引导呼吸与个人预案；修心页含呼吸练习、百日计划与凯格尔训练。
+
 ## 下载
 
 | 形态 | 获取方式 |
