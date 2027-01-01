@@ -1774,6 +1774,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
                     <div class="row" id="row-triggers"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14l3 3m0-3-3 3"/></svg></div><div class="r-txt">诱因管理<small>新增或删除记录里的诱因选项</small></div><span class="val" id="triggers-count"></span></div>
                     <div class="row" id="row-goal"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="r-txt">持戒目标<small>设定阶段目标与里程碑</small></div><span class="val" id="goal-val"></span></div>
                     <div class="row" id="row-remind"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="r-txt">每日提醒<small id="remind-desc">打开 App 时未记录则提醒</small></div><button type="button" class="switch" role="switch" aria-checked="false" aria-label="每日提醒" id="sw-remind"></button></div>
+                    <div class="row" id="row-remind-perm" role="button" tabindex="0" style="display:none"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 4-1.5 5.5-2 6.5h16c-.5-1-2-2.5-2-6.5a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">系统通知未开启<small>提醒已打开，但系统未允许清心记发通知；点这里去开启</small></div><span class="val">去开启</span></div>
                     <div class="row" id="row-remind-time"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div class="r-txt">提醒时间<small>每天定时本地通知，无需联网</small></div><span class="val" id="remind-time-val"></span></div>
         </div>
         <p class="sub-note">记录项只记「一天几次」，不记具体时间点；次数项、标签项与勾选项可在「记录项配置」里调整分值与名称。</p>
@@ -1850,7 +1851,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.9';
+var APP_VERSION='1.6.0';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -5068,6 +5069,7 @@ function renderMe(){
   document.getElementById('sw-remind').classList.toggle('on',!!state.remind);
   document.getElementById('remind-desc').textContent=remindDescText();
   document.getElementById('remind-time-val').textContent=state.remindTime+(remind2Active()?' · '+state.remind2Time:'');
+  syncRemindPermTip();
   var bd=backupDays(),bdesc=document.getElementById('backup-desc');
   if(bd){
     bdesc.textContent=bd.never?('尚未备份 · 已记录 '+bd.days+' 天'):('上次备份 '+(bd.days===0?'今天':bd.days+' 天前')+' · 可加密导出');
@@ -5668,6 +5670,21 @@ function remindDescText(){
   if(!state.remind)return '已关闭每日提醒';
   return '每天 '+state.remindTime+(remind2Active()?'、'+state.remind2Time:'')+' 本地通知提醒';
 }
+/* 通知权限：原生壳可查当前是否允许发通知（Android 13+ 可能被拒或被系统撤销） */
+function notifyAllowed(){
+  try{if(window.QingxinNative&&window.QingxinNative.canNotify)return !!QingxinNative.canNotify()}catch(e){}
+  return true;
+}
+function remindPermBlocked(){
+  return !!(state.remind&&window.QingxinNative&&window.QingxinNative.canNotify&&!notifyAllowed());
+}
+function openNotifySettings(){
+  try{if(window.QingxinNative&&QingxinNative.openNotificationSettings)QingxinNative.openNotificationSettings()}catch(e){}
+}
+function syncRemindPermTip(){
+  var row=document.getElementById('row-remind-perm');if(!row)return;
+  row.style.display=remindPermBlocked()?'':'none';
+}
 /* 用洞察的高危时段给出第二次提醒的推荐时间（提前 30 分钟） */
 function remindSuggest(){
   var d=insightData();
@@ -5716,10 +5733,12 @@ function openRemindTimeSheet(){
     var on=sw.classList.contains('on'),v2=document.getElementById('remind2-time-input').value;
     if(on&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v2||'')){toast('请选择第二次提醒的有效时间');return}
     if(on&&v2===v){toast('两次提醒时间不要相同');return}
+    var wasBlocked=remindPermBlocked();
     state.remindTime=v;state.remind=true;state.remind2=on;
     if(v2)state.remind2Time=v2;
     save();syncReminder();closeSheet();renderMe();renderHome();
-    toast(on?('每天 '+v+'、'+v2+' 各提醒一次'):('每天 '+v+' 提醒已开启'));
+    if(wasBlocked&&remindPermBlocked())toast('提醒已保存，但系统未允许通知；请到「记录与目标」点「去开启」');
+    else toast(on?('每天 '+v+'、'+v2+' 各提醒一次'):('每天 '+v+' 提醒已开启'));
   };
 }
 function syncWidget(){
@@ -5907,9 +5926,13 @@ function closeSub(){
   }
 }
 window.qxBack=function(){
+  var lk=document.getElementById('lock');
+  if(lk&&lk.classList.contains('show'))return false;
   var m=document.getElementById('mask');
   if(m&&m.classList.contains('show')){closeSheet();return true}
   if(subOpen){closeSub();return true}
+  /* 在非首页 tab 按返回先回首页，再按一次才退出，符合安卓习惯 */
+  if(curPage!=='home'){switchPage('home');return true}
   return false;
 };
 var meEntries=document.querySelectorAll('#page-me .me-entry');
@@ -6120,6 +6143,12 @@ document.getElementById('sw-shot').onclick=function(){
 };
 document.getElementById('row-recovery').onclick=function(){showRecovery('view')};
 document.getElementById('row-remind-time').onclick=openRemindTimeSheet;
+(function(){
+  var rp=document.getElementById('row-remind-perm');
+  if(!rp)return;
+  rp.onclick=openNotifySettings;
+  rp.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openNotifySettings()}};
+})();
 document.getElementById('lock-bio').onclick=triggerBio;
 document.getElementById('lock-forgot').onclick=openForgotSheet;
 document.getElementById('row-export').onclick=openExportSheet;
@@ -6217,6 +6246,7 @@ var verEl=document.getElementById('app-ver');if(verEl)verEl.textContent='v'+APP_
 buildKeypad();applyTheme();applyBigFont();applySecure();applyIcons();initMotion();
 if(state.pin&&!state.recovery){state.recovery=genRecovery();save()}
 refreshAll();syncSwitchAria();syncReminder();checkLaunchAction();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncRemindPermTip()});
 if(state.pin)showLock('verify');
 })();
 </script>

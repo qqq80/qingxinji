@@ -169,6 +169,9 @@
 - **原生 `Switch` 等全局工具类不要在文件后段被通用 flex 列表覆盖**：`.plan-pick` 曾因被后段通用规则改成 `inline-flex` 而把「如果…就…」压成竖排；新增通用布局规则前先确认不会误伤已有块级组件。
 - **本地提醒为两条**：主提醒 `reminder_*` + 可选的高危时段提醒 `hot_*`（独立 PendingIntent requestCode 1001 / 1002，独立通知 id 4001 / 4002）。新增提醒类型时务必给不同的 requestCode（PendingIntent 比较会忽略 extras）。
 
+- **返回键分级**：`window.qxBack()` 依次处理弹层 → 二级页 → 非首页 tab 回首页，都返回 `true`；首页 / 锁屏才返回 `false` 交给原生 `finish()`。新增全屏层时记得插在对应层级。
+- **系统权限状态要让用户看见**：Android 13+ 通知权限可能被拒或被撤销，设置页用原生 `canNotify()` 判定并给出「去开启」提示行（`openNotificationSettings()` 跳到系统设置），`visibilitychange` 可见时刷新；不要把「开关已开」等同于「能收到通知」。
+
 ## 7. 验证与发布
 
 ### 每次改动的验证清单

@@ -18,6 +18,7 @@ import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.Log;
@@ -391,6 +392,37 @@ public class MainActivity extends Activity {
                     else ReminderScheduler.cancelHot(MainActivity.this);
                 } catch (Exception e) {
                     Log.e(TAG, "setReminder failed", e);
+                }
+            });
+        }
+
+        /** 当前是否允许发通知（Android 13+ 需运行时授权，用户可能拒绝或在系统设置里撤销） */
+        @JavascriptInterface
+        public boolean canNotify() {
+            try {
+                return ReminderScheduler.canNotify(MainActivity.this);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** 打开本应用的通知设置页，让用户补授权限 */
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                        i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    } else {
+                        i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName()));
+                    }
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    Log.e(TAG, "openNotificationSettings failed", e);
                 }
             });
         }
