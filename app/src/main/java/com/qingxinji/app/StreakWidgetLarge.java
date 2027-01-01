@@ -33,7 +33,7 @@ public class StreakWidgetLarge extends AppWidgetProvider {
 
         int g = Math.max(1, goal);
         int pct = Math.min(100, Math.round(days * 100f / g));
-        rv.setProgress(R.id.w2_bar, g, Math.min(days, g));
+        rv.setProgressBar(R.id.w2_bar, g, Math.min(days, g), false);
         rv.setTextViewText(R.id.w2_goal, "目标 " + g + " 天 · " + pct + "%");
 
         StreakWidget.bindOpen(c, rv, R.id.w2_root, 2011);
