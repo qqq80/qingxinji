@@ -1,6 +1,8 @@
 package com.qingxinji.app;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -400,6 +402,26 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     Log.e(TAG, "updateWidget failed", e);
                 }
+            });
+        }
+
+        /** 请求系统把指定尺寸的小组件固定到桌面；是否添加由用户在系统弹窗中决定 */
+        @JavascriptInterface
+        public void pinWidget(final boolean large) {
+            runOnUiThread(() -> {
+                boolean ok = false;
+                try {
+                    AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
+                    if (Build.VERSION.SDK_INT >= 26 && mgr.isRequestPinAppWidgetSupported()) {
+                        ComponentName cn = new ComponentName(MainActivity.this,
+                                large ? StreakWidgetLarge.class : StreakWidget.class);
+                        ok = mgr.requestPinAppWidget(cn, null, null);
+                        if (ok) StreakWidget.refreshAll(MainActivity.this);
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "pinWidget failed", e);
+                }
+                runJs("window.__qxPinResult && window.__qxPinResult(" + (ok ? "true" : "false") + ")");
             });
         }
 

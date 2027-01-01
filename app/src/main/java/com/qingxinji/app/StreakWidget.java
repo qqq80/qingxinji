@@ -13,6 +13,12 @@ import android.widget.RemoteViews;
 /** 桌面小组件（小卡 2×2）：连续天数、清心值、今日记录状态，一键打开或直接进入冲动急救。 */
 public class StreakWidget extends AppWidgetProvider {
 
+    /** 按已保存偏好刷新全部两种尺寸的小组件（固定到桌面后调用）。 */
+    static void refreshAll(Context c) {
+        refresh(c);
+        StreakWidgetLarge.refresh(c);
+    }
+
     /** 更新偏好并刷新全部两种尺寸的小组件。 */
     static void updateAll(Context c, int days, int score, boolean recorded, String items, int goal) {
         ReminderScheduler.prefs(c).edit()

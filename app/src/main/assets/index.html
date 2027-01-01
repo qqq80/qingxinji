@@ -530,7 +530,7 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .audio-ctrl input[type=range]{flex:1;accent-color:var(--accent-strong);height:4px}
 .audio-ctrl select{border:1px solid var(--line);background:var(--card2);border-radius:var(--qx-radius-sm);padding:5px 6px;font-size:var(--qx-fs-caption)}
 /* 隐私模式 */
-body.privacy .week-card,body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy .quote-from,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #day-detail,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #stat-more{filter:blur(7px);transition:filter .25s}
+body.privacy .week-card,body.privacy .hero-score,body.privacy .hero-days,body.privacy .goal-top,body.privacy .goal-bar,body.privacy .goal-foot,body.privacy .quote-text,body.privacy .quote-from,body.privacy #diary-list,body.privacy .today-tags,body.privacy #cal-grid,body.privacy #day-detail,body.privacy #stat-cards,body.privacy #chart-box,body.privacy #stat-more,body.privacy .wpreview{filter:blur(7px);transition:filter .25s}
 /* 提醒横幅 */
 .remind-banner{
   display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:var(--qx-radius-md);
@@ -1275,6 +1275,22 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 .me-entry:active .chev{transform:translateX(3px)}
 .me-entry .r-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .me-foot{text-align:center;font-size:var(--qx-fs-caption);color:var(--ink3);letter-spacing:.04em;margin:16px 0 4px;opacity:.85}
+.wpreview{display:flex;flex-direction:column;gap:14px;margin:14px 0 2px}
+.wpreview .wlab{font-size:var(--qx-fs-caption);color:var(--ink3);margin-bottom:6px}
+.wcard{background:var(--qx-surface);border:1px solid var(--qx-line);border-radius:var(--qx-radius-md);padding:14px 16px}
+.wcard .wsmall{font-size:var(--qx-fs-caption);color:var(--ink3)}
+.wcard .wbig{font-size:32px;font-weight:700;color:var(--qx-accent-strong);line-height:1.1;margin-top:4px}
+.wcard .wbig em{font-style:normal;font-size:var(--qx-fs-caption);color:var(--ink3);font-weight:500;margin-left:3px}
+.wcard .wbtn{display:inline-block;margin-top:10px;background:var(--qx-accent-soft);color:var(--qx-accent-strong);font-size:var(--qx-fs-caption);padding:5px 12px;border-radius:var(--qx-radius-full)}
+.wcard-lg{display:flex;gap:12px;align-items:center}
+.wcard-lg .wl{min-width:66px}
+.wcard-lg .wsep{width:1px;align-self:stretch;background:var(--qx-line)}
+.wcard-lg .wr{flex:1;min-width:0}
+.wcard-lg .witems{font-size:var(--qx-fs-caption);color:var(--ink);line-height:1.5;margin-top:3px}
+.wbar{height:6px;border-radius:99px;background:var(--qx-bg-soft);overflow:hidden;margin-top:7px}
+.wbar i{display:block;height:100%;background:var(--qx-accent-strong);border-radius:99px}
+.wbar-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:4px}
+.wpin{margin-top:10px}
 .subpage{
   position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
   background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 62%);
@@ -1581,6 +1597,11 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
           <div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.9-.6-1.4-.6-2.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="8" cy="10" r="1.1"/><circle cx="12" cy="7.5" r="1.1"/><circle cx="16" cy="10" r="1.1"/></svg></div>
           <div class="r-txt">外观与图标<small id="me-sum-look"></small></div>
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+        </div>
+        <div class="row me-entry" id="entry-widget" role="button" tabindex="0">
+          <div class="r-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></div>
+          <div class="r-txt">桌面小组件<small>不用打开 App 也能看到进度</small></div>
+          <span class="val">预览 / 添加</span>
         </div>
         <div class="row me-entry" data-sub="privacy" role="button" tabindex="0">
           <div class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
@@ -2609,7 +2630,7 @@ function renderCalendar(){
   grid.innerHTML=rowsHtml+CAL_LEGEND;
   var btns=grid.querySelectorAll('[data-day]');
   // 点日期只在下方切换当日记录，不再弹窗
-  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){if(this.disabled)return;selectDay(this.dataset.day)};
+  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){if(this.disabled||calSwipe)return;selectDay(this.dataset.day)};
   measureCalFold();
 }
 var diaryQuery='';
@@ -3292,6 +3313,37 @@ function openAchSheet(){
   html+='<div class="sheet-foot"><button class="btn-primary" id="ach-close">完成</button></div>';
   openSheet(html);
   document.getElementById('ach-close').onclick=closeSheet;
+}
+window.__qxPinResult=function(ok){
+  if(ok)toast('已弹出桌面添加确认，点「添加」即可');
+  else toast('当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → 清心记');
+};
+function pinUserWidget(large){
+  try{
+    if(window.QingxinNative&&window.QingxinNative.pinWidget){window.QingxinNative.pinWidget(!!large);return}
+  }catch(e){}
+  toast('请长按桌面空白处 → 小组件 / 小工具 → 清心记');
+}
+function openWidgetSheet(){
+  var r=dayRecord(dkey(new Date())),names=[];
+  if(r&&r.items){
+    var nameOf={};state.items.forEach(function(it){nameOf[it.id]=it.name});
+    r.items.forEach(function(id){
+      if(id==='break'||id==='urge'||id==='masturbate'||id==='wetdream')return;
+      var nm=nameOf[id];if(nm&&names.indexOf(nm)<0)names.push(nm);
+    });
+  }
+  var days=streakDays(),score=qingxinValue(),goal=Math.max(1,state.goal||30),pct=Math.min(100,Math.round(days/goal*100));
+  var html='<div class="sheet-bar"></div><h3>桌面小组件</h3><div class="sub">选择一种尺寸添加到桌面；点卡片进入 App，点「冲动急救」直达急救</div>';
+  html+='<div class="wpreview">';
+  html+='<div><div class="wlab">2×2 小卡</div><div class="wcard"><div class="wsmall">清心记 · 连续持戒</div><div class="wbig">'+days+'<em>天</em></div><div class="wsmall">清心值 '+score+' · '+(r?'今日已记录':'今日未记录')+'</div><div class="wbtn">冲动急救</div></div><button type="button" class="btn-primary wpin" id="wpin-sm">添加 2×2 小卡</button></div>';
+  html+='<div><div class="wlab">4×2 大卡</div><div class="wcard wcard-lg"><div class="wl"><div class="wbig" style="margin:0">'+days+'<em>天</em></div><div class="wsmall" style="margin-top:4px">清心值 '+score+'</div><div class="wsmall" style="color:var(--accent-strong)">'+(r?'今日已记录':'今日未记录')+'</div></div><div class="wsep"></div><div class="wr"><div class="wsmall">今日完成</div><div class="witems">'+esc(names.length?names.join(' · '):(r?'今日已记录':'今日未记录'))+'</div><div class="wbar"><i style="width:'+pct+'%"></i></div><div class="wbar-meta"><span>目标 '+goal+' 天</span><span>'+pct+'%</span></div></div><div class="wbtn" style="margin:0;white-space:nowrap">冲动急救</div></div><button type="button" class="btn-primary wpin" id="wpin-lg">添加 4×2 大卡</button></div>';
+  html+='</div><p class="sub-note" style="text-align:center">点添加后由系统弹窗确认；若桌面不支持一键添加，可长按桌面空白处 → 小组件 → 清心记</p>';
+  html+='<div class="sheet-foot"><button class="btn-ghost" id="widget-close">知道了</button></div>';
+  openSheet(html);
+  document.getElementById('widget-close').onclick=closeSheet;
+  document.getElementById('wpin-sm').onclick=function(){pinUserWidget(false)};
+  document.getElementById('wpin-lg').onclick=function(){pinUserWidget(true)};
 }
 function corrInsights(){
   var cut=dkey(shiftDay(new Date(),-90)),today=dkey(new Date());
@@ -5165,8 +5217,8 @@ window.qxBack=function(){
 };
 var meEntries=document.querySelectorAll('#page-me .me-entry');
 for(var ei=0;ei<meEntries.length;ei++){
-  meEntries[ei].onclick=function(){openSub(this.dataset.sub)};
-  meEntries[ei].onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openSub(this.dataset.sub)}};
+  meEntries[ei].onclick=function(){if(this.dataset.sub)openSub(this.dataset.sub);else if(this.id==='entry-widget')openWidgetSheet()};
+  meEntries[ei].onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(this.dataset.sub)openSub(this.dataset.sub);else if(this.id==='entry-widget')openWidgetSheet()}};
 }
 document.getElementById('sub-back').onclick=closeSub;
 /* 事件绑定 */
@@ -5185,9 +5237,34 @@ document.getElementById('btn-urgent').onclick=openUrgentSheet;
 document.getElementById('btn-quote-next').onclick=function(){quoteIdx++;renderQuote()};
 document.getElementById('btn-more-quote').onclick=function(){mindTab='quotes';saveUiPref('mindTab',mindTab);switchPage('mind')};
 var now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
-document.getElementById('cal-prev').onclick=function(){calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()};
-document.getElementById('cal-next').onclick=function(){calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()};
-document.getElementById('cal-today').onclick=function(){var n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();renderCalendar()};
+function calStep(delta){
+  calMonth+=delta;
+  while(calMonth<0){calMonth+=12;calYear--}
+  while(calMonth>11){calMonth-=12;calYear++}
+  calQuiet=false;
+  renderCalendar();
+}
+document.getElementById('cal-prev').onclick=function(){calStep(-1)};
+document.getElementById('cal-next').onclick=function(){calStep(1)};
+document.getElementById('cal-today').onclick=function(){var n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();calQuiet=false;renderCalendar()};
+var calSwipe=false,calTx=0,calTy=0;
+(function(){
+  var host=document.getElementById('rec-cal');
+  host.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){calTx=0;return}
+    calTx=e.touches[0].clientX;calTy=e.touches[0].clientY;
+  },{passive:true});
+  host.addEventListener('touchend',function(e){
+    if(!calTx)return;
+    var t=e.changedTouches[0],dx=t.clientX-calTx,dy=t.clientY-calTy;
+    calTx=0;
+    if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.4){
+      calSwipe=true;
+      calStep(dx<0?1:-1);
+      setTimeout(function(){calSwipe=false},380);
+    }
+  },{passive:true});
+})();
 var recPage=document.getElementById('page-record');
 /* 跟手折叠（模仿正气的上滑折叠）：
    #rec-cal 一直吸顶、占位高度锁定为整月高度；#cal-clip 是每周行的裁剪窗口。
