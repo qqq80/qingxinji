@@ -265,6 +265,8 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .cal-nav button:first-child::before{left:-10px}
 .cal-nav button:last-child::before{right:-10px}
 .cal-nav button:active{transform:scale(.9)}
+.cal-nav button:disabled{color:var(--ink3);background:var(--card);border-color:var(--line)}
+.cal-nav button:disabled:active{transform:none}
 .cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 2px 6px}
 .cal-wd{text-align:center;font-size:var(--qx-fs-caption);color:var(--ink3);font-weight:500}
 @keyframes calIn{from{opacity:0}to{opacity:1}}
@@ -466,13 +468,71 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .keypad button:active{transform:scale(.9);background:var(--accent-soft)}
 .keypad .fn{font-size:var(--qx-fs-caption);color:var(--ink2);font-weight:500}
 .lock-err{color:var(--warn-ink);font-size:var(--qx-fs-caption);height:18px;margin-top:16px}
-/* Toast */
-#toast{
-  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
-  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:var(--qx-radius-full);font-size:var(--qx-fs-caption);
-  z-index:70;opacity:0;pointer-events:none;transition:all .28s;white-space:nowrap;
+/* 通知堆叠（Toast）：对齐通用设计规范 .sc-toast-stack / Vela UI toast-stack
+   白色卡片 + 状态圆点 + 标题 + 关闭按钮；可撤销提示带「撤销」胶囊与 8 秒计时条 */
+.toast-stack{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;
+  display:flex;flex-direction:column;gap:var(--qx-space-8);
+  width:min(360px,calc(100vw - 32px));transform:translateX(-50%);
+  pointer-events:none;font-family:inherit;
 }
-#toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{
+  position:relative;display:flex;align-items:flex-start;gap:var(--qx-space-12);
+  padding:var(--qx-space-12) var(--qx-space-12) var(--qx-space-12) var(--qx-space-16);
+  border-radius:var(--qx-radius-lg);background:var(--card);color:var(--ink);
+  box-shadow:var(--qx-shadow-lg);overflow:hidden;pointer-events:auto;
+  transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+}
+.toast.is-entering{opacity:0;transform:translateY(16px) scale(.95)}
+.toast-stack .toast:not(:last-child){transform:translateY(-4px) scale(.97)}
+.toast-stack .toast.is-leaving{
+  opacity:0;transform:translateY(8px) scale(.95);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
+}
+.toast__dot{
+  flex:none;width:16px;height:16px;margin-top:4px;border-radius:50%;
+  background:var(--info);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--info) 26%,transparent);
+}
+.toast[data-variant="success"] .toast__dot{
+  background:var(--accent);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent);
+}
+.toast[data-variant="error"] .toast__dot{
+  background:var(--warn);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--warn) 26%,transparent);
+}
+.toast__text{flex:1;min-width:0}
+.toast__title{margin:0;font-size:var(--qx-fs-body);font-weight:var(--qx-fw-bold);line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.toast__desc{margin:var(--qx-space-4) 0 0;font-size:var(--qx-fs-caption);line-height:1.5;color:var(--ink3);overflow-wrap:anywhere}
+.toast__action{
+  flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:0 14px;border:0;border-radius:var(--qx-radius-full);
+  background:var(--accent-soft);color:var(--accent-strong);
+  font-family:inherit;font-size:var(--qx-fs-sm);font-weight:var(--qx-fw-bold);
+  cursor:pointer;transition:transform .1s cubic-bezier(.2,.8,.2,1),background .2s;
+}
+.toast__action::before{content:'';position:absolute;inset:-4px}
+.toast__action:active{transform:scale(.95);background:color-mix(in srgb,var(--accent) 22%,var(--card))}
+.toast__close{
+  flex:none;position:relative;display:grid;place-items:center;width:36px;height:36px;margin:-4px -4px -4px 0;
+  border:0;border-radius:var(--qx-radius-sm);background:none;color:var(--ink3);
+  font-family:inherit;font-size:var(--qx-fs-h2);line-height:1;cursor:pointer;
+  transition:color .2s;
+}
+.toast__close::before{content:'';position:absolute;inset:-4px}
+.toast__close:hover{color:var(--ink)}
+.toast__timer{
+  position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:var(--accent);transform-origin:left center;
+  animation:toast-timer var(--toast-ttl,8000ms) linear forwards;
+}
+.toast[data-variant="error"] .toast__timer{background:var(--warn)}
+@keyframes toast-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:350px){
+  .toast{padding:var(--qx-space-12) var(--qx-space-8) var(--qx-space-12) var(--qx-space-12);gap:var(--qx-space-8)}
+  .toast__action{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast__timer{animation:none;transform:scaleX(1)}
+}
 /* 涟漪 */
 .ripple{position:absolute;border-radius:50%;background:var(--qx-ripple);transform:scale(0);animation:rip .6s linear;pointer-events:none}
 @keyframes rip{to{transform:scale(3);opacity:0}}
@@ -743,9 +803,14 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .kg-tips li{margin-bottom:3px}
 .kg-tips .kg-warn{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink3);font-size:var(--qx-fs-caption);line-height:1.7}
 /* 记录页 · 日历跟手折叠 */
-#rec-cal{position:sticky;top:0;z-index:8;pointer-events:none}
+#rec-cal{position:sticky;top:0;z-index:8;pointer-events:none;touch-action:pan-y}
 .wk-inner{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--qx-shadow-card);padding:14px 14px 12px;pointer-events:auto}
 #cal-clip{position:relative;overflow:hidden}
+#cal-pan{will-change:transform}
+#cal-pan.pan-next{animation:calPanNext .24s cubic-bezier(.2,.8,.2,1)}
+#cal-pan.pan-prev{animation:calPanPrev .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes calPanNext{from{opacity:.3;transform:translate3d(38px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes calPanPrev{from{opacity:.3;transform:translate3d(-38px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 #cal-grid{display:flex;flex-direction:column;gap:5px;padding:0 2px;animation:calIn .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
 #cal-grid.no-anim{animation:none}
 .cal-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -808,6 +873,24 @@ body.privacy #insight-box,body.privacy .risk-banner{filter:blur(7px);transition:
 .tag-add-row input{flex:1;min-width:0;padding:9px 11px;border-radius:var(--qx-radius-sm);border:1px solid var(--line);background:var(--card2);font-size:var(--qx-fs-caption)}
 .tag-add-row input:focus{border-color:var(--accent-strong)}
 .tag-add-row button{padding:0 15px;border-radius:var(--qx-radius-sm);background:var(--accent-strong);color:var(--on-accent);font-size:var(--qx-fs-caption);font-weight:600}
+/* 诱因选择器：选择 + 就地管理（记录项弹层 / 记录今日 / 冲动急救 / 事前预案共用） */
+.trig-label .trig-sub{font-size:var(--qx-fs-caption)}
+.trig-manage-btn{font-size:var(--qx-fs-caption);color:var(--accent-strong);font-weight:600;padding:4px 2px;flex:none}
+.trig-picker .pill-wrap{position:relative;display:inline-flex}
+.trig-picker.managing .pill{background:var(--card);border:1px solid var(--line)}
+.trig-picker .pill-wrap.managing .pill{padding-right:26px}
+.trig-picker .pill-wrap .pill-del{display:none;position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--card);border:1px solid var(--warn);color:var(--warn-ink);font-size:var(--qx-fs-body);line-height:1;text-align:center;font-weight:600;box-shadow:var(--qx-shadow-stack);padding:0;cursor:pointer}
+.trig-picker .pill-wrap.managing .pill-del{display:grid;place-items:center}
+.trig-picker .pill-del::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+.trig-empty{font-size:var(--qx-fs-caption);color:var(--ink3)}
+.trig-add-row{display:flex;gap:8px;margin-top:10px}
+.trig-add-row input{flex:1;min-width:0;padding:9px 11px;border-radius:var(--qx-radius-sm);border:1px solid var(--line);background:var(--card2);font-size:var(--qx-fs-caption)}
+.trig-add-row input:focus{border-color:var(--accent-strong)}
+.trig-add-row button{padding:0 15px;border-radius:var(--qx-radius-sm);background:var(--accent-strong);color:var(--on-accent);font-size:var(--qx-fs-caption);font-weight:600}
+.trig-add-row input,.trig-add-row button{min-height:var(--qx-tap-min)}
+.trig-add-row input:focus-visible{outline:2px solid var(--qx-focus);outline-offset:2px}
+.trig-manage-bar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:var(--qx-fs-caption);color:var(--ink3)}
+.trig-manage-bar button{color:var(--accent-strong);font-weight:600;padding:4px 2px;white-space:nowrap}
 .dd-val{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qty-title .dd-ico{width:28px;height:28px}
 .qty-title .dd-ico svg{width:15px;height:15px}
@@ -1545,7 +1628,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
             </div>
           </div>
           <div class="cal-weekdays" id="cal-weekdays"></div>
-          <div id="cal-clip"><div id="cal-grid"></div></div>
+          <div id="cal-clip"><div id="cal-pan"><div id="cal-grid"></div></div></div>
         </div>
       </div>
       <div class="sec-title" style="margin-top:16px"><h2>当日记录</h2></div>
@@ -1649,6 +1732,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
         <div class="card list-card">
                     <div class="row" id="row-items"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="11" cy="17" r="2" fill="var(--card)"/></svg></div><div class="r-txt">记录项配置<small>自定义打卡项目与分值</small></div><span class="val" id="items-count"></span></div>
                     <div class="row" id="row-plans"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M8 13a4 4 0 0 1 8 0c0 3 2 4 2 6H6c0-2 2-3 2-6z"/><path d="M10 22h4"/></svg></div><div class="r-txt">事前预案<small>如果…就…，冲动来前先备好</small></div><span class="val" id="plans-count"></span></div>
+                    <div class="row" id="row-triggers"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14l3 3m0-3-3 3"/></svg></div><div class="r-txt">诱因管理<small>新增或删除记录里的诱因选项</small></div><span class="val" id="triggers-count"></span></div>
                     <div class="row" id="row-goal"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><div class="r-txt">持戒目标<small>设定阶段目标与里程碑</small></div><span class="val" id="goal-val"></span></div>
                     <div class="row" id="row-remind"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><div class="r-txt">每日提醒<small id="remind-desc">打开 App 时未记录则提醒</small></div><button type="button" class="switch" role="switch" aria-checked="false" aria-label="每日提醒" id="sw-remind"></button></div>
                     <div class="row" id="row-remind-time"><div class="r-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg></div><div class="r-txt">提醒时间<small>每天定时本地通知，无需联网</small></div><span class="val" id="remind-time-val"></span></div>
@@ -1679,7 +1763,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
                     <div class="row" id="row-import"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v3h16v-3"/></svg></div><div class="r-txt">导入恢复<small>支持覆盖或合并备份</small></div><span class="val">→</span></div>
                     <div class="row" id="row-csv"><div class="r-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="r-txt">导出 CSV 表格<small>方便用 Excel 自行分析</small></div><span class="val">→</span></div>
                     <div class="row" id="row-snapshot"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><div class="r-txt">自动快照恢复<small id="snap-desc">保留最近 3 份自动快照</small></div><span class="val" id="snap-btn">→</span></div>
-                    <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">清空所有记录<small>不可恢复，请先导出备份</small></div><span class="val">→</span></div>
+                    <div class="row" id="row-clear"><div class="r-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="r-txt" style="color:var(--warn-ink)">清空所有记录<small>清空后 8 秒内可撤销，建议先导出备份</small></div><span class="val">→</span></div>
         </div>
         <p class="sub-note">数据只保存在本机，卸载应用或清除应用数据会全部丢失，请定期「导出备份」。备份文件可选择密码加密，忘记密码将无法恢复。</p>
       </div>
@@ -1721,13 +1805,13 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
   <button class="btn-ghost" id="lock-forgot" style="margin-top:10px;font-size:var(--qx-fs-caption)">忘记密码？</button>
 </div>
 <canvas id="fx"></canvas>
-<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="toast-stack" id="toast-stack" role="region" aria-label="通知" aria-live="polite"></div>
 <input type="file" id="import-file" accept=".json,application/json" style="display:none">
 
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.6';
+var APP_VERSION='1.5.7';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -1752,7 +1836,56 @@ var DEFAULT_TAG_POOLS={
   sport:['行走','固肾功','跑步','俯卧撑','深蹲','PC','打球','手臂','胸','腹部','肩','背','腿'],
   symptom:['头痛','腰酸','乏力','失眠']
 };
-var TRIGGERS=['看擦边','看色情','熬夜','独处','压力','无聊','情绪低落','刷手机','疲惫','酒后','周末空档','睡前'];
+var DEFAULT_TRIGGERS=['看擦边','看色情','熬夜','独处','压力','无聊','情绪低落','刷手机','疲惫','酒后','周末空档','睡前'];
+var TRIGGERS=DEFAULT_TRIGGERS.slice();
+var MAX_TRIGGERS=30;
+function normTrigName(t){return String(t==null?'':t).trim().slice(0,8)}
+function normTrigList(arr){
+  var seen={},out=[];
+  (Array.isArray(arr)?arr:[]).forEach(function(t){
+    t=normTrigName(t);
+    if(t&&!seen[t]){seen[t]=1;out.push(t)}
+  });
+  return out.slice(0,MAX_TRIGGERS);
+}
+function refreshTriggers(){
+  var custom=(state&&Array.isArray(state.customTriggers))?state.customTriggers:[];
+  var removed=(state&&Array.isArray(state.triggerRemoved))?state.triggerRemoved:[];
+  var blocked={},seen={},arr=[];
+  removed.forEach(function(t){blocked[normTrigName(t)]=1});
+  DEFAULT_TRIGGERS.concat(custom).forEach(function(t){
+    t=normTrigName(t);
+    if(t&&!blocked[t]&&!seen[t]&&arr.length<MAX_TRIGGERS){seen[t]=1;arr.push(t)}
+  });
+  TRIGGERS=arr;
+}
+function addTrigger(name){
+  name=normTrigName(name);
+  if(!name)return '';
+  if(TRIGGERS.indexOf(name)>=0)return name;
+  if(TRIGGERS.length>=MAX_TRIGGERS){toast('诱因最多 '+MAX_TRIGGERS+' 个');return ''}
+  if(DEFAULT_TRIGGERS.indexOf(name)>=0){
+    state.triggerRemoved=(state.triggerRemoved||[]).filter(function(x){return x!==name});
+  }else{
+    state.customTriggers=normTrigList((state.customTriggers||[]).concat([name]));
+  }
+  save();refreshTriggers();
+  return name;
+}
+function removeTrigger(name){
+  name=normTrigName(name);
+  if(!name)return;
+  state.customTriggers=(state.customTriggers||[]).filter(function(x){return x!==name});
+  if(DEFAULT_TRIGGERS.indexOf(name)>=0){
+    state.triggerRemoved=Array.isArray(state.triggerRemoved)?state.triggerRemoved:[];
+    if(state.triggerRemoved.indexOf(name)<0)state.triggerRemoved.push(name);
+  }
+  save();refreshTriggers();
+}
+function restoreDefaultTriggers(){
+  state.triggerRemoved=[];
+  save();refreshTriggers();
+}
 var MOODS=['平静','充实','焦虑','低落','烦躁'];
 var KG_C=691.15;
 var KG_PLANS=[
@@ -1989,6 +2122,7 @@ var AUDIO_ICONS={
   bowl:'<path d="M5 14a7 7 0 0 0 14 0H5z"/><path d="M12 4v2.5M8.5 3.5h7"/><circle cx="12" cy="9" r="1.2"/>'
 };
 var state=load();
+refreshTriggers();
 function uiPref(){try{return JSON.parse(localStorage.getItem('qx_ui_v1')||'{}')||{}}catch(e){return {}}}
 function saveUiPref(k,v){try{var p=uiPref();p[k]=v;localStorage.setItem('qx_ui_v1',JSON.stringify(p))}catch(e){}}
 /* 常用记录项：首页「记录今日」与记录页「当日记录」共用；存 uiPref，不改备份结构 */
@@ -2227,6 +2361,8 @@ function load(){
         items:normItems(o.items),
         tags:normTagPools(o.tags,o.tagRemoved),
         tagRemoved:normTagRemoved(o.tagRemoved),
+        customTriggers:normTrigList(o.customTriggers),
+        triggerRemoved:normTrigList(o.triggerRemoved),
         theme:normTheme(o.theme),
         pin:(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))?o.pin:'',
         recovery:normRecovery(o.recovery),
@@ -2248,7 +2384,7 @@ function load(){
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),tags:normTagPools(null),tagRemoved:normTagRemoved(null),theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
+  return {records:{},items:normItems(null),tags:normTagPools(null),tagRemoved:normTagRemoved(null),customTriggers:[],triggerRemoved:[],theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -2258,7 +2394,7 @@ function normPlans(arr){
       id:(typeof p.id==='string'&&p.id)?p.id:'p_'+i,
       ifText:typeof p.ifText==='string'?p.ifText.slice(0,80):'',
       thenText:typeof p.thenText==='string'?p.thenText.slice(0,120):'',
-      triggers:Array.isArray(p.triggers)?p.triggers.filter(function(t){return TRIGGERS.indexOf(t)>=0}):[],
+      triggers:normTrigList(p.triggers).slice(0,12),
       used:Math.max(0,Math.round(+p.used||0)),
       helped:Math.max(0,Math.round(+p.helped||0))
     };
@@ -2268,7 +2404,7 @@ function normUrge(u){
   if(!u||typeof u!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(u.k||''))return false;
   u.level=Math.max(1,Math.min(10,Math.round(+u.level||5)));
   u.t=(typeof u.t==='number'&&u.t>=0&&u.t<1440)?Math.round(u.t):new Date().getHours()*60+new Date().getMinutes();
-  u.triggers=Array.isArray(u.triggers)?u.triggers.filter(function(x){return TRIGGERS.indexOf(x)>=0}):[];
+  u.triggers=normTrigList(u.triggers).slice(0,12);
   u.note=typeof u.note==='string'?u.note.slice(0,500):'';
   u.outcome=u.outcome==='relapsed'?'relapsed':'resisted';
   return true;
@@ -2293,9 +2429,102 @@ function save(){
     localStorage.setItem(KEY,JSON.stringify(state));
   }catch(e){toast('本地存储不可用，请及时导出备份')}
 }
-function toast(msg){
-  var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
-  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show')},2200);
+/* 通知堆叠：普通提示 2.2 秒；传 actFn 时为可撤销提示（8 秒 + 撤销按钮 + 计时条）
+   结构化：状态圆点 + 标题（+ 说明）+ 操作按钮 + 关闭；最多同时 3 条，按规范堆叠 */
+var TOAST_TTL=2200,TOAST_TTL_UNDO=8000,TOAST_MAX=3;
+function toastHost(){return document.getElementById('toast-stack')}
+function toastFocusables(){
+  var host=toastHost(),out=[];if(!host)return out;
+  var list=host.querySelectorAll('button:not([disabled])');
+  for(var i=0;i<list.length;i++)if(list[i].offsetWidth||list[i].offsetHeight)out.push(list[i]);
+  return out;
+}
+function dismissToast(node){
+  if(!node||node._gone||(node.classList&&node.classList.contains('is-leaving')))return;
+  node._gone=true;
+  clearTimeout(node._timer);node._timer=null;
+  node.classList.add('is-leaving');
+  setTimeout(function(){
+    if(node.parentNode)node.parentNode.removeChild(node);
+  },reducedMotion()?20:220);
+}
+function toast(msg,actLabel,actFn,opts){
+  var host=toastHost();if(!host)return;
+  opts=opts||{};
+  var hasAct=typeof actFn==='function'&&!!actLabel;
+  var ttl=hasAct?TOAST_TTL_UNDO:TOAST_TTL;
+  if(opts.duration)ttl=opts.duration;
+  /* 超出上限时先移走最早一条 */
+  var live=host.querySelectorAll('.toast:not(.is-leaving)');
+  for(var i=0;i<=live.length-TOAST_MAX;i++){
+    var old=live[i];if(!old)break;
+    clearTimeout(old._timer);old._gone=true;if(old.parentNode)old.parentNode.removeChild(old);
+  }
+  var variant=opts.variant||'info';
+  var el=document.createElement('div');
+  el.className='toast is-entering';
+  el.setAttribute('data-variant',variant);
+  el.setAttribute('role',variant==='error'?'alert':'status');
+  var inner='<span class="toast__dot" aria-hidden="true"></span><div class="toast__text"><p class="toast__title"></p>';
+  if(opts.desc)inner+='<p class="toast__desc"></p>';
+  inner+='</div>';
+  if(hasAct)inner+='<button type="button" class="toast__action"></button>';
+  inner+='<button type="button" class="toast__close" aria-label="关闭通知">×</button>';
+  if(hasAct||opts.timer)inner+='<span class="toast__timer" aria-hidden="true"></span>';
+  el.innerHTML=inner;
+  el.querySelector('.toast__title').textContent=msg;
+  if(opts.desc)el.querySelector('.toast__desc').textContent=opts.desc;
+  host.appendChild(el);
+  el.style.setProperty('--toast-ttl',ttl+'ms');
+  /* 计时：8 秒可撤销；悬停 / 聚焦 / 按住时暂停，移出后按剩余时间续计 */
+  var timerSpan=el.querySelector('.toast__timer');
+  var left=ttl,started=0,paused=false;
+  function arm(){
+    if(el._gone)return;
+    started=Date.now();
+    if(timerSpan)timerSpan.style.animationPlayState='running';
+    clearTimeout(el._timer);
+    el._timer=setTimeout(function(){dismissToast(el)},left);
+  }
+  function pause(){
+    if(paused||el._gone)return;
+    paused=true;
+    clearTimeout(el._timer);el._timer=null;
+    left=Math.max(0,left-(Date.now()-started));
+    if(timerSpan)timerSpan.style.animationPlayState='paused';
+  }
+  function resume(){
+    if(!paused||el._gone)return;
+    paused=false;arm();
+  }
+  /* 鼠标悬停暂停：用 pointermove 而不是 pointerenter，避免在指针没动时新提示一出现就被暂停 */
+  el.addEventListener('pointermove',pause);
+  el.addEventListener('pointerleave',resume);
+  el.addEventListener('focusin',pause);
+  el.addEventListener('focusout',function(e){
+    if(e.relatedTarget&&el.contains(e.relatedTarget))return;
+    resume();
+  });
+  el.addEventListener('pointerdown',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('button'))return;
+    pause();
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){el.addEventListener(ev,resume)});
+  if(hasAct){
+    var ab=el.querySelector('.toast__action');
+    ab.textContent=actLabel;
+    ab.setAttribute('aria-label',actLabel+'：'+msg);
+    ab.onclick=function(){
+      if(el._gone)return;
+      dismissToast(el);
+      try{actFn()}catch(e){}
+    };
+  }
+  el.querySelector('.toast__close').onclick=function(){dismissToast(el)};
+  arm();
+  /* 下一帧移除入场类，触发弹性入场 */
+  void el.offsetWidth;
+  requestAnimationFrame(function(){el.classList.remove('is-entering')});
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
 function itemById(id){for(var i=0;i<state.items.length;i++)if(state.items[i].id===id)return state.items[i];return null}
@@ -2614,6 +2843,8 @@ var CAL_LEGEND='<div class="legend" id="cal-legend">'+
 function renderCalendar(){
   var now=new Date(),todayKey=dkey(now),days=new Date(calYear,calMonth+1,0).getDate();
   document.getElementById('cal-title').textContent=calYear+'年'+(calMonth+1)+'月';
+  var calNextBtn=document.getElementById('cal-next');
+  if(calNextBtn)calNextBtn.disabled=!calCanStep(1);
   var keep=0,cnt=0,score=0;
   for(var dd=new Date(calYear,calMonth,1);dd.getMonth()===calMonth;dd=shiftDay(dd,1)){
     var kk=dkey(dd),rr=dayRecord(kk);
@@ -2653,7 +2884,7 @@ function renderCalendar(){
   grid.innerHTML=rowsHtml+CAL_LEGEND;
   var btns=grid.querySelectorAll('[data-day]');
   // 点日期只在下方切换当日记录，不再弹窗
-  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){if(this.disabled||calSwipe)return;selectDay(this.dataset.day)};
+  for(var b=0;b<btns.length;b++)btns[b].onclick=function(){if(this.disabled||Date.now()<calClickBlock)return;selectDay(this.dataset.day)};
   measureCalFold();
 }
 var diaryQuery='';
@@ -2808,9 +3039,15 @@ function setItemCount(k,id,n){
   save();
 }
 function clearDay(k){
-  if(!dayHasContent(dayRecord(k))){toast('这天还没有记录');return}
-  if(!confirm('确定删除 '+k+' 这天的全部记录？'))return;
-  delete state.records[k];save();refreshAll();toast('已删除 '+k+' 的记录');
+  var rec=dayRecord(k);
+  if(!dayHasContent(rec)){toast('这天还没有记录');return}
+  var snap=JSON.parse(JSON.stringify(rec));
+  delete state.records[k];save();refreshAll();
+  toast('已删除 1 天记录','撤销',function(){
+    if(state.records[k]){toast('这天已有新记录，未覆盖');return}
+    state.records[k]=snap;save();refreshAll();
+    toast('已恢复记录');
+  });
 }
 function setItemFlag(k,id,on){
   var old=state.records[k]||{};
@@ -2872,7 +3109,7 @@ function openTagSheet(k,id){
     '<div class="tag-add-row" id="tag-add-row" style="display:none">'+
       '<input id="tag-new" maxlength="8" placeholder="输入新标签，最多 8 字">'+
       '<button id="tag-new-ok">加</button></div>'+
-    '<div class="tag-manage-bar" id="tag-manage-bar"><span>点 × 从标签库删除，删除立即生效</span><button id="tag-restore">恢复默认</button></div>'+
+    '<div class="tag-manage-bar" id="tag-manage-bar"><span>点 × 从标签库删除，8 秒内可撤销</span><button id="tag-restore">恢复默认</button></div>'+
     '<div class="sheet-foot"><button class="btn-ghost" id="tag-cancel">取消</button><button class="btn-primary" id="tag-save">确定</button></div>';
   openSheet(html);
   function persistPool(){
@@ -2902,13 +3139,28 @@ function openTagSheet(k,id){
       ev.stopPropagation();
       var t=this.dataset.del,at=pool.indexOf(t);
       if(at<0)return;
+      var hadRemoved=(state.tagRemoved[id]||[]).indexOf(t)>=0;
       pool.splice(at,1);
       var ci=chosen.indexOf(t);
       if(ci>=0)chosen.splice(ci,1);
       if(!state.tagRemoved[id])state.tagRemoved[id]=[];
       if(state.tagRemoved[id].indexOf(t)<0)state.tagRemoved[id].push(t);
       persistPool();renderGrid();
-      toast('已删除标签「'+t+'」');
+      toast('已删除标签「'+t+'」','撤销',function(){
+        if(pool.indexOf(t)<0)pool.splice(Math.min(at,pool.length),0,t);
+        if(!hadRemoved){
+          var rm=state.tagRemoved[id]||[],ri=rm.indexOf(t);
+          if(ri>=0)rm.splice(ri,1);
+        }
+        persistPool();
+        var sh=document.getElementById('sheet');
+        if(document.contains(grid)&&sh&&sh.classList.contains('show')){
+          if(ci>=0&&chosen.indexOf(t)<0)chosen.splice(Math.min(ci,chosen.length),0,t);
+          renderGrid();
+        }
+        refreshAll();
+        toast('已恢复标签「'+t+'」');
+      });
     };
     document.getElementById('tag-manage-bar').classList.toggle('show',managing);
     document.getElementById('tag-restore').style.display=(managing&&(state.tagRemoved[id]||[]).length)?'':'none';
@@ -2955,6 +3207,106 @@ function openTagSheet(k,id){
     toast(chosen.length?'已记录：'+itemDisplayName(it)+'（'+chosen.join('、')+'）':'已取消记录：'+itemDisplayName(it));
   };
 }
+/* 诱因选择器：四处共用（记录项弹层 / 记录今日 / 冲动急救 / 事前预案）
+   支持就地管理：新增、删除（删除立即落盘，8 秒内可撤销）、恢复默认 */
+function trigLabelHtml(title,sub){
+  return '<div class="mini-label trig-label"><span>'+title+' <span class="trig-sub">'+sub+'</span></span>'+
+    '<button type="button" class="trig-manage-btn" aria-pressed="false">管理</button></div>';
+}
+function trigPickerHtml(id){
+  return '<div class="trig-picker" id="'+id+'">'+
+    '<div class="pill-row trig-row"></div>'+
+    '<div class="trig-add-row" style="display:none"><input type="text" maxlength="8" placeholder="输入新诱因，最多 8 字"><button type="button" class="trig-add-ok">加</button></div>'+
+    '<div class="trig-manage-bar" style="display:none"><span>点 × 删除诱因，8 秒内可撤销</span><button type="button" class="trig-restore">恢复默认</button></div>'+
+  '</div>';
+}
+function bindTrigPicker(id,chosen,onChange,opts){
+  opts=opts||{};
+  var root=document.getElementById(id);if(!root)return;
+  var btn=root.parentNode?root.parentNode.querySelector('.trig-manage-btn'):null;
+  var managing=!!opts.manage,selectable=opts.selectable!==false;
+  var addRow=root.querySelector('.trig-add-row'),bar=root.querySelector('.trig-manage-bar');
+  var inp=addRow.querySelector('input'),okBtn=addRow.querySelector('.trig-add-ok');
+  var restoreBtn=root.querySelector('.trig-restore');
+  function paint(){
+    var row=root.querySelector('.trig-row');
+    row.innerHTML=TRIGGERS.length?TRIGGERS.map(function(t){
+      var on=chosen.indexOf(t)>=0;
+      if(managing)return '<span class="pill-wrap managing"><button type="button" class="pill'+(on?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'+
+        '<button type="button" class="pill-del" data-del="'+esc(t)+'" aria-label="删除诱因 '+esc(t)+'">×</button></span>';
+      return '<button type="button" class="pill'+(on?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>';
+    }).join(''):'<span class="trig-empty">还没有诱因，点右上角「管理」新增</span>';
+    for(var i=chosen.length-1;i>=0;i--)if(TRIGGERS.indexOf(chosen[i])<0)chosen.splice(i,1);
+    var ps=row.querySelectorAll('.pill');
+    for(var j=0;j<ps.length;j++)ps[j].onclick=function(){
+      if(managing)return;
+      var t=this.dataset.t,at=chosen.indexOf(t);
+      if(at>=0){chosen.splice(at,1);this.classList.remove('on')}
+      else{chosen.push(t);this.classList.add('on')}
+      if(onChange)onChange();
+    };
+    var ds=row.querySelectorAll('.pill-del');
+    for(var k=0;k<ds.length;k++)ds[k].onclick=function(ev){
+      ev.stopPropagation();
+      var t=this.dataset.del;
+      var ci=chosen.indexOf(t);
+      var prevCustom=(state.customTriggers||[]).slice();
+      var prevRemoved=(state.triggerRemoved||[]).slice();
+      removeTrigger(t);
+      if(ci>=0)chosen.splice(ci,1);
+      paint();if(onChange)onChange();
+      toast('已删除诱因「'+t+'」','撤销',function(){
+        state.customTriggers=prevCustom.slice();
+        state.triggerRemoved=prevRemoved.slice();
+        refreshTriggers();save();
+        var sh=document.getElementById('sheet');
+        if(sh&&sh.classList.contains('show')){
+          if(root&&document.contains(root)){
+            if(ci>=0&&chosen.indexOf(t)<0&&TRIGGERS.indexOf(t)>=0)chosen.splice(Math.min(ci,chosen.length),0,t);
+            paint();if(onChange)onChange();
+          }else{
+            var cur=sh.querySelector('.trig-picker');
+            if(cur&&cur._qxPaint)cur._qxPaint();
+          }
+        }
+        refreshAll();
+        toast('已恢复诱因「'+t+'」');
+      });
+    };
+    addRow.style.display=managing?'flex':'none';
+    bar.style.display=managing?'flex':'none';
+    restoreBtn.style.display=(managing&&(state.triggerRemoved||[]).length)?'':'none';
+    root.classList.toggle('managing',managing);
+    if(btn){btn.textContent=managing?'完成':'管理';btn.setAttribute('aria-pressed',managing?'true':'false')}
+  }
+  function doAdd(){
+    var raw=normTrigName(inp.value);
+    if(!raw){toast('先输入诱因名');return}
+    if(TRIGGERS.indexOf(raw)>=0){toast('诱因「'+raw+'」已存在');return}
+    var name=addTrigger(raw);
+    if(!name)return;
+    inp.value='';
+    if(selectable&&chosen.indexOf(name)<0){chosen.push(name);if(onChange)onChange()}
+    paint();
+    toast('已新增诱因「'+name+'」');
+    try{inp.focus()}catch(e){}
+  }
+  okBtn.onclick=doAdd;
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();doAdd()}};
+  restoreBtn.onclick=function(){restoreDefaultTriggers();paint();if(onChange)onChange();toast('已恢复默认诱因')};
+  if(btn)btn.onclick=function(){managing=!managing;paint()};
+  root._qxPaint=paint;
+  paint();
+}
+function openTriggerSheet(){
+  openSheet('<div class="sheet-bar"></div><h3>诱因管理</h3>'+
+    '<div class="sub">记录「当时的诱因」、冲动急救与事前预案都会用到；删除预设后可点「恢复默认」找回</div>'+
+    trigPickerHtml('trig-manager')+
+    '<div class="sheet-foot"><button class="btn-ghost" id="trig-close">关闭</button><button class="btn-primary" id="trig-done">完成</button></div>');
+  bindTrigPicker('trig-manager',[],null,{manage:true,selectable:false});
+  document.getElementById('trig-close').onclick=function(){closeSheet();refreshAll()};
+  document.getElementById('trig-done').onclick=function(){closeSheet();refreshAll()};
+}
 /* 绑定诱因的项目：点进单项弹层，下方直接选当时的诱因 */
 function openTriggerItemSheet(k,id){
   var it=itemById(id);if(!it)return;
@@ -2971,12 +3323,11 @@ function openTriggerItemSheet(k,id){
       '<button class="qty-btn" data-step="1">+</button></div>'+
       '<div class="qty-hint">'+(it.bad?'0 = 这天没有发生':'0 = 取消记录')+'</div>'
     : '<div class="qty-wrap"><button type="button" class="qty-toggle'+(on?' on':'')+'" id="qty-toggle">'+(on?'已发生 · 点此取消':'未发生 · 点此标记发生')+'</button></div>';
-  var trigHtml='<div class="cnt-section" id="item-trig-section"><div class="mini-label">当时的诱因 <span style="font-size:var(--qx-fs-caption)">可选，用于复盘</span></div>'+
-    '<div class="pill-row" id="item-trig">'+TRIGGERS.map(function(t){
-      return '<button type="button" class="pill'+(chosenTrig.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>';
-    }).join('')+'</div></div>'+
+  var trigHtml='<div class="cnt-section" id="item-trig-section">'+trigLabelHtml('当时的诱因','可选，用于复盘')+
+    trigPickerHtml('item-trig')+'</div>'+
     '<div class="sheet-foot"><button class="btn-ghost" id="qty-cancel">取消</button><button class="btn-primary" id="qty-save">保存</button></div>';
   openSheet(head+ctrl+trigHtml);
+  bindTrigPicker('item-trig',chosenTrig);
   if(isCount){
     function paint(){
       document.getElementById('qty-n').textContent=n;
@@ -2994,12 +3345,6 @@ function openTriggerItemSheet(k,id){
       this.textContent=on?'已发生 · 点此取消':'未发生 · 点此标记发生';
     };
   }
-  var tbs=document.querySelectorAll('#sheet #item-trig .pill');
-  for(var t=0;t<tbs.length;t++)tbs[t].onclick=function(){
-    var x=this.dataset.t,at=chosenTrig.indexOf(x);
-    if(at>=0){chosenTrig.splice(at,1);this.classList.remove('on')}
-    else{chosenTrig.push(x);this.classList.add('on')}
-  };
   document.getElementById('qty-cancel').onclick=closeSheet;
   document.getElementById('qty-save').onclick=function(){
     var changed=isCount?(n!==prev):(on!==prevOn);
@@ -3094,9 +3439,8 @@ function openDaySheet(k){
   html+='<div class="cnt-section" id="cnt-section" style="display:none"><div class="mini-label">当日次数 <span style="font-size:var(--qx-fs-caption)">多次发生可直接加减，不记具体时间</span></div><div id="cnt-rows"></div></div>';
   html+='<div class="cnt-section" id="tag-section" style="display:none"><div class="mini-label">选择标签 <span style="font-size:var(--qx-fs-caption)">可多选，不记次数</span></div><div id="tag-rows"></div></div>';
   var trigOn=chosen.some(isTriggerItem);
-  html+='<div class="cnt-section" id="trig-section" style="display:'+(trigOn?'block':'none')+'"><div class="mini-label">当时的诱因 <span style="font-size:var(--qx-fs-caption)">勾选后可选，用于复盘</span></div>'+
-    '<div class="pill-row" id="day-trig">'+
-    TRIGGERS.map(function(t){return '<button type="button" class="pill'+(chosenTrig.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div></div>';
+  html+='<div class="cnt-section" id="trig-section" style="display:'+(trigOn?'block':'none')+'">'+trigLabelHtml('当时的诱因','勾选后可选，用于复盘')+
+    trigPickerHtml('day-trig')+'</div>';
   html+='<div class="day-fold'+(chosenMood?' open':'')+'" id="day-mood-fold">'+
     '<button type="button" class="fold-head"><span class="fold-tt"><b>今天的心情</b></span>'+
     '<svg class="fold-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
@@ -3105,6 +3449,7 @@ function openDaySheet(k){
   html+='<textarea class="diary-input" id="day-diary" placeholder="写一句今天的心得或感受…">'+esc(r.diary||'')+'</textarea>'+
     '<div class="sheet-foot"><button class="btn-ghost" id="day-del">清空当天</button><button class="btn-primary" id="day-save">保存记录</button></div>';
   openSheet(html);
+  bindTrigPicker('day-trig',chosenTrig);
   function renderCounts(){
     var rows=[],tagRows=[];
     for(var ci=0;ci<state.items.length;ci++){
@@ -3157,7 +3502,7 @@ function openDaySheet(k){
     var on=chosen.some(isTriggerItem),sec=document.getElementById('trig-section');
     sec.style.display=on?'block':'none';
     if(!on){
-      chosenTrig=[];
+      chosenTrig.length=0;
       var ps=sec.querySelectorAll('.pill');
       for(var i=0;i<ps.length;i++)ps[i].classList.remove('on');
     }
@@ -3187,12 +3532,6 @@ function openDaySheet(k){
   var folds=document.querySelectorAll('#sheet .day-fold');
   for(var f=0;f<folds.length;f++)folds[f].querySelector('.fold-head').onclick=function(){
     this.parentNode.classList.toggle('open');
-  };
-  var tb=document.querySelectorAll('#sheet #day-trig .pill');
-  for(var t=0;t<tb.length;t++)tb[t].onclick=function(){
-    var x=this.dataset.t,at=chosenTrig.indexOf(x);
-    if(at>=0){chosenTrig.splice(at,1);this.classList.remove('on')}
-    else{chosenTrig.push(x);this.classList.add('on')}
   };
   var mb=document.querySelectorAll('#sheet #day-mood .pill');
   for(var m=0;m<mb.length;m++)mb[m].onclick=function(){
@@ -3237,8 +3576,15 @@ function openDaySheet(k){
     toast(bTotal>1?'记下了今天 '+bTotal+' 次反复，别自责，明天继续':(bTotal?'一次反复不影响累计，明天继续':'已保存'));
   };
   document.getElementById('day-del').onclick=function(){
-    if(!confirm('确定清空 '+k+' 的记录？'))return;
-    delete state.records[k];save();closeSheet();refreshAll();toast('已清空');
+    var cur=state.records[k];
+    if(!cur){toast('这天还没有记录');return}
+    var snap=JSON.parse(JSON.stringify(cur));
+    delete state.records[k];save();closeSheet();refreshAll();
+    toast('已清空当天记录','撤销',function(){
+      if(state.records[k]){toast('这天已有新记录，未覆盖');return}
+      state.records[k]=snap;save();refreshAll();
+      toast('已恢复当天记录');
+    });
   };
 }
 /* 事前预案匹配：按已选诱因与当前时段排序 */
@@ -3301,8 +3647,8 @@ function openUrgentSheet(){
     '<div class="sos-acts" id="sos-acts">'+sosActs.map(function(a){return '<button class="sos-act">'+esc(a)+'</button>'}).join('')+'</div>'+
     '<div class="mini-label">此刻强度 <b id="sos-lv">5 / 10</b></div>'+
     '<input class="sos-range" id="sos-level" type="range" min="1" max="10" value="5">'+
-    '<div class="mini-label">触发因素 <span style="font-size:var(--qx-fs-caption)">可选</span></div>'+
-    '<div class="pill-row" id="sos-trig">'+TRIGGERS.map(function(t){return '<button class="pill" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>'+
+    trigLabelHtml('触发因素','可选')+
+    trigPickerHtml('sos-trig')+
     '<div class="mini-label">想记一句吗 <span style="font-size:var(--qx-fs-caption)">可选</span></div>'+
     '<input class="diary-input" id="sos-note" style="min-height:44px" placeholder="不写也可以，直接点下面…">'+
     '<div class="sos-btns"><button class="btn-primary" id="sos-win">我扛过去了</button><button class="btn-ghost warn" id="sos-lose">没守住</button></div>'+
@@ -3322,14 +3668,9 @@ function openUrgentSheet(){
     document.getElementById('sos-acts').innerHTML=sosActs.map(function(a){return '<button class="sos-act">'+esc(a)+'</button>'}).join('');
   };
   document.getElementById('sos-level').oninput=function(){document.getElementById('sos-lv').textContent=this.value+' / 10'};
-  var tp=document.querySelectorAll('#sos-trig .pill');
-  for(var i=0;i<tp.length;i++)tp[i].onclick=function(){
-    this.classList.toggle('on');
-    sosTrig=[];for(var j=0;j<tp.length;j++)if(tp[j].classList.contains('on'))sosTrig.push(tp[j].dataset.t);
-    renderSosPlans();
-  };
+  bindTrigPicker('sos-trig',sosTrig,function(){renderSosPlans()});
   function logUrge(outcome){
-    var tgs=[];for(var i=0;i<tp.length;i++)if(tp[i].classList.contains('on'))tgs.push(tp[i].dataset.t);
+    var tgs=sosTrig.slice();
     var now=new Date();
     state.urges.push({k:dkey(now),t:now.getHours()*60+now.getMinutes(),level:+document.getElementById('sos-level').value,
       triggers:tgs,note:document.getElementById('sos-note').value.trim().slice(0,500),outcome:outcome});
@@ -3396,12 +3737,30 @@ function closeSheet(){
 }
 (function(){
   var sh=document.getElementById('sheet');if(!sh)return;
+  function trapList(){
+    return qxFocusables(sh).concat(toastFocusables());
+  }
   sh.addEventListener('keydown',function(e){
     if(e.key!=='Tab')return;
-    var f=qxFocusables(sh);if(!f.length){e.preventDefault();return}
+    var f=trapList();if(!f.length){e.preventDefault();return}
     var first=f[0],last=f[f.length-1],ae=document.activeElement;
-    if(e.shiftKey){if(ae===first||ae===sh||!sh.contains(ae)){e.preventDefault();last.focus()}}
-    else if(ae===last||ae===sh||!sh.contains(ae)){e.preventDefault();first.focus()}
+    var inSheet=sh.contains(ae),inToast=!!(ae&&ae.closest&&ae.closest('#toast-stack'));
+    if(e.shiftKey){
+      if(ae===first||ae===sh||(!inSheet&&!inToast)){e.preventDefault();last.focus()}
+    }else if(ae===last||ae===sh||(!inSheet&&!inToast)){
+      e.preventDefault();first.focus();
+    }
+  });
+  var tstack=document.getElementById('toast-stack');
+  if(tstack)tstack.addEventListener('keydown',function(e){
+    if(e.key!=='Tab'||!sh.classList.contains('show'))return;
+    var f=qxFocusables(sh);if(!f.length)return;
+    var btns=toastFocusables(),i=btns.indexOf(document.activeElement);
+    var atStart=i<=0,atEnd=i===btns.length-1;
+    if((e.shiftKey&&atStart)||(!e.shiftKey&&atEnd)){
+      e.preventDefault();
+      (e.shiftKey?f[f.length-1]:f[0]).focus();
+    }
   });
 })();
 /* ===== v1.2 P3 函数 ===== */
@@ -4575,6 +4934,7 @@ function toggleAudio(id){
 function renderMe(){
   document.getElementById('items-count').textContent=state.items.length+' 项';
   document.getElementById('plans-count').textContent=state.plans.length+' 条';
+  document.getElementById('triggers-count').textContent=TRIGGERS.length+' 个';
   document.getElementById('sw-lock').classList.toggle('on',!!state.pin);
   document.getElementById('sw-privacy').classList.toggle('on',document.body.classList.contains('privacy'));
   document.getElementById('theme-val').textContent=state.theme==='system'?'跟随系统':(state.theme==='dark'?'深色':'浅色');
@@ -4784,6 +5144,9 @@ function restoreSnapshot(){
       if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
       state.tagRemoved=normTagRemoved(o.tagRemoved);
       if(o.tags)state.tags=normTagPools(o.tags,state.tagRemoved);
+      state.customTriggers=normTrigList(o.customTriggers);
+      state.triggerRemoved=normTrigList(o.triggerRemoved);
+      refreshTriggers();
       if(Array.isArray(o.plans))state.plans=normPlans(o.plans);
       state.theme=normTheme(o.theme);
       if(ICONS[o.iconSet])state.iconSet=o.iconSet;
@@ -4848,19 +5211,17 @@ function openPlansSheet(prefill){
       '<h4>'+(p?'编辑预案':'新建预案')+'</h4>'+
       '<div class="field"><label>如果（什么情境 / 诱因）</label><input id="pf-if" maxlength="80" value="'+esc(p?p.ifText:'')+'" placeholder="例如：睡前躺床上刷手机"></div>'+
       '<div class="field"><label>就（立刻做哪一个动作）</label><input id="pf-then" maxlength="120" value="'+esc(p?p.thenText:'')+'" placeholder="例如：把手机放远，听 10 分钟静心音频"></div>'+
-      '<div class="mini-label">关联诱因 <span style="font-size:var(--qx-fs-caption)">冲动急救时自动匹配</span></div>'+
-      '<div class="pill-row" id="pf-trig">'+TRIGGERS.map(function(t){
-        return '<button class="pill'+((p&&p.triggers&&p.triggers.indexOf(t)>=0)?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>';
-      }).join('')+'</div>'+
+      trigLabelHtml('关联诱因','冲动急救时自动匹配')+
+      trigPickerHtml('pf-trig')+
       '<div class="sheet-foot"><button class="btn-ghost" id="pf-cancel">取消</button><button class="btn-primary" id="pf-save">保存预案</button></div>'+
     '</div>';
-    var pts=wrap.querySelectorAll('#pf-trig .pill');
-    for(var i=0;i<pts.length;i++)pts[i].onclick=function(){this.classList.toggle('on')};
+    var pfChosen=(p&&p.triggers)?p.triggers.slice():[];
+    bindTrigPicker('pf-trig',pfChosen);
     document.getElementById('pf-cancel').onclick=function(){wrap.innerHTML=''};
     document.getElementById('pf-save').onclick=function(){
       var ifv=document.getElementById('pf-if').value.trim(),thenv=document.getElementById('pf-then').value.trim();
       if(!ifv||!thenv){toast('把「如果」和「就」都填上');return}
-      var tgs=[];for(var j=0;j<pts.length;j++)if(pts[j].classList.contains('on'))tgs.push(pts[j].dataset.t);
+      var tgs=pfChosen.slice();
       var next=state.plans.slice(),at=-1;
       if(p)for(var q=0;q<next.length;q++)if(next[q].id===p.id){at=q;break}
       var item={id:p?p.id:'p_'+Date.now(),ifText:ifv,thenText:thenv,triggers:tgs,used:p?p.used:0,helped:p?p.helped:0};
@@ -4881,9 +5242,24 @@ function openPlansSheet(prefill){
       if(!p)return;
       if(this.dataset.act==='edit')showForm(p);
       else{
-        if(!confirm('删除这条预案？'))return;
+        var idx=-1;
+        for(var z=0;z<state.plans.length;z++)if(state.plans[z].id===pid){idx=z;break}
+        var snapPlan=JSON.parse(JSON.stringify(p));
         state.plans=state.plans.filter(function(x){return x.id!==pid});
-        save();renderMe();openPlansSheet();toast('已删除预案');
+        save();renderMe();openPlansSheet();
+        toast('已删除 1 条预案','撤销',function(){
+          var exists=state.plans.some(function(x){return x.id===pid});
+          if(!exists){
+            var next=state.plans.slice();
+            next.splice(Math.min(idx<0?next.length:idx,next.length),0,snapPlan);
+            state.plans=normPlans(next);
+          }
+          save();renderMe();
+          var sh=document.getElementById('sheet'),pl=document.getElementById('plan-list');
+          if(sh&&sh.classList.contains('show')&&pl&&sh.contains(pl))openPlansSheet();
+          refreshAll();
+          toast('已恢复预案');
+        });
       }
     };
   });
@@ -4935,6 +5311,9 @@ function handleImportObj(o){
       });
     }
     state.tags=normTagPools(state.tags,state.tagRemoved);
+    state.customTriggers=normTrigList((state.customTriggers||[]).concat(Array.isArray(o.customTriggers)?o.customTriggers:[]));
+    state.triggerRemoved=normTrigList((state.triggerRemoved||[]).concat(Array.isArray(o.triggerRemoved)?o.triggerRemoved:[]));
+    refreshTriggers();
     if(o.kegel&&o.kegel.days&&typeof o.kegel.days==='object'){
       var kd=normKegel(o.kegel).days;
       Object.keys(kd).forEach(function(k){if(!state.kegel.days[k])state.kegel.days[k]=kd[k]});
@@ -4957,6 +5336,9 @@ function handleImportObj(o){
     if(Array.isArray(o.items)&&o.items.length)state.items=normItems(o.items);
     state.tagRemoved=normTagRemoved(o.tagRemoved);
     if(o.tags)state.tags=normTagPools(o.tags,state.tagRemoved);
+    state.customTriggers=normTrigList(o.customTriggers);
+    state.triggerRemoved=normTrigList(o.triggerRemoved);
+    refreshTriggers();
     if(o.theme==='dark'||o.theme==='light'||o.theme==='system')state.theme=o.theme;
     if(ICONS[o.iconSet])state.iconSet=o.iconSet;
     if(typeof o.pin==='string'&&/^\d{4}$/.test(o.pin))state.pin=o.pin;
@@ -5376,32 +5758,109 @@ document.getElementById('btn-urgent').onclick=openUrgentSheet;
 document.getElementById('btn-quote-next').onclick=function(){quoteIdx++;renderQuote()};
 document.getElementById('btn-more-quote').onclick=function(){mindTab='quotes';saveUiPref('mindTab',mindTab);switchPage('mind')};
 var now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
+var calClickBlock=0,calPanTimer=null;
+function calCanStep(delta){
+  var n=new Date(),y=calYear,m=calMonth+delta;
+  while(m<0){m+=12;y--}
+  while(m>11){m-=12;y++}
+  return !(y>n.getFullYear()||(y===n.getFullYear()&&m>n.getMonth()));
+}
+function calSyncSel(){
+  var tk=dkey(new Date()),first=dkey(new Date(calYear,calMonth,1)),last=dkey(new Date(calYear,calMonth+1,0));
+  if(first>tk)return false;
+  var t=(tk>=first&&tk<=last)?tk:first;
+  if(t===selDay)return false;
+  selDay=t;dayDetailExpanded=false;
+  return true;
+}
+function calPlayPan(dir){
+  var pan=document.getElementById('cal-pan');
+  if(!pan)return;
+  if(calPanTimer){clearTimeout(calPanTimer);calPanTimer=null}
+  pan.style.transition='';pan.style.transform='';
+  pan.classList.remove('pan-next','pan-prev');
+  if(!dir||reducedMotion())return;
+  void pan.offsetWidth;
+  pan.classList.add(dir>0?'pan-next':'pan-prev');
+  calPanTimer=setTimeout(function(){pan.classList.remove('pan-next','pan-prev');calPanTimer=null},280);
+}
 function calStep(delta){
-  calMonth+=delta;
-  while(calMonth<0){calMonth+=12;calYear--}
-  while(calMonth>11){calMonth-=12;calYear++}
-  calQuiet=false;
+  if(!calCanStep(delta))return false;
+  var y=calYear,m=calMonth+delta;
+  while(m<0){m+=12;y--}
+  while(m>11){m-=12;y++}
+  calYear=y;calMonth=m;calQuiet=true;
+  var moved=calSyncSel();
   renderCalendar();
+  if(moved){renderDayDetail();fadeSwap(document.getElementById('day-detail'))}
+  calPlayPan(delta);
+  return true;
 }
 document.getElementById('cal-prev').onclick=function(){calStep(-1)};
 document.getElementById('cal-next').onclick=function(){calStep(1)};
-document.getElementById('cal-today').onclick=function(){var n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();calQuiet=false;renderCalendar()};
-var calSwipe=false,calTx=0,calTy=0;
+document.getElementById('cal-today').onclick=function(){
+  var n=new Date(),tk=dkey(n),moved=selDay!==tk;
+  calYear=n.getFullYear();calMonth=n.getMonth();
+  if(moved){selDay=tk;dayDetailExpanded=false}
+  calQuiet=!moved;
+  renderCalendar();
+  if(moved){renderDayDetail();fadeSwap(document.getElementById('day-detail'))}
+  calPlayPan(0);
+};
+/* 日历左右滑切月：跟手位移 + 松手判定（距离 or 轻扫）+ 越界回弹；纵向仍交给页面折叠 */
 (function(){
-  var host=document.getElementById('rec-cal');
+  var host=document.getElementById('rec-cal'),pan=document.getElementById('cal-pan');
+  if(!host||!pan)return;
+  var sx=0,sy=0,t0=0,lock=0,moved=false;
+  function endDrag(){
+    sx=0;sy=0;t0=0;lock=0;moved=false;
+  }
   host.addEventListener('touchstart',function(e){
-    if(e.touches.length!==1){calTx=0;return}
-    calTx=e.touches[0].clientX;calTy=e.touches[0].clientY;
+    if(e.touches.length!==1){lock=-1;return}
+    var t=e.touches[0];
+    sx=t.clientX;sy=t.clientY;t0=Date.now();lock=0;moved=false;
+    if(calPanTimer){clearTimeout(calPanTimer);calPanTimer=null;pan.classList.remove('pan-next','pan-prev')}
+    pan.style.transition='none';pan.style.transform='translate3d(0,0,0)';
   },{passive:true});
-  host.addEventListener('touchend',function(e){
-    if(!calTx)return;
-    var t=e.changedTouches[0],dx=t.clientX-calTx,dy=t.clientY-calTy;
-    calTx=0;
-    if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.4){
-      calSwipe=true;
-      calStep(dx<0?1:-1);
-      setTimeout(function(){calSwipe=false},380);
+  host.addEventListener('touchmove',function(e){
+    if(lock===-1||e.touches.length!==1)return;
+    var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(lock===0){
+      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2)lock=1;
+      else if(Math.abs(dy)>8){lock=-1;return}
+      else return;
     }
+    if(lock===1){
+      if(e.cancelable)e.preventDefault();
+      moved=true;
+      var damp=calCanStep(dx<0?1:-1)?0.86:0.3;
+      pan.style.transform='translate3d('+(dx*damp).toFixed(1)+'px,0,0)';
+    }
+  },{passive:false});
+  host.addEventListener('touchend',function(e){
+    if(lock!==1){endDrag();return}
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,dt=Date.now()-t0;
+    var far=Math.abs(dx)>=48,quick=Math.abs(dx)>=40&&dt<=280;
+    var swiped=(far||quick)&&Math.abs(dx)>Math.abs(dy)*1.2;
+    if(moved)calClickBlock=Date.now()+120;
+    var dir=dx<0?1:-1;
+    var switched=swiped&&calCanStep(dir);
+    endDrag();
+    pan.style.transition='';
+    if(switched){
+      pan.style.transform='';
+      calStep(dir);
+    }else{
+      pan.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';
+      pan.style.transform='translate3d(0,0,0)';
+      setTimeout(function(){pan.style.transition='';pan.style.transform=''},220);
+    }
+  },{passive:true});
+  host.addEventListener('touchcancel',function(){
+    endDrag();
+    pan.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';
+    pan.style.transform='translate3d(0,0,0)';
+    setTimeout(function(){pan.style.transition='';pan.style.transform=''},220);
   },{passive:true});
 })();
 var recPage=document.getElementById('page-record');
@@ -5466,6 +5925,7 @@ for(var m=0;m<mtabs.children.length;m++)mtabs.children[m].onclick=function(){
 document.getElementById('badges').onclick=openAchSheet;
 document.getElementById('row-items').onclick=openItemsSheet;
 document.getElementById('row-plans').onclick=function(){openPlansSheet()};
+document.getElementById('row-triggers').onclick=openTriggerSheet;
 document.getElementById('row-icons').onclick=function(){openIconSheet()};
 document.getElementById('sw-lock').onclick=function(){if(state.pin)showLock('close');else showLock('setup')};
 document.getElementById('row-theme').onclick=openThemeSheet;
@@ -5517,20 +5977,35 @@ document.addEventListener('click',function(e){
   if(navigator.vibrate&&t.classList.contains('tab'))try{navigator.vibrate(8)}catch(err){}
 });
 document.getElementById('row-clear').onclick=function(){
-  if(!confirm('将清空全部记录、日记和设置，且不可恢复。建议先导出备份。确定继续？'))return;
-  if(!confirm('再次确认：真的要清空所有数据吗？'))return;
+  if(!confirm('将清空全部记录、日记和设置，8 秒内可撤销。建议先导出备份。确定继续？'))return;
+  var snap={
+    records:JSON.parse(JSON.stringify(state.records||{})),
+    urges:JSON.parse(JSON.stringify(state.urges||[])),
+    plans:JSON.parse(JSON.stringify(state.plans||[])),
+    kegel:JSON.parse(JSON.stringify(state.kegel||{})),
+    iconSet:state.iconSet
+  };
   state.records={};state.urges=[];
   state.plans=DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))});
   if(kgTimer){clearInterval(kgTimer);kgTimer=null}
   kgRun=null;kgDone=false;kgKeepOn(false);
   state.kegel=normKegel(null);
-  state.iconSet='seal';save();applyIcons();refreshAll();toast('已清空');
+  state.iconSet='seal';save();applyIcons();refreshAll();
+  toast('已清空全部数据','撤销',function(){
+    if(kgTimer){clearInterval(kgTimer);kgTimer=null}
+    kgRun=null;kgDone=false;kgKeepOn(false);
+    state.records=snap.records;state.urges=snap.urges;
+    state.plans=normPlans(snap.plans);state.kegel=normKegel(snap.kegel);
+    state.iconSet=ICONS[snap.iconSet]?snap.iconSet:'seal';
+    save();applyIcons();refreshAll();
+    toast('已恢复清空前的数据');
+  });
 };
 document.getElementById('mask').onclick=closeSheet;
 
 /* 设置行与成就墙键盘可达 */
 (function(){
-  var ids=['row-items','row-plans','row-goal','row-remind-time','row-theme','row-icons','row-recovery','row-export','row-import','row-csv','row-snapshot','row-clear'];
+  var ids=['row-items','row-plans','row-triggers','row-goal','row-remind-time','row-theme','row-icons','row-recovery','row-export','row-import','row-csv','row-snapshot','row-clear'];
   for(var i=0;i<ids.length;i++){
     var el=document.getElementById(ids[i]);
     if(!el)continue;
