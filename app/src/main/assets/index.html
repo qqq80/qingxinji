@@ -1811,7 +1811,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.5.8';
+var APP_VERSION='1.5.9';
 var KEY='qingxinji_v1',SNAP_KEY='qingxinji_snapshot_v1',SNAP_RING='qingxinji_snaps_v1',SCHEMA=2;
 var MILESTONES=[{d:7,n:'初芽'},{d:21,n:'三周'},{d:30,n:'月满'},{d:60,n:'双月'},{d:100,n:'百日'},{d:180,n:'半年'},{d:365,n:'周年'}];
 var DEFAULT_ITEMS=[
@@ -2286,10 +2286,98 @@ function itemDisplayName(it){
 var audioCtx=null, audioNodes=[], audioTimer=null, audioStopTimer=null, audioTickTimer=null, audioEndAt=0, activeAudio=null;
 var pinBuf='', pinMode='', pinFirst='', pinTries=0;
 
-function pad(n){return n<10?'0'+n:''+n}
-function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parseKey(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
-function shiftDay(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+/* pure:start */
+/* 纯函数区：不访问 DOM / state / localStorage，可被 scripts/test.mjs 单独提取测试。
+   页面里的 dkey / dayScore / streakDays / 周·月·年统计都从这里取口径，改统计逻辑先改这里并补测试。 */
+function qxPad(n){return n<10?'0'+n:''+n}
+function qxDkey(d){return d.getFullYear()+'-'+qxPad(d.getMonth()+1)+'-'+qxPad(d.getDate())}
+function qxParseKey(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function qxShiftDay(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+function qxItemCount(r,id){
+  if(!r||!r.items||r.items.indexOf(id)<0)return 0;
+  var n=(r.counts&&+r.counts[id])||1;
+  return Math.max(1,Math.min(99,Math.round(n)));
+}
+function qxIsBreakItem(id,items){
+  for(var i=0;i<items.length;i++)if(items[i].id===id)return !!(items[i].bad&&items[i].score<=-5);
+  return false;
+}
+function qxDayScore(r,items){
+  if(!r||!r.items)return 62;
+  var s=62;
+  for(var i=0;i<r.items.length;i++){
+    for(var j=0;j<items.length;j++)if(items[j].id===r.items[i]){s+=(Number(items[j].score)||0)*qxItemCount(r,items[j].id);break}
+  }
+  return Math.max(10,Math.min(100,s));
+}
+function qxStreak(records,items,today){
+  var todayKey=qxDkey(today),tr=records[todayKey]||null;
+  function isBreak(id){return qxIsBreakItem(id,items)}
+  if(tr&&tr.items&&tr.items.some(isBreak))return 0;
+  var d=new Date(today.getTime());
+  if(!(tr&&tr.items&&tr.items.indexOf('keep')>=0))d=qxShiftDay(d,-1);
+  var n=0,blank=0,guard=0;
+  while(guard++<3650){
+    var r=records[qxDkey(d)]||null,its=(r&&r.items)||[];
+    if(its.some(isBreak))break;
+    if(its.indexOf('keep')>=0){n++;blank=0}
+    else{blank++;if(blank>1)break}
+    d=qxShiftDay(d,-1);
+  }
+  return n;
+}
+function qxBestStreak(records,items,today){
+  var keys=Object.keys(records).sort();
+  if(!keys.length)return 0;
+  var start=qxParseKey(keys[0]),cur=0,max=0,blank=0;
+  function isBreak(id){return qxIsBreakItem(id,items)}
+  for(var d=new Date(start.getTime());d<=today;d=qxShiftDay(d,1)){
+    var r=records[qxDkey(d)]||null,its=(r&&r.items)?r.items:[];
+    if(its.some(isBreak)){cur=0;blank=0;continue}
+    if(its.indexOf('keep')>=0){cur++;blank=0;if(cur>max)max=cur;continue}
+    blank++;if(blank>1){cur=0;blank=0}
+  }
+  return max;
+}
+function qxDayHasItem(r,id){return !!(r&&r.items&&r.items.indexOf(id)>=0)}
+function qxWeekCounts(records,itemId,today){
+  var out=[],dow=(today.getDay()+6)%7,monday=qxShiftDay(today,-dow);
+  for(var w=7;w>=0;w--){
+    var start=qxShiftDay(monday,-w*7);
+    var span=(w===0)?(dow+1):7,cnt=0;
+    for(var d=0;d<span;d++)if(qxDayHasItem(records[qxDkey(qxShiftDay(start,d))],itemId))cnt++;
+    out.push({label:(start.getMonth()+1)+'/'+start.getDate(),v:cnt,start:qxDkey(start)});
+  }
+  return out;
+}
+function qxMonthCounts(records,itemId,today){
+  var out=[];
+  for(var m=7;m>=0;m--){
+    var first=new Date(today.getFullYear(),today.getMonth()-m,1);
+    var y=first.getFullYear(),mo=first.getMonth(),days=new Date(y,mo+1,0).getDate();
+    var span=(m===0)?today.getDate():days,cnt=0;
+    for(var d=1;d<=span;d++)if(qxDayHasItem(records[y+'-'+qxPad(mo+1)+'-'+qxPad(d)],itemId))cnt++;
+    out.push({label:(mo+1)+'月',v:cnt,span:span});
+  }
+  return out;
+}
+function qxYearScoreAvg(records,items,year){
+  var vals=[];
+  for(var m=0;m<12;m++){
+    var sum=0,n=0,days=new Date(year,m+1,0).getDate();
+    for(var d=1;d<=days;d++){
+      var r=records[year+'-'+qxPad(m+1)+'-'+qxPad(d)];
+      if(r){sum+=qxDayScore(r,items);n++}
+    }
+    vals.push(n?Math.round(sum/n):null);
+  }
+  return vals;
+}
+/* pure:end */
+function pad(n){return qxPad(n)}
+function dkey(d){return qxDkey(d)}
+function parseKey(k){return qxParseKey(k)}
+function shiftDay(d,n){return qxShiftDay(d,n)}
 function defaultMode(id){
   if(COUNT_IDS[id])return 'count';
   if(TAG_IDS[id])return 'tags';
@@ -2528,13 +2616,9 @@ function toast(msg,actLabel,actFn,opts){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
 function itemById(id){for(var i=0;i<state.items.length;i++)if(state.items[i].id===id)return state.items[i];return null}
-function isBreakItem(id){var it=itemById(id);return !!(it&&it.bad&&it.score<=-5)}
+function isBreakItem(id){return qxIsBreakItem(id,state.items)}
 function dayRecord(k){return state.records[k]||null}
-function itemCount(r,id){
-  if(!r||!r.items||r.items.indexOf(id)<0)return 0;
-  var n=(r.counts&&+r.counts[id])||1;
-  return Math.max(1,Math.min(99,Math.round(n)));
-}
+function itemCount(r,id){return qxItemCount(r,id)}
 function itemTagsOf(r,id){
   if(!r||!r.itemTags||!Array.isArray(r.itemTags[id]))return [];
   return r.itemTags[id].filter(function(t){return typeof t==='string'&&t}).slice(0,20);
@@ -2553,15 +2637,7 @@ function breakTotal(r){
   for(var i=0;i<r.items.length;i++)if(isBreakItem(r.items[i]))n+=itemCount(r,r.items[i]);
   return n;
 }
-function dayScore(k){
-  var r=dayRecord(k);if(!r||!r.items)return 62;
-  var s=62;
-  for(var i=0;i<r.items.length;i++){
-    var it=itemById(r.items[i]);
-    if(it)s+=(Number(it.score)||0)*itemCount(r,it.id);
-  }
-  return Math.max(10,Math.min(100,s));
-}
+function dayScore(k){return qxDayScore(dayRecord(k),state.items)}
 function qingxinValue(){
   var today=new Date(),sum=0,wsum=0,any=false;
   for(var i=0;i<14;i++){
@@ -2578,33 +2654,8 @@ function statusText(v){
   if(v<80)return '状态平稳，继续保持';
   return '身体状态很好，精气神充足';
 }
-function streakDays(){
-  var today=new Date(),todayKey=dkey(today),tr=dayRecord(todayKey);
-  if(tr&&tr.items&&tr.items.some(isBreakItem))return 0;
-  var d=new Date(today.getTime());
-  if(!(tr&&tr.items&&tr.items.indexOf('keep')>=0))d=shiftDay(d,-1);
-  var n=0,blank=0,guard=0;
-  while(guard++<3650){
-    var r=dayRecord(dkey(d)),items=(r&&r.items)||[];
-    if(items.some(isBreakItem))break;
-    if(items.indexOf('keep')>=0){n++;blank=0}
-    else{blank++;if(blank>1)break}
-    d=shiftDay(d,-1);
-  }
-  return n;
-}
-function bestStreak(){
-  var keys=Object.keys(state.records).sort();
-  if(!keys.length)return 0;
-  var start=parseKey(keys[0]),end=new Date(),cur=0,max=0,blank=0;
-  for(var d=new Date(start.getTime());d<=end;d=shiftDay(d,1)){
-    var r=dayRecord(dkey(d)),items=(r&&r.items)?r.items:[];
-    if(items.some(isBreakItem)){cur=0;blank=0;continue}
-    if(items.indexOf('keep')>=0){cur++;blank=0;if(cur>max)max=cur;continue}
-    blank++;if(blank>1){cur=0;blank=0}
-  }
-  return max;
-}
+function streakDays(){return qxStreak(state.records,state.items,new Date())}
+function bestStreak(){return qxBestStreak(state.records,state.items,new Date())}
 function animateNum(el,to){
   var from=+(el.dataset.val||0);el.dataset.val=to;
   var t0=performance.now(),dur=750;
@@ -4240,19 +4291,8 @@ function statItemBtn(){
   return '<button type="button" class="stat-pick-btn" id="stat-item-btn" aria-haspopup="dialog" aria-label="选择统计项目，当前：'+statItemName()+'"><span>'+statItemName()+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
 }
 function weekChart(){
-  var data=[],today=new Date();
-  var dow=(today.getDay()+6)%7;                 // 周一=0 … 周日=6
-  var monday=shiftDay(today,-dow);              // 本周一
-  for(var w=7;w>=0;w--){
-    var start=shiftDay(monday,-w*7);            // 该自然周的周一
-    var span=(w===0)?(dow+1):7;                 // 本周只统计到今天
-    var cnt=0;
-    for(var d=0;d<span;d++){
-      var r=dayRecord(dkey(shiftDay(start,d)));
-      if(r&&r.items&&r.items.indexOf(statItem)>=0)cnt++;
-    }
-    data.push({label:(start.getMonth()+1)+'/'+start.getDate(),v:cnt});
-  }
+  var today=new Date();
+  var data=qxWeekCounts(state.records,statItem,today);
   var max=Math.max(7,...data.map(function(x){return x.v}));
   var bars='',W=320,H=170,left=26,base=140,bw=24,gap=(W-left-14-data.length*bw)/(data.length-1);
   data.forEach(function(x,i){
@@ -4266,17 +4306,8 @@ function weekChart(){
     '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表一个自然周（周一至周日）记录该项目的天数 · 本周至今天</div>';
 }
 function monthChart(){
-  var data=[],today=new Date();
-  for(var m=7;m>=0;m--){
-    var first=new Date(today.getFullYear(),today.getMonth()-m,1);
-    var y=first.getFullYear(),mo=first.getMonth(),days=new Date(y,mo+1,0).getDate();
-    var span=(m===0)?today.getDate():days,cnt=0;
-    for(var d=1;d<=span;d++){
-      var r=dayRecord(y+'-'+pad(mo+1)+'-'+pad(d));
-      if(r&&r.items&&r.items.indexOf(statItem)>=0)cnt++;
-    }
-    data.push({label:(mo+1)+'月',v:cnt,span:span});
-  }
+  var today=new Date();
+  var data=qxMonthCounts(state.records,statItem,today);
   var bars='',W=320,H=170,left=26,base=140,bw=24,gap=(W-left-14-data.length*bw)/(data.length-1);
   data.forEach(function(x,i){
     var h=x.v/Math.max(1,x.span)*110,y=base-h,xx=left+i*(bw+gap);
@@ -4289,17 +4320,8 @@ function monthChart(){
     '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg><div class="chart-tip">每根柱子代表该月内记录该项目的天数（当月统计至今天）</div>';
 }
 function yearChart(){
-  var y=new Date().getFullYear(),vals=[],mx=100;
-  for(var m=0;m<12;m++){
-    var sum=0,n=0,days=new Date(y,m+1,0).getDate();
-    for(var d=1;d<=days;d++){
-      var k=y+'-'+pad(m+1)+'-'+pad(d);
-      if(dayRecord(k)){sum+=dayScore(k);n++}
-    }
-    var val=n?Math.round(sum/n):null;
-    vals.push(val);
-    if(val!=null&&val>mx)mx=val;
-  }
+  var y=new Date().getFullYear(),vals=qxYearScoreAvg(state.records,state.items,y),mx=100;
+  for(var vi=0;vi<vals.length;vi++)if(vals[vi]!=null&&vals[vi]>mx)mx=vals[vi];
   var W=320,H=196,left=8,right=8,base=156,top=22,step=(W-left-right)/12,bw=15;
   var bars='';
   for(var i=0;i<12;i++){

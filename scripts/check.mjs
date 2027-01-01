@@ -91,6 +91,8 @@ ok(html.trimEnd().endsWith('</html>'), 'index.html 以 </html> 结束');
 section('文档与发布');
 ok(exists('CHANGELOG.md'), '存在 CHANGELOG.md');
 ok(exists('scripts/check.mjs'), '存在 scripts/check.mjs');
+ok(exists('scripts/test.mjs'), '存在 scripts/test.mjs');
+ok(/\/\* pure:start \*\/[\s\S]*?\/\* pure:end \*\//.test(html), 'index.html 保留纯函数区段标记（pure:start / pure:end）');
 ok(exists('docs/LESSONS.md'), '存在开发经验文档 docs/LESSONS.md');
 ok(workflow.includes('assembleRelease'), '发布工作流执行 assembleRelease');
 ok(workflow.includes('QXJ_KEYSTORE_B64'), '发布工作流读取签名密钥 secret QXJ_KEYSTORE_B64');

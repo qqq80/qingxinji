@@ -39,6 +39,9 @@ jobs:
       - name: Check sources
         run: node scripts/check.mjs
 
+      - name: Run pure logic tests
+        run: node scripts/test.mjs
+
       - name: Resolve version and verify tag
         id: ver
         run: |

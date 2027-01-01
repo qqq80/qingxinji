@@ -22,7 +22,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.5.8**（`versionCode 37`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.5.9**（`versionCode 38`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.5.9）**：工程维护版：把连续天数、日评分、自然周 / 月 / 年度统计的口径抽成 `index.html` 内的纯函数区段，并新增 `scripts/test.mjs`（47 项回归断言，发版工作流自动运行）；页面行为与数据较 v1.5.8 无变化，仍不联网，直接覆盖安装即可。
 
 > **升级提示（v1.5.8）**：文档与工程维护版：「数据与隐私」的权限说明修正为如实列出 `VIBRATE` / `RECEIVE_BOOT_COMPLETED` / `POST_NOTIFICATIONS` 三项及用途；发布检查新增 Android 权限白名单（出现任何其他权限即失败）；发布工作流的 GitHub Actions 升级到当前主版本。功能、数据结构与权限较 v1.5.7 无变化，仍不联网，直接覆盖安装即可。
 
@@ -132,7 +134,7 @@ keytool -genkeypair -v -keystore release.jks -alias qingxinji \
 版本号只在 `app/build.gradle` 的 `versionName` / `versionCode` 里定义一次；`index.html` 的 `APP_VERSION`、`README.md` 与 `CHANGELOG.md` 必须与之一致，由检查脚本强制校验。
 
 1. 改版本：`app/build.gradle`（`versionCode` +1、`versionName` 新版本）、`index.html`（`APP_VERSION`）、`README.md`（当前版本）、`CHANGELOG.md`（顶部新增 `## vX.Y.Z` 段落）。
-2. 跑检查：`node scripts/check.mjs`（零依赖；校验版本一致性、无外链、无旧键名、无 `INTERNET` 权限、内联脚本语法等）。
+2. 跑检查：`node scripts/check.mjs`（零依赖；校验版本一致性、无外链、无旧键名、权限白名单、内联脚本语法等）与 `node scripts/test.mjs`（纯逻辑回归测试；工作流也会自动执行这两步）。
 3. 提交并打标签：
    ```bash
    git add -A && git commit -m "release: vX.Y.Z"
@@ -171,6 +173,7 @@ app/src/main/AndroidManifest.xml        # 权限声明（VIBRATE / RECEIVE_BOOT_
 app/src/main/res/                       # 应用名、自适应图标、主题
 app/build.gradle                        # versionName / versionCode 与签名配置
 scripts/check.mjs                       # 发布前检查（node scripts/check.mjs）
+scripts/test.mjs                        # 纯逻辑回归测试（node scripts/test.mjs，从 index.html 提取 pure 区段）
 design-system/                          # 设计规范：--qx-* tokens 与规范说明页
 design-system/qingxinji-design-tokens.css  # 配色 / 字阶 / 间距 / 圆角 / 阴影变量（单一来源）
 design-system/qingxinji-design-system-v2.html # 规范说明页 v1.4（当前，单文件，浏览器直接打开）

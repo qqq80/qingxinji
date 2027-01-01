@@ -197,3 +197,5 @@
    ```
    内嵌 `assets/index.html` 与网页版哈希一致、versionCode/versionName 正确、签名证书不变才算完成。
 6. 最后用文件交付工具把 `/workspace/清心记.html` 与 APK 一起呈现。
+
+- **统计口径改动先改纯函数区**：连续天数、日评分、周 / 月 / 年聚合都在 `index.html` 的 `/* pure:start */ … /* pure:end */` 区段里，页面函数只是取 `state` 当参数传进去。改这些口径时同步补 `scripts/test.mjs` 的断言，发版工作流会自动跑；纯区不得访问 DOM / `state` / `localStorage`，否则测试提取会失败。

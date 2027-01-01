@@ -1,5 +1,13 @@
 # 更新记录
 
+## v1.5.9
+
+- 工程维护，页面行为、数据结构与权限较 v1.5.8 无变化：
+- `index.html` 内新增带 `/* pure:start */ … /* pure:end */` 标记的纯函数区段：连续天数 / 最佳连续、日评分、次数换算、自然周 / 月 / 年度统计口径集中于此；原有 `streakDays`、`bestStreak`、`dayScore`、`weekChart`、`monthChart`、`yearChart` 改为调用纯函数，页面逻辑不变。
+- 新增 `scripts/test.mjs`：从 `index.html` 提取纯函数区段，运行 47 项断言（连续天数边界、评分上下限、自然周只统计到今天、月 / 年聚合口径等），零依赖，`node scripts/test.mjs` 即可运行。
+- 发布工作流新增「Run pure logic tests」步骤，纯逻辑测试不通过不会出包；`scripts/check.mjs` 增加 test 脚本与纯函数区段标记的存在性校验（37 项）。
+- 签名证书与历史版本一致，可直接覆盖安装。
+
 ## v1.5.8
 
 - 文档与工程维护，功能与数据结构较 v1.5.7 无变化：
