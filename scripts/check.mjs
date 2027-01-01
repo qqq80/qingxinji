@@ -63,6 +63,10 @@ ok(!/<link\b/i.test(html), 'index.html 无 <link> 外链资源');
 ok(!/@import/i.test(html), 'index.html 无 CSS @import');
 ok(!/android\.permission\.INTERNET/.test(manifest), 'AndroidManifest 不声明 INTERNET 权限');
 ok(/android\.permission\.VIBRATE/.test(manifest), 'AndroidManifest 声明 VIBRATE 权限');
+const perms = [...manifest.matchAll(/uses-permission[^>]*android:name="android\.permission\.([A-Z0-9_.]+)"/g)].map((m) => m[1]);
+const ALLOWED_PERMS = ['VIBRATE', 'RECEIVE_BOOT_COMPLETED', 'POST_NOTIFICATIONS'];
+const permsOk = perms.length === ALLOWED_PERMS.length && ALLOWED_PERMS.every((p) => perms.includes(p));
+ok(permsOk, 'AndroidManifest 权限符合白名单（仅 VIBRATE / RECEIVE_BOOT_COMPLETED / POST_NOTIFICATIONS）', `实际：${perms.join(', ') || '无'}`);
 ok(/android:allowBackup="false"/.test(manifest), 'AndroidManifest 关闭 allowBackup');
 
 section('应用与原生壳');

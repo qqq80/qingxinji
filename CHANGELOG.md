@@ -1,5 +1,13 @@
 # 更新记录
 
+## v1.5.8
+
+- 文档与工程维护，功能与数据结构较 v1.5.7 无变化：
+- 「数据与隐私」权限说明修正：如实列出 `VIBRATE`（震动提示）、`RECEIVE_BOOT_COMPLETED`（开机恢复每日提醒）、`POST_NOTIFICATIONS`（Android 13+ 本地提醒通知，首次开启时弹一次授权框）三项及用途，替换原先与实际不符的「仅申请 `VIBRATE`」表述。
+- `scripts/check.mjs` 新增 Android 权限白名单校验：manifest 只允许上述三项，出现任何其他权限（含 `INTERNET`）发布检查即失败。
+- 发布工作流升级 GitHub Actions 至当前主版本（checkout v7 / setup-java v6 / setup-android v4 / setup-gradle v6 / upload-artifact v7 / gh-release v3），消除 Node 20 与 setup-java v4 弃用警告。
+- 签名证书与历史版本一致，可直接覆盖安装。
+
 ## v1.5.7
 
 **日历左右滑动修复**

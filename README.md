@@ -22,7 +22,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.5.7**（`versionCode 36`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.5.8**（`versionCode 37`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.5.8）**：文档与工程维护版：「数据与隐私」的权限说明修正为如实列出 `VIBRATE` / `RECEIVE_BOOT_COMPLETED` / `POST_NOTIFICATIONS` 三项及用途；发布检查新增 Android 权限白名单（出现任何其他权限即失败）；发布工作流的 GitHub Actions 升级到当前主版本。功能、数据结构与权限较 v1.5.7 无变化，仍不联网，直接覆盖安装即可。
 
 > **升级提示（v1.5.7）**：修复记录页日历左右滑动（跟手拖动、方向切换动画、选中日期与下方记录同步、到当前月后越界回弹，滑动后不再误吞点击）；诱因支持新增、删除与恢复默认，首页记录今日 / 记录页单项弹层 / 冲动急救 / 事前预案四处可就地管理，并新增「我的 → 记录与目标 → 诱因管理」；删除标签、诱因、预案、删除签到、清空当天与清空全部记录后会在底部弹出带「撤销」的卡片提示，8 秒内可恢复。数据与权限不变，仍不联网，直接覆盖安装即可。
 
@@ -87,7 +89,7 @@
 ## 数据与隐私
 
 - 所有数据保存在浏览器 / 应用的 `localStorage`：主数据键 `qingxinji_v1`，自动快照键 `qingxinji_snapshot_v1`（每次保存前留一份上一次的数据，可在「我的 → 自动快照恢复」找回）。
-- AndroidManifest **不声明 `INTERNET` 权限**，应用无法联网；仅申请 `VIBRATE` 普通权限用于震动提示（不弹授权框）。
+- AndroidManifest **不声明 `INTERNET` 权限**，应用无法联网；仅申请三项权限：`VIBRATE`（震动提示，普通权限）、`RECEIVE_BOOT_COMPLETED`（开机后恢复每日提醒，普通权限）、`POST_NOTIFICATIONS`（Android 13+ 首次开启每日提醒时弹一次授权框，用于本地提醒通知）。发布检查脚本按白名单强制校验，出现任何其他权限（含 `INTERNET`）都会失败。
 - HTML 内**零外链**，无统计、无广告、无 CDN；静心音频与提示音全部由 `Web Audio` 实时合成。
 - `android:allowBackup="false"`，数据不参与系统云备份；导出文件保存到「下载/清心记」，导入走系统文件选择器，不经过第三方服务。
 - **卸载应用或清除浏览器站点数据会丢失全部记录**，请定期在「我的 → 导出备份」导出 JSON（并可「导出 CSV 表格」用 Excel 分析）。
@@ -165,7 +167,7 @@ sha256sum dist/qingxinji-vX.Y.Z.apk > dist/qingxinji-vX.Y.Z.apk.sha256
 ```
 app/src/main/assets/index.html          # 完整单文件应用（网页版即此文件，含全部样式与脚本）
 app/src/main/java/com/qingxinji/app/MainActivity.java  # 原生壳：文件导入/导出、状态栏、返回键、震动、常亮
-app/src/main/AndroidManifest.xml        # 权限声明（仅 VIBRATE）
+app/src/main/AndroidManifest.xml        # 权限声明（VIBRATE / RECEIVE_BOOT_COMPLETED / POST_NOTIFICATIONS 白名单）
 app/src/main/res/                       # 应用名、自适应图标、主题
 app/build.gradle                        # versionName / versionCode 与签名配置
 scripts/check.mjs                       # 发布前检查（node scripts/check.mjs）
