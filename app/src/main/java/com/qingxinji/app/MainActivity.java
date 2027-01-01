@@ -392,10 +392,11 @@ public class MainActivity extends Activity {
 
         /** 首页数据同步给桌面小组件 */
         @JavascriptInterface
-        public void updateWidget(final int days, final int score, final int recorded) {
+        public void updateWidget(final int days, final int score, final int recorded,
+                                 final String items, final int goal) {
             runOnUiThread(() -> {
                 try {
-                    StreakWidget.update(MainActivity.this, days, score, recorded);
+                    StreakWidget.updateAll(MainActivity.this, days, score, recorded == 1, items, goal);
                 } catch (Exception e) {
                     Log.e(TAG, "updateWidget failed", e);
                 }

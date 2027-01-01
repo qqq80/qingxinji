@@ -10,8 +10,36 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.widget.RemoteViews;
 
-/** 桌面小组件：连续天数、清心值、今日记录状态，一键打开或直接进入冲动急救。 */
+/** 桌面小组件（小卡 2×2）：连续天数、清心值、今日记录状态，一键打开或直接进入冲动急救。 */
 public class StreakWidget extends AppWidgetProvider {
+
+    /** 更新偏好并刷新全部两种尺寸的小组件。 */
+    static void updateAll(Context c, int days, int score, boolean recorded, String items, int goal) {
+        ReminderScheduler.prefs(c).edit()
+                .putInt("widget_days", Math.max(0, days))
+                .putInt("widget_score", Math.max(0, score))
+                .putBoolean("widget_recorded", recorded)
+                .putString("widget_items", items == null ? "" : items)
+                .putInt("widget_goal", Math.max(1, goal))
+                .apply();
+        refresh(c);
+        StreakWidgetLarge.refresh(c);
+    }
+
+    static void bindOpen(Context c, RemoteViews rv, int rootId, int req) {
+        int f = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent open = new Intent(c, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        rv.setOnClickPendingIntent(rootId, PendingIntent.getActivity(c, req, open, f));
+    }
+
+    static void bindSos(Context c, RemoteViews rv, int sosId, int req) {
+        int f = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent sos = new Intent(c, MainActivity.class);
+        sos.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        sos.putExtra("qx_action", "sos");
+        rv.setOnClickPendingIntent(sosId, PendingIntent.getActivity(c, req, sos, f));
+    }
 
     static void refresh(Context c) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(c);
@@ -25,30 +53,15 @@ public class StreakWidget extends AppWidgetProvider {
     }
 
     static void update(Context c, int days, int score, int recorded) {
-        ReminderScheduler.prefs(c).edit()
-                .putInt("widget_days", days)
-                .putInt("widget_score", score)
-                .putBoolean("widget_recorded", recorded == 1)
-                .apply();
-        refresh(c);
+        updateAll(c, days, score, recorded == 1, "", 30);
     }
 
     private static RemoteViews build(Context c, int days, int score, boolean recorded) {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_streak);
         rv.setTextViewText(R.id.w_days, String.valueOf(days));
         rv.setTextViewText(R.id.w_sub, "清心值 " + score + " · " + (recorded ? "今日已记录" : "今日未记录"));
-
-        int pf = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pf |= PendingIntent.FLAG_IMMUTABLE;
-
-        Intent open = new Intent(c, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        rv.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 2001, open, pf));
-
-        Intent sos = new Intent(c, MainActivity.class);
-        sos.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        sos.putExtra("qx_action", "sos");
-        rv.setOnClickPendingIntent(R.id.w_sos, PendingIntent.getActivity(c, 2002, sos, pf));
+        bindOpen(c, rv, R.id.w_root, 2001);
+        bindSos(c, rv, R.id.w_sos, 2002);
         return rv;
     }
 

@@ -1,3 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0B1014</color>
+
+    <!-- 桌面小组件（跟随系统深浅色，与 App Design Tokens 同源） -->
+    <color name="w_card_bg">#FFFFFF</color>
+    <color name="w_ink">#151916</color>
+    <color name="w_ink_2">#647069</color>
+    <color name="w_accent_strong">#187654</color>
+    <color name="w_accent_soft">#E4F4EC</color>
+    <color name="w_on_accent">#FFFFFF</color>
+    <color name="w_track">#E6ECE8</color>
 </resources>

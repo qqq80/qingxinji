@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色（夜间）小组件配色 -->
+    <color name="w_card_bg">#1A1E1C</color>
+    <color name="w_ink">#F0F2F1</color>
+    <color name="w_ink_2">#8B9690</color>
+    <color name="w_accent_strong">#4FC495</color>
+    <color name="w_accent_soft">#1C3A2F</color>
+    <color name="w_on_accent">#08130E</color>
+    <color name="w_track">#2A302D</color>
+</resources>

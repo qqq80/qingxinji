@@ -4996,7 +4996,15 @@ function openRemindTimeSheet(){
 function syncWidget(){
   try{
     if(window.QingxinNative&&window.QingxinNative.updateWidget){
-      window.QingxinNative.updateWidget(streakDays(),qingxinValue(),dayRecord(dkey(new Date()))?1:0);
+      var r=dayRecord(dkey(new Date())),names=[];
+      if(r&&r.items){
+        var nameOf={};state.items.forEach(function(it){nameOf[it.id]=it.name});
+        r.items.forEach(function(id){
+          if(id==='break'||id==='urge'||id==='masturbate'||id==='wetdream')return;
+          var nm=nameOf[id];if(nm&&names.indexOf(nm)<0)names.push(nm);
+        });
+      }
+      window.QingxinNative.updateWidget(streakDays(),qingxinValue(),r?1:0,names.join(' · '),state.goal);
     }
   }catch(e){}
 }
