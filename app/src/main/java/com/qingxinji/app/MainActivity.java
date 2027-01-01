@@ -369,9 +369,10 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** 每日本地通知：enabled=false 取消；否则按 hour:minute 每日提醒 */
+        /** 每日本地通知：enabled=false 取消；否则按 hour:minute 每日提醒，可选第二条高危时段提醒 */
         @JavascriptInterface
-        public void setReminder(final boolean enabled, final int hour, final int minute, final String text) {
+        public void setReminder(final boolean enabled, final int hour, final int minute, final String text,
+                                final boolean hotEnabled, final int hotHour, final int hotMinute) {
             runOnUiThread(() -> {
                 try {
                     if (!enabled) {
@@ -386,6 +387,8 @@ public class MainActivity extends Activity {
                         }
                     }
                     ReminderScheduler.schedule(MainActivity.this, hour, minute, text);
+                    if (hotEnabled) ReminderScheduler.scheduleHot(MainActivity.this, hotHour, hotMinute);
+                    else ReminderScheduler.cancelHot(MainActivity.this);
                 } catch (Exception e) {
                     Log.e(TAG, "setReminder failed", e);
                 }

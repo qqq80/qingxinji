@@ -7,7 +7,8 @@ import android.content.Intent;
 public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        ReminderScheduler.showNotification(context);
+        boolean hot = intent != null && intent.getBooleanExtra("qx_hot", false);
+        ReminderScheduler.showNotification(context, hot);
         ReminderScheduler.rescheduleFromPrefs(context);
     }
 }

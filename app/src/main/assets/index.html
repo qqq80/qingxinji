@@ -221,6 +221,10 @@ main{flex:1;position:relative;overflow:hidden;overflow:clip}
 .hero-score .u{font-size:var(--qx-fs-caption);color:var(--ink3);letter-spacing:.1em;white-space:nowrap}
 .hero-status{font-size:var(--qx-fs-caption);color:var(--ink2);margin:0 0 10px;letter-spacing:.02em;line-height:1.45}
 .hero-days{display:flex;align-items:baseline;gap:5px;margin:0}
+.hero-lab{display:inline-flex;align-items:center;gap:5px}
+.hero-help{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink3);font-size:11px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;position:relative;padding:0}
+.hero-help::after{content:"";position:absolute;inset:-13px;border-radius:50%}
+.hero-help:active{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent2)}
 .hero-days .n{font-size:var(--qx-fs-stat);font-weight:var(--qx-fw-bold);color:var(--accent-strong);line-height:1}
 .hero-days .t{font-size:var(--qx-fs-caption);color:var(--ink2);white-space:nowrap}
 .hero-cta{display:flex;gap:10px;margin-top:14px;position:relative}
@@ -647,9 +651,42 @@ body.privacy .week-card,body.privacy .hero-score,body.privacy .hero-days,body.pr
 .pill.on{background:var(--accent-soft);border-color:var(--accent2);color:var(--accent-strong);font-weight:600}
 .pill.on.bad{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:var(--warn-ink);color:var(--warn-ink)}
 .sos-range{width:100%;accent-color:var(--accent-strong);height:5px;margin:2px 0 4px}
-.sos-btns{display:flex;gap:8px;margin-top:16px}
+.sos-btns{display:flex;gap:8px;margin:16px -20px 0;padding:10px 20px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:2;background:var(--card);box-shadow:0 -12px 18px -14px color-mix(in srgb,var(--ink) 26%,transparent)}
+.sheet.sos-sheet{padding-bottom:0}
 .sos-btns .btn-primary,.sos-btns .btn-ghost{flex:1}
 .sos-btns .btn-ghost.warn{color:var(--warn-ink);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.remind-hot{border:1px solid var(--line);border-radius:var(--qx-radius-md);background:var(--card2);padding:10px 12px;margin-top:14px}
+.remind-hot-h{display:flex;align-items:center;gap:10px;min-height:32px}
+.remind-hot-h .t{flex:1;min-width:0;font-size:var(--qx-fs-sm);color:var(--ink);font-weight:600}
+.remind-hot-h .t small{display:block;font-weight:400;font-size:var(--qx-fs-caption);color:var(--ink3);margin-top:1px}
+.remind-hot p{margin:6px 0 0;font-size:var(--qx-fs-caption);color:var(--ink3);line-height:1.6}
+.remind-hot p b{color:var(--accent-strong)}
+.remind-hot .field{margin:10px 0 0}
+.remind-hot.off .field{display:none}
+.score-box{border:1px solid var(--line);border-radius:var(--qx-radius-md);background:var(--card2);padding:8px 12px;margin-bottom:12px}
+.score-row,.score-rowh{display:flex;justify-content:space-between;gap:10px;font-size:var(--qx-fs-caption);color:var(--ink2);padding:5px 0}
+.score-rowh{font-weight:700;color:var(--ink);border-bottom:1px solid var(--line);margin-bottom:2px;padding-bottom:8px}
+.score-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.score-row b.pos{color:var(--accent-strong)}
+.score-row b.neg{color:var(--warn-ink)}
+.score-note{font-size:var(--qx-fs-caption);color:var(--ink2);line-height:1.75;margin:0 0 10px}
+.score-note b{color:var(--ink)}
+.onb-card{padding:16px 18px}
+.onb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.onb-head b{font-size:var(--qx-fs-sm)}
+.onb-head span{font-size:var(--qx-fs-caption);color:var(--ink3)}
+.onb-steps{display:flex;flex-direction:column;gap:10px}
+.onb-step{display:flex;align-items:flex-start;gap:10px;text-align:left}
+.onb-num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-size:var(--qx-fs-caption);font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.onb-txt{flex:1;min-width:0;font-size:var(--qx-fs-caption);color:var(--ink2);line-height:1.55}
+.onb-txt b{display:block;font-size:var(--qx-fs-body);color:var(--ink);margin-bottom:1px}
+.onb-acts{display:flex;gap:8px;margin-top:14px}
+.onb-acts .btn-primary{flex:1}
+.onb-acts .btn-ghost{flex:none;padding:0 14px}
+.chart-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 8px 16px;text-align:center}
+.chart-empty .ce-ico{width:44px;height:44px;stroke:var(--ink3);fill:none;stroke-width:1.6;opacity:.55;margin-bottom:2px}
+.chart-empty b{font-size:var(--qx-fs-sm);color:var(--ink)}
+.chart-empty p{margin:0 0 6px;font-size:var(--qx-fs-caption);color:var(--ink3);line-height:1.6;max-width:240px}
 /* 洞察引擎 */
 .insight-card{padding:16px;margin-top:12px}
 .insight-card h3{margin:0 0 4px;font-size:var(--qx-fs-sm)}
@@ -1441,7 +1478,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.diary-input:foc
 .search-box button{min-width:var(--qx-tap-min);display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
 .btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-opt,.badges{min-height:var(--qx-tap-min);align-items:center}
 .tag-opt,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.fold-head,.kg-preset,.kg-opts-head,.kg-vol button,.kg-custom input,.sos-act,.plan-pick,.plan-review button,.plan-card .pc-act,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.course-row,.row[role="button"],.me-entry,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button,.qty-btn,.icon-opt,.tag,.audio-ctrl select,.tag-add-row input,.field input,.kegel-range{min-height:var(--qx-tap-min)}
-.btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.kg-preset,.kg-opts-head,.sos-act,.plan-pick,.plan-review button,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button{display:inline-flex;align-items:center;justify-content:center}
+.btn-primary,.btn-ghost,.seg button,.chip,button.pill,.today-tags .tag,.tag-add-btn,.tag-add-row button,.tag-manage-bar button,.check-item,.kg-preset,.kg-opts-head,.sos-act,.plan-review button,.mini-label button,.dd-clear,.dd-extra-bar button,.dd-edit-btn,.dd-add-item,.remind-banner button,.backup-banner button,.risk-banner button,.quote-acts button,.goal-foot button{display:inline-flex;align-items:center;justify-content:center}
 .tag-add-btn,.tag-add-row button,.tag-manage-bar button,.sos-act,.dd-extra-bar button,.remind-banner button,.backup-banner button,.risk-banner button,.goal-foot button{padding-left:12px;padding-right:12px}
 .remind-banner button,.backup-banner button,.risk-banner button{min-width:var(--qx-tap-min);flex:none}
 .audio-ctrl input[type=range]{height:var(--qx-tap-min)}
@@ -1569,7 +1606,7 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
           </div>
         </div>
           <div class="hero-info">
-            <div class="hero-score"><span class="num" id="orb-num">0</span><span class="u">清心值</span></div>
+            <div class="hero-score"><span class="num" id="orb-num">0</span><span class="hero-lab"><span class="u">清心值</span><button type="button" class="hero-help" id="hero-help" aria-label="清心值怎么算">?</button></span></div>
             <p class="hero-status" id="hero-status">身体状态很好，精气神充足</p>
             <div class="hero-days"><span class="n" id="hero-days">0</span><span class="t">天 · 连续持戒</span></div>
           </div>
@@ -1583,6 +1620,8 @@ button.switch,.switch{position:relative;border:0;padding:0;margin:0;appearance:n
         </div>
         <div class="hero-sos-note">冲动冲浪 10 分钟 · 不计入破戒</div>
       </div>
+
+      <div id="onboard-card"></div>
 
       <div class="card quote-card">
         <div class="quote-text" id="quote-text"></div>
@@ -2425,6 +2464,7 @@ function genRecovery(){
 }
 function normTheme(v){return v==='light'||v==='dark'||v==='system'?v:'system'}
 function normRemindTime(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'20:00'}
+function normRemind2Time(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:''}
 function normBreathDays(o){
   var out={};if(!o||typeof o!=='object')return out;
   Object.keys(o).forEach(function(k){
@@ -2462,6 +2502,8 @@ function load(){
         goal:(+o.goal>0)?Math.min(3650,Math.round(+o.goal)):30,
         remind:o.remind!==false,
         remindTime:normRemindTime(o.remindTime),
+        remind2:o.remind2===true,
+        remind2Time:normRemind2Time(o.remind2Time),
         volume:(+o.volume>=5&&+o.volume<=100)?+o.volume:28,
         urges:Array.isArray(o.urges)?o.urges.filter(normUrge):[],
         plans:normPlans(o.plans),
@@ -2472,7 +2514,7 @@ function load(){
       };
     }
   }catch(e){}
-  return {records:{},items:normItems(null),tags:normTagPools(null),tagRemoved:normTagRemoved(null),customTriggers:[],triggerRemoved:[],theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
+  return {records:{},items:normItems(null),tags:normTagPools(null),tagRemoved:normTagRemoved(null),customTriggers:[],triggerRemoved:[],theme:'system',pin:'',recovery:'',bio:true,allowShot:false,bigFont:false,lastBackup:'',backupDismiss:'',goal:30,remind:true,remindTime:'20:00',remind2:false,remind2Time:'',volume:28,urges:[],plans:DEFAULT_PLANS.map(function(p){return JSON.parse(JSON.stringify(p))}),iconSet:'seal',kegel:normKegel(null),breathDays:{},course:{done:{}}};
 }
 function normPlans(arr){
   var list=(Array.isArray(arr)&&arr.length)?arr:DEFAULT_PLANS;
@@ -2843,13 +2885,42 @@ function renderHome(){
   document.getElementById('hero-status').textContent=statusText(v);
   document.getElementById('hero-days').textContent=s;
   document.getElementById('waterGroup').setAttribute('transform','translate(0,'+((100-v)*1.5-75).toFixed(1)+')');
-  renderQuote();renderGoal();renderWeekCard();renderRemind();renderRisk();renderBackupBanner();syncWidget();
+  renderQuote();renderGoal();renderWeekCard();renderRemind();renderRisk();renderBackupBanner();renderOnboarding();syncWidget();
 }
 function renderQuote(){
   var q=QUOTES[quoteIdx%QUOTES.length];
   var el=document.getElementById('quote-text');
   el.style.opacity=0;
   setTimeout(function(){el.textContent=q[0];document.getElementById('quote-from').textContent='—— '+q[1];el.style.transition='opacity .35s';el.style.opacity=1},120);
+}
+function renderOnboarding(){
+  var box=document.getElementById('onboard-card');if(!box)return;
+  if(Object.keys(state.records||{}).length||uiPref().onboardDone){box.innerHTML='';return}
+  box.innerHTML='<div class="card onb-card">'+
+    '<div class="onb-head"><b>第一次用？三步开始</b><span>约 1 分钟</span></div>'+
+    '<div class="onb-steps">'+
+      '<div class="onb-step"><span class="onb-num">1</span><div class="onb-txt"><b>记录今天</b>点「记录今日」勾选今天的状态，3 秒完成</div></div>'+
+      '<div class="onb-step"><span class="onb-num">2</span><div class="onb-txt"><b>了解规则</b>清心值、连续天数怎么算，点首页「?」随时看</div></div>'+
+      '<div class="onb-step"><span class="onb-num">3</span><div class="onb-txt"><b>设个提醒</b>在「我的 → 每日提醒」设一个本地时间，不联网</div></div>'+
+    '</div>'+
+    '<div class="onb-acts"><button class="btn-primary" id="onb-go">记录今日</button><button class="btn-ghost" id="onb-why">看规则</button><button class="btn-ghost" id="onb-skip">跳过</button></div>'+
+  '</div>';
+  document.getElementById('onb-go').onclick=function(){openDaySheet(dkey(new Date()))};
+  document.getElementById('onb-why').onclick=openScoreInfoSheet;
+  document.getElementById('onb-skip').onclick=function(){saveUiPref('onboardDone',1);renderOnboarding();toast('已收起新手引导，之后可点首页「?」看规则')};
+}
+function openScoreInfoSheet(){
+  var rows=state.items.map(function(it){
+    var sc=Number(it.score)||0;
+    return '<div class="score-row"><span>'+esc(it.name)+'</span><b class="'+(sc<0?'neg':(sc>0?'pos':''))+'">'+(sc>0?'+':'')+sc+' 分</b></div>';
+  }).join('');
+  var html='<div class="sheet-bar"></div><h3>清心值怎么算</h3><div class="sub">不是打分考核，只是把最近的状态摊开给你看</div>'+
+    '<div class="score-box"><div class="score-rowh"><span>每天的基础分</span><b>62</b></div>'+rows+'</div>'+
+    '<div class="score-note">当天得分 = 62 + 已记录各项的加减分（上下限 10–100）。清心值 = 最近 14 天每天得分按「越近权重越高」加权平均；还没有任何记录时显示 60 作为起点。分数只是提示，不必为它焦虑。</div>'+
+    '<div class="score-note"><b>连续持戒怎么算：</b>当天记了「持戒」才算一天；房事 / 自慰等破戒项会让连续归零，「欲望来袭」和「遗精」不影响；允许偶尔漏记 1 天，连续漏记 2 天会重新计数。</div>'+
+    '<div class="sheet-foot"><button class="btn-primary" id="score-ok" style="flex:1">知道了</button></div>';
+  openSheet(html);
+  document.getElementById('score-ok').onclick=closeSheet;
 }
 function switchPage(p){
   var old=document.getElementById('page-'+curPage),now=document.getElementById('page-'+p);
@@ -2867,6 +2938,7 @@ function switchPage(p){
   now.classList.remove('from-left');
   curPage=p;
   if(subOpen&&p!=='me')closeSub();
+  if(topPill)hideTopPill();
   var tabs=document.querySelectorAll('.tab');
   for(var i=0;i<tabs.length;i++){
     var onTab=tabs[i].dataset.p===p;
@@ -3705,6 +3777,7 @@ function openUrgentSheet(){
     '<div class="sos-btns"><button class="btn-primary" id="sos-win">我扛过去了</button><button class="btn-ghost warn" id="sos-lose">没守住</button></div>'+
     '</div>';
   openSheet(html);
+  keepOn('sos',true);
   renderSosPlans();
   function tick(){
     var m=Math.floor(sosLeft/60),s=sosLeft%60;
@@ -3755,6 +3828,7 @@ function openSheet(html){
   var wasOpen=sh.classList.contains('show')||document.getElementById('mask').classList.contains('show');
   if(!wasOpen)sheetOpener=document.activeElement;
   sh.innerHTML=html;
+  sh.classList.toggle('sos-sheet',!!sh.querySelector('.sos-btns'));
   sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('tabindex','-1');
   var hd=sh.querySelector('h3');sh.setAttribute('aria-label',hd&&hd.textContent?hd.textContent:'操作面板');
   sh.inert=false;
@@ -3777,6 +3851,7 @@ function openSheet(html){
 }
 function closeSheet(){
   if(sosTimer){clearInterval(sosTimer);sosTimer=null}
+  keepOn('sos',false);
   var sh=document.getElementById('sheet'),mask=document.getElementById('mask'),app=document.getElementById('app'),lk=document.getElementById('lock');
   mask.classList.remove('show');sh.classList.remove('show');
   sh.inert=true;
@@ -4033,6 +4108,7 @@ function breathSum(){
 }
 function stopBreath(saveIt){
   if(breathTimer){clearInterval(breathTimer);breathTimer=null}
+  keepOn('breath',false);
   var run=breathRun;breathRun=null;
   if(saveIt&&run&&run.elapsed>=3){
     var sec=Math.floor(run.elapsed),rounds=Math.floor(run.elapsed/run.pat.cyc),k=dkey(new Date());
@@ -4099,13 +4175,14 @@ function renderBreath(){
       breathTimer=setInterval(breathLoop,80);
       btn.textContent='暂停';
       var stp=document.getElementById('breath-stop');if(stp)stp.style.display='';
+      keepOn('breath',true);
       breathTick();
     }else if(breathRun.running){
       breathRun.elapsed=(Date.now()-breathRun.t0)/1000;
-      breathRun.running=false;btn.textContent='继续';breathTick();
+      breathRun.running=false;btn.textContent='继续';keepOn('breath',false);breathTick();
     }else{
       breathRun.t0=Date.now()-breathRun.elapsed*1000;
-      breathRun.running=true;btn.textContent='暂停';breathTick();
+      breathRun.running=true;btn.textContent='暂停';keepOn('breath',true);breathTick();
     }
   };
   document.getElementById('breath-stop').onclick=function(){
@@ -4290,9 +4367,16 @@ function statItemName(){
 function statItemBtn(){
   return '<button type="button" class="stat-pick-btn" id="stat-item-btn" aria-haspopup="dialog" aria-label="选择统计项目，当前：'+statItemName()+'"><span>'+statItemName()+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
 }
+function chartEmptyHtml(msg){
+  return '<div class="chart-empty"><svg class="ce-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="4" height="8" rx="1.5"/><rect x="10" y="6" width="4" height="13" rx="1.5"/><rect x="16" y="13" width="4" height="6" rx="1.5"/></svg>'+
+    '<b>还没有可统计的记录</b><p>'+esc(msg)+'</p><button type="button" class="btn-primary" data-empty-go="1">去记录今天</button></div>';
+}
 function weekChart(){
   var today=new Date();
   var data=qxWeekCounts(state.records,statItem,today);
+  var head='<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 周 · '+statItemBtn()+'</h3>';
+  var total=0;data.forEach(function(x){total+=x.v});
+  if(!total)return head+chartEmptyHtml('记录第一天后，这里会按自然周（周一至周日）显示记录该项目的天数');
   var max=Math.max(7,...data.map(function(x){return x.v}));
   var bars='',W=320,H=170,left=26,base=140,bw=24,gap=(W-left-14-data.length*bw)/(data.length-1);
   data.forEach(function(x,i){
@@ -4308,6 +4392,9 @@ function weekChart(){
 function monthChart(){
   var today=new Date();
   var data=qxMonthCounts(state.records,statItem,today);
+  var head='<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">近 8 个月 · '+statItemBtn()+'</h3>';
+  var total=0;data.forEach(function(x){total+=x.v});
+  if(!total)return head+chartEmptyHtml('记录第一天后，这里会按月显示记录该项目的天数');
   var bars='',W=320,H=170,left=26,base=140,bw=24,gap=(W-left-14-data.length*bw)/(data.length-1);
   data.forEach(function(x,i){
     var h=x.v/Math.max(1,x.span)*110,y=base-h,xx=left+i*(bw+gap);
@@ -4321,6 +4408,9 @@ function monthChart(){
 }
 function yearChart(){
   var y=new Date().getFullYear(),vals=qxYearScoreAvg(state.records,state.items,y),mx=100;
+  var yhead='<h3>'+y+' 年 · 月度清心值（平均分）</h3>';
+  var yhas=false;for(var yi=0;yi<vals.length;yi++)if(vals[yi]!=null){yhas=true;break}
+  if(!yhas)return yhead+chartEmptyHtml('今年还没有记录，记录第一天后这里会按月显示平均清心值');
   for(var vi=0;vi<vals.length;vi++)if(vals[vi]!=null&&vals[vi]>mx)mx=vals[vi];
   var W=320,H=196,left=8,right=8,base=156,top=22,step=(W-left-right)/12,bw=15;
   var bars='';
@@ -4366,6 +4456,8 @@ function bindChart(){
   if(btn)btn.onclick=openStatItemSheet;
   var md=document.querySelectorAll('[data-mday]');
   for(var i=0;i<md.length;i++)md[i].onclick=function(){openDaySheet(this.dataset.mday)};
+  var eg=document.querySelectorAll('#chart-box [data-empty-go]');
+  for(var j=0;j<eg.length;j++)eg[j].onclick=function(){openDaySheet(dkey(new Date()))};
 }
 /* 凯格尔训练（附属板块，独立统计，不计入持戒连续与清心值） */
 var kgRun=null,kgTimer=null,kgAC=null,kgMaster=null,kgDone=false,kgOptsOpen=false;
@@ -4527,9 +4619,13 @@ function kgBeat(ph,secIdx){
   if(ph.type==='tight'&&last)kgVibPat([0,22]);
   if(last)kgSpeak(String(Math.max(1,rem)));
 }
-function kgKeepOn(on){
-  try{if(window.QingxinNative&&QingxinNative.setKeepOn)QingxinNative.setKeepOn(!!on)}catch(e){}
+/* 屏幕常亮按需聚合：凯格尔 / 冲动急救 / 呼吸练习 / 静心音频倒计时各自登记，任一还在用就保持常亮 */
+var keepReasons={};
+function keepOn(reason,on){
+  if(on)keepReasons[reason]=1;else delete keepReasons[reason];
+  try{if(window.QingxinNative&&QingxinNative.setKeepOn)QingxinNative.setKeepOn(Object.keys(keepReasons).length>0)}catch(e){}
 }
+function kgKeepOn(on){keepOn('kegel',on)}
 function kgElapsed(){return kgRun?(kgRun.elapsed+(kgRun.running?Date.now()/1000-kgRun.startWall:0)):0}
 function kgPhaseAt(el){
   var phs=kgRun.phases,p=phs[phs.length-1],idx=phs.length-1;
@@ -4863,6 +4959,7 @@ function renderMind(){
 }
 function stopAudio(){
   if(audioTimer){clearInterval(audioTimer);audioTimer=null}
+  keepOn('audio',false);
   if(audioStopTimer){clearTimeout(audioStopTimer);audioStopTimer=null}
   if(audioTickTimer){clearInterval(audioTickTimer);audioTickTimer=null}
   audioEndAt=0;
@@ -4876,6 +4973,7 @@ function setAudioTimer(mins){
   if(audioStopTimer){clearTimeout(audioStopTimer);audioStopTimer=null}
   if(audioTickTimer){clearInterval(audioTickTimer);audioTickTimer=null}
   var el=document.getElementById('audio-left');
+  keepOn('audio',!!(mins>0&&activeAudio));
   if(mins>0&&activeAudio){
     audioEndAt=Date.now()+mins*60000;
     var upd=function(){
@@ -4968,8 +5066,8 @@ function renderMe(){
   document.getElementById('sw-shot').classList.toggle('on',!!state.allowShot);
   document.getElementById('sw-bigfont').classList.toggle('on',!!state.bigFont);
   document.getElementById('sw-remind').classList.toggle('on',!!state.remind);
-  document.getElementById('remind-desc').textContent=state.remind?('每天 '+state.remindTime+' 本地通知提醒'):'已关闭每日提醒';
-  document.getElementById('remind-time-val').textContent=state.remindTime;
+  document.getElementById('remind-desc').textContent=remindDescText();
+  document.getElementById('remind-time-val').textContent=state.remindTime+(remind2Active()?' · '+state.remind2Time:'');
   var bd=backupDays(),bdesc=document.getElementById('backup-desc');
   if(bd){
     bdesc.textContent=bd.never?('尚未备份 · 已记录 '+bd.days+' 天'):('上次备份 '+(bd.days===0?'今天':bd.days+' 天前')+' · 可加密导出');
@@ -5370,6 +5468,8 @@ function handleImportObj(o){
     state.bigFont=o.bigFont===true;
     if(typeof o.lastBackup==='string')state.lastBackup=o.lastBackup;
     if(o.remindTime)state.remindTime=normRemindTime(o.remindTime);
+    if(typeof o.remind2==='boolean')state.remind2=o.remind2;
+    if(o.remind2Time)state.remind2Time=normRemind2Time(o.remind2Time);
     if(+o.goal>0)state.goal=Math.min(3650,Math.round(+o.goal));
     if(+o.volume>=5&&+o.volume<=100)state.volume=+o.volume;
     if(typeof o.remind==='boolean')state.remind=o.remind;
@@ -5563,29 +5663,63 @@ function openThemeSheet(){
 function applySecure(){
   try{if(window.QingxinNative&&window.QingxinNative.setSecure)window.QingxinNative.setSecure(!state.allowShot)}catch(e){}
 }
+function remind2Active(){return !!(state.remind2&&/^([01]\d|2[0-3]):[0-5]\d$/.test(state.remind2Time||''))}
+function remindDescText(){
+  if(!state.remind)return '已关闭每日提醒';
+  return '每天 '+state.remindTime+(remind2Active()?'、'+state.remind2Time:'')+' 本地通知提醒';
+}
+/* 用洞察的高危时段给出第二次提醒的推荐时间（提前 30 分钟） */
+function remindSuggest(){
+  var d=insightData();
+  if(!d.total||!d.hot||d.grid[d.hot[0]][d.hot[1]]<2)return null;
+  var min=(d.hot[1]*6*60-30+1440)%1440;
+  return {time:pad(Math.floor(min/60))+':'+pad(min%60),week:WEEK_NAMES[d.hot[0]],slot:SLOT_NAMES[d.hot[1]],n:d.grid[d.hot[0]][d.hot[1]]};
+}
 function syncReminder(){
   try{
     if(!window.QingxinNative||!window.QingxinNative.setReminder)return;
     var t=state.remindTime.split(':'),h=parseInt(t[0],10)||20,m=parseInt(t[1],10)||0;
     var d=insightData(),txt='今天还没记录，花 3 秒打个卡吧';
     if(d.hot&&d.grid[d.hot[0]][d.hot[1]]>=2)txt+='；往常 '+WEEK_NAMES[d.hot[0]]+'·'+SLOT_NAMES[d.hot[1]]+' 容易起念，提前留个出口';
-    window.QingxinNative.setReminder(!!state.remind,h,m,txt);
+    var hotOn=!!(state.remind&&remind2Active());
+    var t2=(state.remind2Time||'21:00').split(':'),h2=parseInt(t2[0],10)||21,m2=parseInt(t2[1],10)||0;
+    window.QingxinNative.setReminder(!!state.remind,h,m,txt,hotOn,h2,m2);
   }catch(e){}
 }
 function openRemindTimeSheet(){
   var presets=['08:00','12:00','20:00','21:00','22:00'];
+  var sug=remindSuggest();
+  var hotOn=remind2Active();
+  var hotVal=state.remind2Time||(sug?sug.time:'21:00');
+  var sugTxt=sug?('近 90 天你较常在 <b>'+sug.week+' · '+sug.slot+'</b> 起念（'+sug.n+' 次），建议在 <b>'+sug.time+'</b> 再提醒一次，提前留个出口'):'还没有足够的冲动记录来自动判断，也可以自己定一个容易起念的时间';
   var html='<div class="sheet-bar"></div><h3>提醒时间</h3><div class="sub">每天在设定时间发一条本地通知；不联网、不上传，通知里不会出现敏感字样</div>'+
     '<div class="today-tags" style="padding:0 0 10px">'+presets.map(function(t){return '<button class="tag'+(state.remindTime===t?' on':'')+'" data-rt="'+t+'">'+t+'</button>'}).join('')+'</div>'+
     '<div class="field"><label>自定义时间</label><input id="remind-time-input" type="time" value="'+esc(state.remindTime)+'"></div>'+
+    '<div class="remind-hot'+(hotOn?'':' off')+'" id="remind-hot">'+
+      '<div class="remind-hot-h"><div class="t">高危时段再提醒<small>每天多一条，可选</small></div><button type="button" class="switch'+(hotOn?' on':'')+'" role="switch" aria-checked="'+(hotOn?'true':'false')+'" aria-label="高危时段再提醒" id="rt2-on"></button></div>'+
+      '<p>'+sugTxt+'</p>'+
+      '<div class="field"><label>第二次提醒时间</label><input id="remind2-time-input" type="time" value="'+esc(hotVal)+'"></div>'+
+    '</div>'+
     '<div class="sheet-foot"><button class="btn-ghost" id="rt-cancel">取消</button><button class="btn-primary" id="rt-save">保存</button></div>';
   openSheet(html);
   var tags=document.querySelectorAll('#sheet [data-rt]');
   for(var i=0;i<tags.length;i++)tags[i].onclick=function(){document.getElementById('remind-time-input').value=this.dataset.rt;for(var j=0;j<tags.length;j++)tags[j].classList.remove('on');this.classList.add('on')};
+  var sw=document.getElementById('rt2-on'),hotBox=document.getElementById('remind-hot');
+  sw.onclick=function(){
+    var on=!this.classList.contains('on');
+    this.classList.toggle('on',on);this.setAttribute('aria-checked',on?'true':'false');hotBox.classList.toggle('off',!on);
+  };
   document.getElementById('rt-cancel').onclick=closeSheet;
   document.getElementById('rt-save').onclick=function(){
     var v=document.getElementById('remind-time-input').value;
     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')){toast('请选择有效时间');return}
-    state.remindTime=v;state.remind=true;save();syncReminder();closeSheet();renderMe();renderHome();toast('每天 '+v+' 提醒已开启');
+    var on=sw.classList.contains('on'),v2=document.getElementById('remind2-time-input').value;
+    if(on&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(v2||'')){toast('请选择第二次提醒的有效时间');return}
+    if(on&&v2===v){toast('两次提醒时间不要相同');return}
+    state.remindTime=v;state.remind=true;state.remind2=on;
+    if(v2)state.remind2Time=v2;
+    save();syncReminder();closeSheet();renderMe();renderHome();
+    toast(on?('每天 '+v+'、'+v2+' 各提醒一次'):('每天 '+v+' 提醒已开启'));
   };
 }
 function syncWidget(){
@@ -5680,10 +5814,30 @@ function onPageShown(prev,p,now){
   if(topPillT)topPillT.textContent=PAGE_TITLES[p]||'';
   syncTabInd(true);
 }
+var topPillTimer=null;
+function hideTopPill(){
+  if(topPillTimer){clearTimeout(topPillTimer);topPillTimer=null}
+  if(!topPill)return;
+  topPill.classList.remove('show');
+  topPill.setAttribute('tabindex','-1');
+}
 function handlePageScroll(pg){
   if(!pg||curPage!==pg.id.slice(5))return;
   var st=pg.scrollTop,last=pg._qxLast||0,dy=st-last;pg._qxLast=st;
-  if(topPill){var onTop=st>120&&pg.id!=='page-record';topPill.classList.toggle('show',onTop);topPill.setAttribute('tabindex',onTop?'0':'-1')}
+  if(!topPill)return;
+  var onTop=st>120&&pg.id!=='page-record';
+  topPill.classList.toggle('show',onTop);
+  topPill.setAttribute('tabindex',onTop?'0':'-1');
+  if(topPillTimer){clearTimeout(topPillTimer);topPillTimer=null}
+  /* 滚动停稳一会就淡出，避免悬浮胶囊长时间挡住正文或可点控件；再滑动会重新出现 */
+  if(onTop)topPillTimer=setTimeout(topPillIdle,1400);
+}
+function topPillIdle(){
+  topPillTimer=null;
+  if(!topPill)return;
+  if(document.activeElement===topPill){topPillTimer=setTimeout(topPillIdle,900);return}
+  topPill.classList.remove('show');
+  topPill.setAttribute('tabindex','-1');
 }
 (function(){
   var pgs=document.querySelectorAll('.page');
@@ -5776,6 +5930,7 @@ for(var ti=0;ti<tabs.length;ti++)tabs[ti].onclick=function(){
   switchPage(p);
 };
 document.getElementById('btn-quick').onclick=function(){openDaySheet(dkey(new Date()))};
+document.getElementById('hero-help').onclick=openScoreInfoSheet;
 document.getElementById('btn-urgent').onclick=openUrgentSheet;
 document.getElementById('btn-quote-next').onclick=function(){quoteIdx++;renderQuote()};
 document.getElementById('btn-more-quote').onclick=function(){mindTab='quotes';saveUiPref('mindTab',mindTab);switchPage('mind')};
@@ -5975,7 +6130,7 @@ document.getElementById('row-goal').onclick=openGoalSheet;
 document.getElementById('btn-goal').onclick=openGoalSheet;
 document.getElementById('sw-remind').onclick=function(){
   state.remind=!state.remind;save();syncReminder();renderMe();renderHome();
-  toast(state.remind?('已开启每日提醒（每天 '+state.remindTime+'）'):'已关闭每日提醒');
+  toast(state.remind?('已开启每日提醒（'+remindDescText().replace(' 本地通知提醒','')+'）'):'已关闭每日提醒');
 };
 document.getElementById('sw-privacy').onclick=function(){
   var on=document.body.classList.toggle('privacy');
