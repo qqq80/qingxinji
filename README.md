@@ -22,7 +22,9 @@
 | 安卓 APK | 打开 [Releases](https://github.com/qqq80/qingxinji/releases/latest)，下载最新的 `qingxinji-vX.Y.Z.apk` 安装（首次需允许「安装未知来源应用」） |
 | 网页版 | 下载本仓库的 `app/src/main/assets/index.html` 双击打开；手机上用浏览器打开后「添加到主屏幕」，即可以全屏 App 方式使用 |
 
-当前版本：**v1.5.4**（`versionCode 33`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+当前版本：**v1.5.5**（`versionCode 34`）· 要求 Android 8.0+（API 26）· 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)
+
+> **升级提示（v1.5.5）**：「我的」新增「桌面小组件」入口，可直接预览两种卡片并点按钮由系统弹窗确认添加到桌面（无需再长按桌面找组件）；记录页日历新增左右滑动切换上下月。功能与数据结构向后兼容，仍不联网，直接覆盖安装即可。
 
 > **升级提示（v1.5.4）**：小版本维护，功能、权限与数据结构较 v1.5.3 无变化，仍不联网；README 补充桌面小组件卡片示例。签名证书与历史版本一致（`DD:63:4B:F0:…:D1:AC`），可直接覆盖安装，无需卸载重装。
 
