@@ -133,10 +133,15 @@
 - 凭据：用户贴明文 token 时先在回复里提醒撤销；命令用会话环境变量，不把完整 token 复述进文档、提交信息或脚本。
 - 共性归因：以上多数问题源于只验「有数据 + 390 宽 + 浅色 + 鼠标点」的理想路径，没覆盖空态、窄屏、深色、键盘、后台与系统权限。已固化为 `check.mjs` + `test.mjs` + 四套浏览器回归 + 截图逐页看（§7 验证清单），新改动按清单走完再合并。
 
-**R21｜桌面小组件按横扁尺寸写，和 Android 2×2 竖长比例相反（dev）**
-- 雷：注释标着「小卡 2×2」，但 `widget_info.xml` 写 `minWidth=180dp / minHeight=120dp`（横扁 3:2），`widget_large_info.xml` 写 `250×110dp`（过矮）；App 内预览也画成横扁卡片。Android 5×4 网格里 2×2 实际是 **130×220dp 竖长**（公式 `(73n−16)×(118m−16)dp`），4×2 是 **276×220dp**。结果拉成 2×2 后内容挤在上半部、下方大片空白，副标题 `singleLine` 被截断。
-- 处理：小卡 `targetCellWidth/Height=2` + `minWidth=130dp minHeight=220dp`；大卡 `targetCellWidth/Height=4` + `minWidth=276dp minHeight=220dp`；`widget_streak.xml` 加 `layout_weight=1` 弹性区让「天数 + 副标题」垂直居中、急救按钮贴底，副标题 `maxLines=2`；圆角 22→16dp；App 内预览 `.wcard-sm` 按 130×220 竖长、`.wcard-lg` 按 276×220 两栏与原生对齐。
-- 防再犯：Android 桌面单元格不是正方形，改小组件尺寸先查官方 5×4 网格 dp 表，别凭直觉写宽高；`targetCellWidth/Height` 与 `minWidth/Height` 两套同时声明；App 内预览必须与原生布局结构、比例一致，否则预览本身会误导判断。
+**R21｜桌面小组件照抄 5×4 官方 dp 表，2×2 被 launcher 算成 2×3（dev）**
+- 雷：最初写横扁 `180×120dp`；改成按官方 5×4 网格公式 `(73n−16)×(118m−16)dp` 算出的 `130×220dp` 后，用户手机上「添加到主屏幕」直接标成 **2 × 3**，卡片变成竖长条。官方表格只是「典型 5×4 网格」估算，该手机 launcher 单元格接近正方形，220dp 高度要占 3 行；且它忽略了 `targetCellWidth/Height`，只按 `minWidth/minHeight` 算格子。
+- 处理：小卡 `minWidth=130dp minHeight=120dp` + `targetCellWidth/Height=2`，大卡 `minWidth=250dp minHeight=120dp` + `targetCellWidth/Height=4/2`——两套网格下都稳落 2×2 / 4×2；`widget_streak.xml`、`widget_large.xml` 收紧到 120dp 内（padding 10/12dp、天数 26/28sp、副标题 10sp 单行省略、按钮 padding 3dp），保留 `layout_weight=1` 居中弹性区；圆角 22→16dp；App 内预览同步 130×120 / 250×120。
+- 防再犯：`minHeight` 宁小勿大，超过 2 行高度就会多占一行；`targetCell*` 在 Android 11 以下和部分国产 ROM 会被忽略，`minWidth/minHeight` 必须独立兜底；App 内预览必须与原生尺寸、结构一致，否则预览本身会误导判断。
+
+**R22｜桌面组件没配 previewImage / previewLayout，添加弹窗只有空白网格 + 图标（dev）**
+- 雷：点「添加 2×2 小卡」，系统「添加到主屏幕」弹窗里的 2×2 网格是空白的，中间只有一个应用图标，看不出卡片长什么样；`appwidget-provider` 只声明了 `initialLayout`。
+- 处理：两套 provider 同时补 `android:previewImage`（`res/drawable-nodpi/` 下 2x PNG 静态预览，兼容旧 launcher）和 `android:previewLayout`（Android 11+ 直接渲染真实布局）。
+- 防再犯：picker 预览与添加后的实际渲染是两条独立路径，`initialLayout` 不负责预览；新增或改版小组件必须同步改 `previewImage` 与 `previewLayout`，并核对实际添加弹窗。
 
 ---
 

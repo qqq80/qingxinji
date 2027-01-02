@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_card_bg"
     android:orientation="vertical"
-    android:padding="13dp">
+    android:padding="10dp">
 
     <TextView
         android:id="@+id/w_title"
@@ -17,7 +17,7 @@
         android:textColor="@color/w_ink_2"
         android:textSize="11sp" />
 
-    <!-- 弹性区：2×2 竖长 (130×220dp) 与拉宽/拉高后都保持天数与副标题居中 -->
+    <!-- 弹性区：2×2 (130×120dp) 及拉宽/拉高后天数与副标题始终居中 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -37,17 +37,17 @@
                 android:layout_height="wrap_content"
                 android:text="0"
                 android:textColor="@color/w_accent_strong"
-                android:textSize="30sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="3dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="3dp"
                 android:text="天"
                 android:textColor="@color/w_ink_2"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
@@ -56,22 +56,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:text="清心值 0 · 今日未记录"
             android:textColor="@color/w_ink_2"
-            android:textSize="11sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/w_sos"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:background="@drawable/widget_btn_accent"
-        android:paddingStart="10dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="4dp"
+        android:paddingStart="9dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="3dp"
         android:text="冲动急救"
         android:textColor="@color/w_on_accent"
         android:textSize="11sp"
