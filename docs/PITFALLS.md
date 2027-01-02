@@ -133,6 +133,11 @@
 - 凭据：用户贴明文 token 时先在回复里提醒撤销；命令用会话环境变量，不把完整 token 复述进文档、提交信息或脚本。
 - 共性归因：以上多数问题源于只验「有数据 + 390 宽 + 浅色 + 鼠标点」的理想路径，没覆盖空态、窄屏、深色、键盘、后台与系统权限。已固化为 `check.mjs` + `test.mjs` + 四套浏览器回归 + 截图逐页看（§7 验证清单），新改动按清单走完再合并。
 
+**R21｜桌面小组件按横扁尺寸写，和 Android 2×2 竖长比例相反（dev）**
+- 雷：注释标着「小卡 2×2」，但 `widget_info.xml` 写 `minWidth=180dp / minHeight=120dp`（横扁 3:2），`widget_large_info.xml` 写 `250×110dp`（过矮）；App 内预览也画成横扁卡片。Android 5×4 网格里 2×2 实际是 **130×220dp 竖长**（公式 `(73n−16)×(118m−16)dp`），4×2 是 **276×220dp**。结果拉成 2×2 后内容挤在上半部、下方大片空白，副标题 `singleLine` 被截断。
+- 处理：小卡 `targetCellWidth/Height=2` + `minWidth=130dp minHeight=220dp`；大卡 `targetCellWidth/Height=4` + `minWidth=276dp minHeight=220dp`；`widget_streak.xml` 加 `layout_weight=1` 弹性区让「天数 + 副标题」垂直居中、急救按钮贴底，副标题 `maxLines=2`；圆角 22→16dp；App 内预览 `.wcard-sm` 按 130×220 竖长、`.wcard-lg` 按 276×220 两栏与原生对齐。
+- 防再犯：Android 桌面单元格不是正方形，改小组件尺寸先查官方 5×4 网格 dp 表，别凭直觉写宽高；`targetCellWidth/Height` 与 `minWidth/Height` 两套同时声明；App 内预览必须与原生布局结构、比例一致，否则预览本身会误导判断。
+
 ---
 
 ## 1. 单文件应用与数据

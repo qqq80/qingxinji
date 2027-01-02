@@ -1412,21 +1412,24 @@ html[data-bigfont] .orb-wrap{width:104px;height:104px}
 .me-entry .r-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .me-foot{text-align:center;font-size:var(--qx-fs-caption);color:var(--ink3);letter-spacing:.04em;margin:16px 0 4px;opacity:.85}
 .wpreview{display:flex;flex-direction:column;gap:14px;margin:14px 0 2px}
-.wpreview .wlab{font-size:var(--qx-fs-caption);color:var(--ink3);margin-bottom:6px}
-.wcard{background:var(--qx-surface);border:1px solid var(--qx-line);border-radius:var(--qx-radius-md);padding:14px 16px}
+.wpreview .wlab{font-size:var(--qx-fs-caption);color:var(--ink3);margin-bottom:6px;text-align:center}
+.wcard{background:var(--qx-surface);border:1px solid var(--qx-line);border-radius:var(--qx-radius-md);padding:13px;margin:0 auto;display:flex;flex-direction:column}
+.wcard-sm{width:130px;height:220px}
 .wcard .wsmall{font-size:var(--qx-fs-caption);color:var(--ink3)}
-.wcard .wbig{font-size:32px;font-weight:700;color:var(--qx-accent-strong);line-height:1.1;margin-top:4px}
+.wcard .wbig{font-size:30px;font-weight:700;color:var(--qx-accent-strong);line-height:1.1}
 .wcard .wbig em{font-style:normal;font-size:var(--qx-fs-caption);color:var(--ink3);font-weight:500;margin-left:3px}
-.wcard .wbtn{display:inline-block;margin-top:10px;background:var(--qx-accent-soft);color:var(--qx-accent-strong);font-size:var(--qx-fs-caption);padding:5px 12px;border-radius:var(--qx-radius-full)}
-.wcard-lg{display:flex;gap:12px;align-items:center}
-.wcard-lg .wl{min-width:66px}
-.wcard-lg .wsep{width:1px;align-self:stretch;background:var(--qx-line)}
-.wcard-lg .wr{flex:1;min-width:0}
+.wcard .wmid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.wcard .wbtn{display:inline-block;margin-top:6px;align-self:flex-start;background:var(--qx-accent-soft);color:var(--qx-accent-strong);font-size:var(--qx-fs-caption);padding:4px 10px;border-radius:var(--qx-radius-full);white-space:nowrap}
+.wcard-lg{width:276px;max-width:100%;min-height:220px;flex-direction:row;gap:10px;align-items:stretch;padding:14px}
+.wcard-lg .wl{flex:1;min-width:0;display:flex;flex-direction:column}
+.wcard-lg .wl .wbtn{margin-top:auto}
+.wcard-lg .wsep{width:1px;background:var(--qx-line)}
+.wcard-lg .wr{flex:1.15;min-width:0;display:flex;flex-direction:column}
 .wcard-lg .witems{font-size:var(--qx-fs-caption);color:var(--ink);line-height:1.5;margin-top:3px}
 .wbar{height:6px;border-radius:99px;background:var(--qx-bg-soft);overflow:hidden;margin-top:7px}
 .wbar i{display:block;height:100%;background:var(--qx-accent-strong);border-radius:99px}
 .wbar-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:4px}
-.wpin{margin-top:10px}
+.wpin{margin-top:10px;width:100%}
 .subpage{
   position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
   background:radial-gradient(120% 60% at 50% 0%,var(--bg2) 0%,var(--bg) 62%);
@@ -3953,8 +3956,8 @@ function openWidgetSheet(){
   var days=streakDays(),score=qingxinValue(),goal=Math.max(1,state.goal||30),pct=Math.min(100,Math.round(days/goal*100));
   var html='<div class="sheet-bar"></div><h3>桌面小组件</h3><div class="sub">选择一种尺寸添加到桌面；点卡片进入 App，点「冲动急救」直达急救</div>';
   html+='<div class="wpreview">';
-  html+='<div><div class="wlab">2×2 小卡</div><div class="wcard"><div class="wsmall">清心记 · 连续持戒</div><div class="wbig">'+days+'<em>天</em></div><div class="wsmall">清心值 '+score+' · '+(r?'今日已记录':'今日未记录')+'</div><div class="wbtn">冲动急救</div></div><button type="button" class="btn-primary wpin" id="wpin-sm">添加 2×2 小卡</button></div>';
-  html+='<div><div class="wlab">4×2 大卡</div><div class="wcard wcard-lg"><div class="wl"><div class="wbig" style="margin:0">'+days+'<em>天</em></div><div class="wsmall" style="margin-top:4px">清心值 '+score+'</div><div class="wsmall" style="color:var(--accent-strong)">'+(r?'今日已记录':'今日未记录')+'</div></div><div class="wsep"></div><div class="wr"><div class="wsmall">今日完成</div><div class="witems">'+esc(names.length?names.join(' · '):(r?'今日已记录':'今日未记录'))+'</div><div class="wbar"><i style="width:'+pct+'%"></i></div><div class="wbar-meta"><span>目标 '+goal+' 天</span><span>'+pct+'%</span></div></div><div class="wbtn" style="margin:0;white-space:nowrap">冲动急救</div></div><button type="button" class="btn-primary wpin" id="wpin-lg">添加 4×2 大卡</button></div>';
+  html+='<div><div class="wlab">2×2 小卡</div><div class="wcard wcard-sm"><div class="wsmall" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">清心记</div><div class="wmid"><div class="wbig">'+days+'<em>天</em></div><div class="wsmall" style="margin-top:2px">清心值 '+score+' · '+(r?'今日已记录':'今日未记录')+'</div></div><div class="wbtn">冲动急救</div></div><button type="button" class="btn-primary wpin" id="wpin-sm">添加 2×2 小卡</button></div>';
+  html+='<div><div class="wlab">4×2 大卡</div><div class="wcard wcard-lg"><div class="wl"><div class="wsmall" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">清心记 · 连续持戒</div><div class="wbig">'+days+'<em>天</em></div><div class="wsmall" style="color:var(--accent-strong)">清心值 '+score+'</div><div class="wbtn">冲动急救</div></div><div class="wsep"></div><div class="wr"><div class="wsmall">今日</div><div class="witems">'+esc(names.length?names.join(' · '):(r?'今日已记录':'今日未记录'))+'</div><div class="wbar"><i style="width:'+pct+'%"></i></div><div class="wbar-meta"><span>目标 '+goal+' 天</span><span>'+pct+'%</span></div></div></div><button type="button" class="btn-primary wpin" id="wpin-lg">添加 4×2 大卡</button></div>';
   html+='</div><p class="sub-note" style="text-align:center">点添加后由系统弹窗确认；若桌面不支持一键添加，可长按桌面空白处 → 小组件 → 清心记</p>';
   html+='<div class="sheet-foot"><button class="btn-ghost" id="widget-close">知道了</button></div>';
   openSheet(html);
